@@ -1,0 +1,73 @@
+% fig-lr-slab: the slab geometry of Section 7.4.4. A slab, periodic in
+% x (and y), sits in a box elongated in z with a vacuum gap. A 3-D Ewald
+% sum also repeats the box in z, so the slab interacts with a stack of
+% copies of itself; if the slab has a dipole moment M_z, so does every
+% copy. The Yeh-Berkowitz correction removes that interaction.
+% Central row: the simulation box (solid) and its copies in x (dashed,
+% faded). Rows above and below: the copies in z (dashed).
+% Build: bash scripts/build_figures.sh chapters/long-range-interactions/figures/slab_geometry.tex
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  box/.style={line width=1.0pt, black!80},
+  copy/.style={dashed, line width=0.7pt, black!50},
+  slab/.style={fill=macro, draw=macroedge, line width=0.8pt},
+  dip/.style={-{Stealth[length=5pt,width=5pt]}, line width=1.3pt,
+              microedge},
+  lab/.style={font=\small, align=center},
+]
+% Box width W, height Lz = 2.4, slab from z = 0.8 to 1.6.
+\def\W{2.6}
+% ---- Slabs: one band per row, periodic in x ----
+% Solid across the box; beyond it, eight strips of falling opacity on
+% each side stand in for a fade (dvisvgm drops TikZ fadings).
+\foreach \row in {-1, 0, 1} {
+  \fill[macro] (0, 2.4*\row+0.8) rectangle (\W, 2.4*\row+1.6);
+  \draw[macroedge, line width=0.8pt]
+    (0, 2.4*\row+0.8) -- (\W, 2.4*\row+0.8)
+    (0, 2.4*\row+1.6) -- (\W, 2.4*\row+1.6);
+  \foreach \k in {0,...,7} {
+    \pgfmathsetmacro{\op}{1 - \k/8}
+    \pgfmathsetmacro{\xa}{0.15*\k}
+    \pgfmathsetmacro{\xb}{0.15*(\k+1)}
+    \begin{scope}[opacity=\op]
+      \fill[macro] (-\xb, 2.4*\row+0.8) rectangle (-\xa, 2.4*\row+1.6);
+      \fill[macro] (\W+\xa, 2.4*\row+0.8) rectangle
+        (\W+\xb, 2.4*\row+1.6);
+      \draw[macroedge, line width=0.8pt]
+        (-\xb, 2.4*\row+0.8) -- (-\xa, 2.4*\row+0.8)
+        (-\xb, 2.4*\row+1.6) -- (-\xa, 2.4*\row+1.6)
+        (\W+\xa, 2.4*\row+0.8) -- (\W+\xb, 2.4*\row+0.8)
+        (\W+\xa, 2.4*\row+1.6) -- (\W+\xb, 2.4*\row+1.6);
+    \end{scope}
+  }
+}
+% ---- Boxes: copies in z (above, below) and in x (left, right) ----
+\foreach \row in {-1, 1}
+  \draw[copy] (0, 2.4*\row) rectangle (\W, 2.4*\row+2.4);
+\draw[copy] (-1.2,0) -- (0,0) (-1.2,2.4) -- (0,2.4);
+\draw[copy] (\W,0) -- (\W+1.2,0) (\W,2.4) -- (\W+1.2,2.4);
+\draw[box] (0,0) rectangle (\W,2.4);
+% ---- Dipole moment of the slab, repeated in every copy in z ----
+\foreach \row in {-1, 0, 1}
+  \draw[dip] (\W/2, 2.4*\row+0.85) -- (\W/2, 2.4*\row+1.55);
+\node[lab, microedge, right] at (\W/2+0.05, 1.2) {$M_z$};
+% ---- Labels ----
+\node[lab] at (\W/2, 0.4) {vacuum};
+\node[lab] at (\W/2, 2.0) {vacuum};
+\node[lab, black!60] at (\W/2, 4.5) {copy in $z$};
+\node[lab, black!60] at (\W/2, -2.1) {copy in $z$};
+% Box length and slab thickness on the right.
+\draw[decorate, decoration={brace, amplitude=5pt}, line width=0.7pt]
+  (\W+1.45, 2.4) -- (\W+1.45, 0)
+  node[midway, right=6pt, lab] {$L_z$};
+\draw[decorate, decoration={brace, amplitude=4pt}, line width=0.7pt]
+  (-1.45, 0.8) -- (-1.45, 1.6)
+  node[midway, left=6pt, lab] {slab};
+% Axes.
+\draw[axis] (-1.9,-2.4) -- (-1.1,-2.4) node[right, lab] {$x$};
+\draw[axis] (-1.9,-2.4) -- (-1.9,-1.6) node[above, lab] {$z$};
+\end{tikzpicture}
+\end{document}

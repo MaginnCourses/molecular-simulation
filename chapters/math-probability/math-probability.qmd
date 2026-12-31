@@ -1,0 +1,2486 @@
+# Review of Some Mathematics and Probability
+
+> While nothing is more uncertain than a single life, nothing is more
+> certain than the average duration of a thousand lives.\
+> *--- Elizur Wright*
+
+We will make use of a number of concepts from probability and statistics in this course, as well as some basic mathematics related to probability. 
+This chapter serves as a review and a way of introducing nomenclature. For additional
+details, see McQuarrie, *Statistical Mechanics* [@mcquarrieStatisticalMechanics2000].
+Much of what follows comes from McQuarrie, as well as *Introductory Statistical
+Mechanics* by Bowley and Sánchez [@bowley1999].
+
+## Probability
+
+The everyday meaning of the word "probability" has to do with the odds
+of a particular outcome. For example, we speak of probability as meaning
+"What are the odds the Packers will win this Sunday or that a given
+horse will win a race?" This is not the interpretation of probability we
+will be using.
+
+We will think of probability in two ways. The first is the *classical
+notion* of probability in which we assign, *a priori*, equal probabilities
+to all possible outcomes of an event. The second notion is *statistical
+probability*, which is a measure of the relative frequency of an event.
+
+### Classical Probability
+
+The rule for setting the classical probability is simple: count all the
+points in a given sample space and assign them equal probabilities. If
+there are $W$ points in the sample space, then the probability of each
+point is $1/W$. Thus, 
+$$
+p_i = \frac{1}{W}
+$$ {#eq-class-prob} 
+where $p_i$ is the probability of the $i$th point in the sample space. The sample space is the set of all possible outcomes of an event. 
+
+For example, if we toss a coin, there are two possible outcomes: heads
+or tails. The probability of getting a heads is just $1/2$, since $W=2$.
+If we tossed the coin $N$ times, there would be $2^N$ possible outcomes
+(we count each outcome separately, remember, even though we may not be
+able to distinguish one "head" from another). The probability of any one
+event for this situation is thus 
+$$
+p_i = \frac{1}{2^N}
+$$ {#eq-ht-event-prob}
+What we have done in this case is to enumerate all
+possible *simple events* and assign equal probabilities to each. A
+simple event is just the outcome of a trial that doesn't depend on any
+other event. The flipping of a coin is about as close as we can come to
+a simple event. 
+
+Does the concept of a classical probability always work?
+Let's apply it to the prediction of the sex of a baby. There are two
+possible outcomes for a baby's sex: boy or girl. Using classical
+probability, we would anticipate that $p_\text{boys} = 0.5$, since in the
+absence of any other information we assume that both possible outcomes
+are equally likely. If we look at the records, however, we find that
+$p_\text{boys} \approx 0.51$ for most countries. More boys are born than
+girls. What's wrong with our approach? An even more extreme case can be
+found if you use classical probability to predict the weather. Let us
+predict the probability that it will rain in San Diego on any given day.
+Since there are two possibilities, that it rains or that it doesn't, we
+might naively assume that $p_\text{rain} = 0.5$. If you've ever been to San
+Diego, you know this is clearly wrong, for it rains only a few days out
+of the year. The source of difficulty here is that whether it rains or whether a
+boy is born depends on a number of events acting together. These are not
+simple events, but are instead *compound* events. Compound events are
+made up of a collection of simple events. Clearly, we should test
+experimentally our *a priori* assignment of probabilities.
+
+### Statistical Probability {#sec-statistical-probability}
+
+Statistical probability is concerned with the experimental method of
+assigning probabilities to events by measuring the relative frequency of
+occurrence. Using a modification of our baby analogy, let's say we want
+to know what the probability is that a baby born in the U.S. will have
+blue eyes, brown eyes, or green eyes. For simplicity, we assume these are the only three eye colors.
+One way of determining this is to
+go out and count babies. Let's say a roving group of graduate students
+goes to a number of hospitals around the U.S.[^1] The graduate students
+come back after having examined 1000 babies and they report that 601 of
+the babies had brown eyes, 251 of the babies had blue eyes, and 148 had
+green eyes. We could then assign probabilities in the following way:
+$$p_\text{brown} = 0.601, \; p_\text{blue} = 0.251, \; \text{and} \; p_\text{green} = 0.148$$
+
+The advisor of these students isn't satisfied, however, and tells them
+to go out and count more babies. They cheerfully agree and count 9000
+more babies. Now their sample size is 10,000. They obtain the following:
+$$n_\text{brown} = 6,205, \; n_\text{blue} = 2,688, \; n_\text{green} = 1,107$$ Their
+revised probabilities are
+$$p_\text{brown} = 0.6205, \; p_\text{blue} = 0.2688, \; \text{and} \; p_\text{green} = 0.1107$$
+
+Mathematically, the relative frequencies are written as $(n_i/N)$, where
+$n_i$ is the number of occurrences and $N$ is the total number of
+samples or trials. If the relative frequencies tend toward a constant as
+$N$ goes to infinity, then this limit is defined as the *statistical
+probability*, $p_i$, given as 
+$$
+p_i = \lim_{N \rightarrow \infty} \left ( \frac{n_i}{N} \right )
+$$ {#eq-stat-prob} 
+In practice, $(n_i/N)$ will fluctuate, but should
+converge to a well-defined limit as $N$ gets very large. For random
+events, the fluctuations in $n_i/N$ diminish as
+$N^{-1/2}$;[^sqrt-n] thus the larger $N$ becomes, the more accurately we know
+$p_i$. We see that the graduate students probably jumped the gun by
+assigning probabilities too soon after only 1000 babies. Hopefully,
+after many more trials they would see values converge and would assign a
+probability according to @eq-stat-prob.
+
+For many simple systems such as dice and cards, it is an axiom that the
+observation of well defined events tends to a limit and that a definite
+probability can be assigned. Las Vegas has thrived using this axiom. Of
+course, this is an act of faith, because we can never take an infinite
+number of trials, but apparently a large number is close enough to make
+a fortune!
+
+Now, here is a key point: statistical probabilities are only accurate
+when the same event occurs many times, so that the ratio $(n_i/N)$ can
+converge. This is why speaking of the "probability" of the Packers
+beating the Vikings in football doesn't have the same meaning as our
+stricter definition of probability, despite what the Game Tracker on your ESPN app might say. 
+The Packers/Vikings contest will
+only occur once. The next time the teams play, it may be on a different
+field, with different weather and different players. Another key point:
+statistical probabilities only have meaning when the ratio $(n_i/N)$
+tends to a limit. You may ask what is the statistical probability the
+Dow Jones Industrial Average will close at a particular value tonight. The market
+moves up and down, but is not apparently converging on a particular
+value. Even though it is the same market, it is drifting (we hope up),
+and not converging. Therefore statistical probabilities have no meaning
+in this context.
+
+### Axioms of Probability Theory
+
+There are three axioms we must identify in probability theory. First,
+suppose we have a set of probabilities $p_i$. In the case of classical
+probability, we have $W$ simple events each with a probability
+$p_i = 1/W$. In the case of statistical probability, $p_i = n_i/N$, with
+$N$ going to infinity. In both cases, *the probabilities are positive
+numbers, or zero*. **This is the first axiom: all probabilities are
+either zero or positive numbers.**
+
+**The second axiom is that *the probabilities are less than or equal to
+one*.**
+
+The third axiom concerns compound events. Let us say that $p_i$ is the
+probability that event $i$ occurs, and $p_j$ is the probability that
+event $j$ occurs. If both events cannot occur in a single trial, then
+the events are said to be *mutually exclusive*. **The third axiom is
+that for mutually exclusive events, the probability of either event $i$
+occurring or $j$ occurring is** $$
+p_{i+j} = p_i + p_j
+$$ {#eq-third-axiom} where the notation $p_{i+j}$ refers to the probability
+that either event $i$ *or* $j$ occur. For example, let's say we draw a
+card from a pack of cards. The card can't be the ace of spades *and* the
+jack of hearts. These are exclusive events. The probability of getting
+*either* the ace of spades or the jack of hearts in a single draw is
+just $$
+p_{AS + JH} = p_{AS} + p_{JH}
+$$ In general, a set $(1,2,\ldots,r)$ of mutually
+exclusive events has a set of individual probabilities
+$(p_1,p_2,\dots,p_r)$. The third axiom states that the probability that
+one of these events occurs during a single trial is $$
+p = p_1 + p_2 + \cdots + p_r
+$$
+
+::: {.callout-tip title="Question"}
+Consider an ideal die with 6 sides. What is the probability of rolling
+an even number? What is the probability of rolling a number less than
+4? What is the probability that either or both occur? Are these events
+mutually exclusive?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+The die is ideal, so we can use classical probability. Each face has
+probability $1/6$ (@eq-class-prob). Rolling an even number means rolling
+a 2, 4, or 6. These outcomes are mutually exclusive, so by the third
+axiom $p_\text{even} = 3/6 = 1/2$. In the same way, rolling a number less
+than 4 means rolling a 1, 2, or 3, so $p_{<4} = 1/2$.
+
+The two events are *not* mutually exclusive, because a 2 is both even
+and less than 4. So we can't simply add their probabilities. That would
+give $1/2 + 1/2 = 1$, as if every roll had to be one or the other, but a
+5 is neither. Instead, list the faces on which at least one of the events
+occurs: 1, 2, 3, 4, and 6. That is five faces out of six, so the
+probability that either or both occur is $5/6$. Adding $p_\text{even}$
+and $p_{<4}$ counts the 2 twice, and subtracting it once gives the
+general rule
+$$
+p_{i+j} = p_i + p_j - p_{i,j} = \frac{1}{2} + \frac{1}{2} - \frac{1}{6} = \frac{5}{6}
+$$
+where $p_{i,j}$ is the probability that both events occur in the same
+trial. For mutually exclusive events $p_{i,j} = 0$, and this reduces to
+@eq-third-axiom.
+:::
+
+Notice that in answering this question we never rolled a die. We
+assigned each face a probability of $1/6$ *a priori*, by symmetry, and
+everything else followed by counting. That is classical probability. The
+statistical probability of rolling an even number is a different thing.
+It is what we measure by rolling the die $N$ times and computing
+$n_\text{even}/N$ (@eq-stat-prob). For an ideal die the two agree, but
+only in the limit of large $N$, and only because the die really is
+ideal. Real dice are never perfectly fair. A die with a small weight
+hidden behind one face still has six faces, so classical probability
+still assigns $1/6$ to each, but the measured frequencies tell a
+different story. Classical probability is an *assumption* about a
+system. Statistical probability is a *measurement* of it. This
+distinction will matter throughout the book. Statistical mechanics rests
+on an *a priori* assumption of the classical kind, that all
+accessible states of an isolated system are equally probable, and we
+will judge it by whether its consequences agree with experiment and
+simulation.
+
+:::: {.content-visible when-format="html"}
+Try it yourself below. The computer rolls the die $N$ times, using
+random numbers (we will see how in @sec-random-numbers), and the plot
+shows how the fraction of rolls on which each event has occurred changes as
+the rolls accumulate. The dashed lines are the classical values from the
+question. With a fair die, each fraction wanders at first and then
+settles onto its dashed line, with fluctuations that shrink as $N^{-1/2}$.
+Click the button to roll again and see how much the early part of each
+curve changes from run to run. Then switch on the loaded die, which comes
+up 6 a quarter of the time. The classical values don't change, because
+nothing about the counting has changed, but the measured fractions now
+settle somewhere else.
+
+```{ojs}
+//| echo: false
+// Log-scaled slider: equal steps from 10 to 100,000 rolls.
+viewof diceRolls = Inputs.range([10, 100000], {
+  value: 1000, step: 1, transform: Math.log,
+  label: "Number of rolls, N",
+  format: (x) => Math.round(x).toLocaleString(),
+})
+```
+
+```{ojs}
+//| echo: false
+viewof diceLoaded = Inputs.toggle({label: "Loaded die (6 comes up 1/4 of the time)"})
+```
+
+```{ojs}
+//| echo: false
+viewof diceReroll = Inputs.button("Roll again")
+```
+
+```{ojs}
+//| echo: false
+// The four events in the question. Colors are the book palette
+// (decision 5j); "both" is a neutral dark gray.
+diceEvents = [
+  {name: "Even", test: (f) => f % 2 === 0,
+   classical: 1 / 2, loaded: 11 / 20, color: "#2C6AA8"},
+  {name: "Less than 4", test: (f) => f < 4,
+   classical: 1 / 2, loaded: 9 / 20, color: "#C0661A"},
+  {name: "Either or both", test: (f) => f % 2 === 0 || f < 4,
+   classical: 5 / 6, loaded: 17 / 20, color: "#6A4C93"},
+  {name: "Both", test: (f) => f % 2 === 0 && f < 4,
+   classical: 1 / 6, loaded: 3 / 20, color: "#444444"},
+]
+```
+
+```{ojs}
+//| echo: false
+// Roll the die N times, keeping a running count of each event. The
+// fractions are recorded at about 300 roll numbers spaced evenly on a log
+// scale, which is all the plot can show and keeps it fast for large N.
+diceRun = {
+  diceReroll; // referenced only so clicking the button rolls again
+  const nRolls = Math.round(diceRolls);
+  const roll = () => {
+    const u = Math.random();
+    if (!diceLoaded) return 1 + Math.floor(6 * u);
+    // Loaded die: a 6 with probability 1/4, each other face 3/20.
+    return u < 0.25 ? 6 : 1 + Math.floor((u - 0.25) / 0.15);
+  };
+  const recordAt = new Set(
+    d3.range(301).map((k) => Math.round(Math.pow(nRolls, k / 300)))
+  );
+  const counts = diceEvents.map(() => 0);
+  const rows = [];
+  for (let n = 1; n <= nRolls; n++) {
+    const face = roll();
+    diceEvents.forEach((e, i) => { if (e.test(face)) counts[i]++; });
+    if (recordAt.has(n)) {
+      diceEvents.forEach((e, i) =>
+        rows.push({n, event: e.name, fraction: counts[i] / n}));
+    }
+  }
+  return {nRolls, rows, final: counts.map((c) => c / nRolls)};
+}
+```
+
+```{ojs}
+//| echo: false
+// Direct labels at the right end of each curve, nudged apart so that
+// curves ending close together (Even and Less than 4) stay readable.
+diceLabels = {
+  const labels = diceEvents
+    .map((e, i) => ({name: e.name, y: diceRun.final[i]}))
+    .sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) {
+    labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 0.06);
+  }
+  return labels;
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640,
+  height: 360,
+  marginRight: 110,
+  x: {type: "log", domain: [1, diceRun.nRolls], label: "Number of rolls, n",
+      grid: true},
+  y: {domain: [0, 1], label: "Fraction of rolls", grid: true},
+  color: {
+    domain: diceEvents.map((e) => e.name),
+    range: diceEvents.map((e) => e.color),
+    legend: true,
+  },
+  marks: [
+    Plot.ruleY(diceEvents, {
+      y: "classical", stroke: "name", strokeDasharray: "5,4",
+      strokeOpacity: 0.7,
+    }),
+    Plot.line(diceRun.rows, {
+      x: "n", y: "fraction", stroke: "event", strokeWidth: 2,
+    }),
+    Plot.text(diceLabels, {
+      x: diceRun.nRolls, y: "y", text: "name",
+      textAnchor: "start", dx: 6, fill: "currentColor",
+    }),
+    Plot.ruleX(diceRun.rows, Plot.pointerX({
+      x: "n", stroke: "#999", strokeOpacity: 0.6,
+    })),
+    Plot.tip(diceRun.rows, Plot.pointer({
+      x: "n", y: "fraction", stroke: "event",
+      title: (d) => `${d.event}\nafter ${d.n.toLocaleString()} rolls: ` +
+                    `${d.fraction.toFixed(3)}`,
+    })),
+  ],
+})
+```
+
+::: {.demo-caption}
+Rolling a die in your browser. Each curve is the fraction of rolls so far on which an event has occurred; the dashed lines are the classical probabilities for a fair die.
+:::
+
+```{ojs}
+//| echo: false
+// Plain Unicode, not LaTeX: MathJax doesn't typeset text that OJS
+// inserts after the page loads (see the Buffon's needle demo).
+md`| Event | Classical value | Measured after ${diceRun.nRolls.toLocaleString()} rolls |${diceLoaded ? " Loaded-die value |" : ""}
+|---|---|---|${diceLoaded ? "---|" : ""}
+${diceEvents.map((e, i) =>
+  `| ${e.name} | ${e.classical.toFixed(3)} | **${diceRun.final[i].toFixed(3)}** |` +
+  (diceLoaded ? ` ${e.loaded.toFixed(3)} |` : "")).join("\n")}`
+```
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive version of this
+experiment. You can roll a die up to 100,000 times and watch the
+fraction of rolls on which each event occurs settle onto its classical
+value, and then load the die and watch the measured fractions settle
+somewhere else.
+:::
+::::
+
+### Independent Events {#sec-independent-events}
+
+The probability that two independent events will occur is the product of
+their individual probabilities. Two events are *independent* if the
+outcome of one has no effect on the probability of the other. That is,
+if the probability of event $i$ is $p_i$ and the probability of
+independent event $j$ is $p_j$, then
+the probability that both events occur must be 
+$$
+p_{i,j} = p_ip_j
+$$ 
+As an example, the probability of rolling a 6 on a
+single die is $$p_6 = \frac{1}{6}$$ Let's say you have just rolled a 6.
+What is the probability of rolling another 6? For this particular trial,
+it is again $$p_6 = \frac{1}{6}$$ However, if you ask what is the
+probability of rolling two consecutive 6s, where now we consider the two
+rolls as a single "trial", then the probability is
+$$p_{6,6} = p_6 p_6 = \frac{1}{36}$$ Generalizing this, we can have $r$
+independent events, each with individual probability
+$p_1,p_2,\ldots, p_r$. The probability that they all occur in a single
+trial is $$
+p = p_1 p_2 \cdots p_r
+$$
+
+::: {.callout-tip title="Question"}
+Go back to the die question in the previous section. Are the events
+"rolling an even number" and "rolling a number less than 4"
+independent? Can two mutually exclusive events be independent?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+They are not independent. If they were, the probability of both
+occurring would be $p_\text{even} \, p_{<4} = \frac{1}{2} \cdot \frac{1}{2}
+= \frac{1}{4}$. But only one face, the 2, is both even and less than 4,
+so the actual probability is $\frac{1}{6}$. (In the online dice demo,
+the "Both" curve settles at 1/6, not 1/4.) Another way to see it is that
+knowing the outcome of one event changes the probability of the other.
+Once you know the roll is even (a 2, 4, or 6), the chance that it is
+less than 4 drops from $\frac{1}{2}$ to $\frac{1}{3}$.
+
+Mutually exclusive events with nonzero probabilities are never
+independent. If one of them occurs, the other cannot, so the probability
+of both is zero, not $p_i p_j$. The two ideas are easy to confuse.
+*Mutually exclusive* means the events can't happen together.
+*Independent* means one has no effect on the other.
+:::
+
+## Counting {#sec-counting}
+
+In statistical mechanics, we have to know how to "count" the number of
+ways things can be arranged, combined, or permuted. Classical
+probability depends on it too: to use @eq-class-prob, we first have to
+count the $W$ possible outcomes. Here are some basic formulas we will
+use.
+
+### Arrangements {#sec-arrangements}
+
+Suppose we want to arrange $n$ different objects in a line. There are
+$n$ choices for the first position, $n-1$ for the second (one object has
+been used), $n-2$ for the third, and so on, down to a single choice for
+the last position. The number of arrangements is the product of these,
+which is called *$n$ factorial* and written $n!$:
+$$
+n! = n \times (n-1) \times (n-2) \times \cdots \times 2 \times 1
+$$ {#eq-factorial}
+For example, the letters A, B, C, D can be arranged in
+$4! = 4 \times 3 \times 2 \times 1 = 24$ ways. By convention, $0! = 1$
+(there is exactly one way to arrange nothing). This convention will
+matter in the next two sections, where it keeps the counting formulas
+valid when no objects, or all of them, are chosen.
+Factorials grow very quickly. $10!$ is already more than three million,
+and in statistical mechanics we will need $N!$ for $N$ around $10^{23}$,
+which is why we develop an approximation for it in @sec-stirling.
+
+If $p$ of the $n$ objects are identical, some of these arrangements look
+the same. Swapping identical objects among themselves doesn't produce a
+new arrangement, and there are $p!$ ways to do that, so each distinct
+arrangement has been counted $p!$ times. The number of distinct
+arrangements is therefore $n!/p!$. The letters A, A, B, C can be
+arranged in only $4!/2! = 12$ distinct ways.
+
+::: {.callout-tip title="Question"}
+Can you write down all 12 distinct arrangements of the letters A, A, B, C?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+Grouped by their first letter, the arrangements are
+$$
+\begin{array}{cccccc}
+\text{AABC} & \text{AACB} & \text{ABAC} & \text{ABCA} & \text{ACAB} & \text{ACBA} \\
+\text{BAAC} & \text{BACA} & \text{BCAA} \\
+\text{CAAB} & \text{CABA} & \text{CBAA}
+\end{array}
+$$
+To see where the factor of $2!$ comes from, imagine labeling the two A's
+as A$_1$ and A$_2$. Then the 4 letters are all different and can be
+arranged in $4! = 24$ ways. But A$_1$A$_2$BC and A$_2$A$_1$BC both
+become AABC once the labels are removed, and the same is true for every
+other arrangement. Each of the 12 arrangements above appears twice among
+the 24, once for each order of the two A's.
+:::
+
+More generally, if there are $p$ objects of one kind, $q$ of another, $r$ of a third, and so on,
+the number of distinct arrangements is
+$$
+\frac{n!}{p!\,q!\,r!\cdots}
+$$
+We will derive this result a second way in @eq-gen-combinations.
+
+### Permutations
+
+Now suppose we want to arrange only $r$ of the $n$ objects. For example,
+with the 5 letters A, B, C, D, E, how many ways can we pick 2 of them
+*in order*, so that BC and CB count as different? Here $n = 5$ and
+$r = 2$. We reason just as we did for arrangements. There are 5 choices
+for the first letter and, whatever it was, 4 choices for the second, so
+there are $5 \times 4 = 20$ ordered pairs:
+$$
+\begin{array}{ccccc}
+\text{AB} & \text{BA} & \text{CA} & \text{DA} & \text{EA} \\
+\text{AC} & \text{BC} & \text{CB} & \text{DB} & \text{EB} \\
+\text{AD} & \text{BD} & \text{CD} & \text{DC} & \text{EC} \\
+\text{AE} & \text{BE} & \text{CE} & \text{DE} & \text{ED}
+\end{array}
+$$
+Each column holds the 4 pairs that start with the same letter. An
+ordered selection like this is called a *permutation*. In general, the
+$r$ positions can be filled in $n$, $n-1$, …, $n-r+1$ ways, and then we
+stop. That is $n!$ with the last $(n-r)!$ factors left off, so the
+number of permutations of $r$ objects out of $n$ is
+$$
+{}_nP_r = n(n-1)\cdots(n-r+1) = \frac{n!}{(n-r)!}
+$$ {#eq-permutation}
+For our letters, with $n = 5$ and $r = 2$, the positions can be filled
+in $n = 5$ and then $n - r + 1 = 4$ ways, and
+${}_5P_2 = 5!/3! = 5 \times 4 = 20$. When $r = n$ we are arranging all
+of the objects, and @eq-permutation gives $n!/0! = n!$, as it should.
+
+### Combinations
+
+Often we don't care about the order in which the selections are made. If
+we only want to know *which* two letters were picked, BC and CB are the
+same selection. In the table above, every pair appears twice (BC in the
+second column and CB in the third, for example), so there are
+${}_5P_2 / 2! = 20/2 = 10$ unordered pairs. In general, any set of $r$
+objects can be ordered in $r!$ ways, so it appears $r!$ times among the
+permutations. This is the same overcounting we corrected for with
+identical objects in the Arrangements section. Dividing @eq-permutation
+by $r!$ gives the number of *combinations* of $r$ objects out of $n$:
+$$
+{}_nC_r = \binom{n}{r} = \frac{n!}{r!\,(n-r)!}
+$$ {#eq-combinations}
+The symbol $\binom{n}{r}$ is read "$n$ choose $r$" and is the more
+common notation.
+
+In statistical mechanics we often need to divide objects among several
+groups, such as molecules among energy states, where all that matters is
+how many objects end up in each group, not their order within it. As an
+example, suppose we have 10 different letters and want to put three of
+them in box one, five in box two, and the remaining two in box three.
+How many ways can this be done? Let's fill the boxes one at a time. The
+three letters for box one can be chosen in $\binom{10}{3}$ ways. That
+leaves 7 letters, and the five for box two can be chosen from them in
+$\binom{7}{5}$ ways. The last two letters go in box three, in
+$\binom{2}{2} = 2!/(2!\,0!) = 1$ way. Which letters are left for each box
+depends on the earlier choices, but the *number* of ways of filling each
+box does not, so we multiply:
+$$
+W = \binom{10}{3} \binom{7}{5} \binom{2}{2}
+  = \frac{10!}{3!\,7!} \cdot \frac{7!}{5!\,2!} \cdot \frac{2!}{2!\,0!}
+  = \frac{10!}{3!\,5!\,2!} = 2520
+$$
+The $7!$ and $2!$ cancel, leaving a simple pattern. In general, the
+number of ways of dividing $N$ objects into groups, with $n_1$ in the
+first group, $n_2$ in the second, and so on, is
+$$
+W = \frac{N!}{n_1!\,n_2!\,n_3!\cdots} = \frac{N!}{\prod_i n_i!}
+$$ {#eq-gen-combinations}
+This is the same formula we found for arranging objects of several
+kinds in a line. Putting a letter in box one amounts to labeling it
+"1", so dividing the letters among the boxes is the same problem as
+arranging the labels 1, 1, 1, 2, 2, 2, 2, 2, 3, 3. We will use
+@eq-gen-combinations to count the number of ways energy can be
+distributed among quantum states.
+
+::: {.callout-tip title="Question"}
+Four molecules move freely in a box, and each one is equally likely to
+be in the left half or the right half. In how many ways can they be
+split with two molecules in each half? What is the probability of that
+even split? What is the probability that all four are in the left half?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+Label the molecules 1 to 4. Each one can be on the left or the right,
+independently of the others, so there are $2^4 = 16$ equally likely
+configurations. An even split means choosing which two molecules are on
+the left, which can be done in $\binom{4}{2} = 6$ ways, so the
+probability of an even split is $6/16 = 3/8$. All four on the left can
+happen in only $\binom{4}{4} = 1$ way, with probability $1/16$.
+
+Counting every split the same way gives 1, 4, 6, 4, and 1 ways for 0, 1,
+2, 3, and 4 molecules on the left, which add up to 16. The even split is
+the most likely, but with only four molecules it is far from certain.
+With 100 molecules, the probability that all of them are on the left is
+$2^{-100} \approx 8 \times 10^{-31}$, and nearly all of the
+configurations have close to 50 on each side. As the number of molecules
+grows, the distribution becomes sharply peaked
+(@sec-binomial). This is why a gas fills its container evenly.
+:::
+
+## Distributions {#sec-distributions}
+
+Let's suppose that our team of graduate students now wants to determine
+how tall the average American adult male is. To do this, they go out and
+start measuring adult males. They measure 100 men, and arrive at an
+average height using the following formula $$
+\bar{h} = \frac{1}{N} \sum_{i=1}^N h_i
+$$ {#eq-avg1} where $\bar{h}$ is the average height, $N$ is
+the total number of men (samples) measured, and $h_i$ is the result of
+measurement $i$. They obtain a value of $\bar{h} = 67.2$
+inches. (Since this experiment was done in the US, we use inches!) The raw data are plotted in @fig-raw100.
+
+![Distribution of heights with 100 samples.](figures/heights_N100){#fig-raw100 width="85%" fig-alt="Histogram of number of men (0 to 10) against height in inches (55 to 80), in bins half an inch wide, for 100 men. The bars are sparse and ragged, spread between about 60 and 77 inches, with gaps, and the tallest bar, 10 men, is near 68 inches."}
+
+What the students don't tell you is that the resolution of their ruler
+is only about 1/2 an inch, so the heights were actually *binned* as
+shown in the histogram of @fig-raw100. Thus, the *actual* formula they
+used to get the mean
+was 
+$$
+\bar{h} = \frac{\sum_{i=1}^{n_\text{bins}} n_i h_i}{N}
+$$ {#eq-avg2} 
+where $n_i$ is the number of men whose height falls in bin $i$, $h_i$ is
+the height at the center of bin $i$, and
+$N = \sum_{i=1}^{n_\text{bins}} n_i$ is the total number of men. Note
+that $i$ now labels bins, not individual men as in @eq-avg1. In the
+limit of $N \rightarrow \infty$, @eq-avg2 goes to the true
+mean height (provided the bins are narrow), $\langle h \rangle$, $$
+\langle h \rangle = \sum_{i=1}^{n_\text{bins}} p_i h_i
+$$ {#eq-avg3} where $p_i$ is the *statistical probability* that a man's
+height falls in bin $i$.
+
+The bar in @eq-avg1 and the angle brackets in @eq-avg3 mean different
+things, and we will keep them distinct throughout the book. A bar, as in
+$\bar{h}$, is an average over a finite set of samples. We compute it
+from data, and a different set of samples gives a slightly different
+value. Angle brackets, as in $\langle h \rangle$, denote the true
+average, taken over the probability distribution of whatever is inside
+them. It is a fixed number, the value that the bar average approaches as
+$N \rightarrow \infty$. The quantity inside the brackets can be anything
+that has a probability distribution, including a bar average itself. In
+@sec-clt, for example, $\langle \bar{x} \rangle$ will mean the average
+of $\bar{x}$ over many repetitions of an experiment. In statistical
+mechanics, angle brackets denote an *ensemble average*, an average over
+all the states of a system weighted by their probabilities, with the
+ensemble written as a subscript when it matters, as in
+$\langle A \rangle_{NVT}$. A simulation never gives us
+$\langle A \rangle$ directly. It gives a bar average over the
+configurations it visits, and much of this book is about making that bar
+average a good estimate of $\langle A \rangle$ and knowing how good an
+estimate it is.
+
+The graduate students are so excited by their results, that they take
+additional samples with $N=1000$ and $N = 100,000$; the results are
+shown in @fig-raw1000 and @fig-raw100000.
+
+![Distribution of heights with 1000 samples.](figures/heights_N1000){#fig-raw1000 width="85%" fig-alt="Histogram of number of men against height in inches for 1000 men, in bins half an inch wide. The bars form a rough bell shape centered near 67.5 inches, with the tallest bar about 73 men, still jagged from bin to bin."}
+
+![Distribution of heights with 100,000 samples.](figures/heights_N100000){#fig-raw100000 width="85%" fig-alt="Histogram of number of men against height in inches for 100,000 men, in bins half an inch wide. The bars form a smooth, symmetric bell curve centered near 67.5 inches, peaking near 6600 men, with tails from about 57 to 78 inches."}
+
+These results show that as the number of samples increases, the
+distribution becomes smoother and smoother. Said another way, as the
+number of samples in each bin gets larger, the statistical probabilities
+associated with each bin become more and more certain. If our ruler has
+very fine resolution $dh$ (instead of 1/2 inch), we could replace $p_i$,
+the probability of being in bin $i$ by $p(h) dh$, where $dh$ is the
+differential "bin width" or resolution of our ruler, and $p(h)$ is a
+smooth function of $h$. The continuous curve $p(h)$ is called a
+*probability density distribution*. The sum over the bins becomes an
+integral, such that $$
+\sum_{i=1}^{n_\text{bins}} p_i = 1
+$$ becomes $$
+\int_{-\infty}^{+\infty} p(h) dh = 1
+$$ We write the above equation in the general case; for
+the example we were talking about, the lower limit would obviously be
+zero. Note that $p(h)$ must be a probability *density* distribution with
+units of $(h)^{-1}$.
+
+The distribution which fits the data in @fig-raw100000 is
+the most important probability distribution in statistical mechanics,
+and one you are familiar with. We call it a *Gaussian* or *normal*
+distribution (sometimes called a "bell curve"), and it is defined by $$
+p(h) = \frac{1}{\sqrt{2 \pi} \sigma} \exp \left [ - \frac{1}{2} \left (
+\frac{h - \langle h \rangle}{\sigma} \right )^2 \right ]
+$$ {#eq-gaussian-dist} Only two parameters are needed to define this
+distribution: the mean value, $\langle h \rangle$, and the standard deviation,
+$\sigma$.
+
+:::: {.content-visible when-format="html"}
+You can repeat the students' experiment below. Each click of the button
+measures a new group of $N$ men, drawn from a model population whose
+heights follow a Gaussian distribution with a mean of 67.5 inches and a
+standard deviation of 3 inches. Each height is read off a ruler with the
+resolution you choose, so it lands in a bin of that width. Start with
+$N = 100$ and measure a few groups. Notice how ragged the histogram is,
+and how much the mean changes from one group to the next. Then increase
+$N$. With the plot showing counts, the bars grow taller as $N$ grows and
+shorter as the bins get narrower. Switch to probability density, which
+divides each count by $N$ and by the bin width, and the histogram
+settles onto a single curve, $p(h)$ of @eq-gaussian-dist, whatever the
+values of $N$ and the ruler resolution.
+
+```{ojs}
+//| echo: false
+// Log-scaled slider: equal steps from 10 to 100,000 men.
+viewof heightN = Inputs.range([10, 100000], {
+  value: 100, step: 1, transform: Math.log,
+  label: "Number of men, N",
+  format: (x) => Math.round(x).toLocaleString(),
+})
+```
+
+```{ojs}
+//| echo: false
+viewof heightRuler = Inputs.select(new Map([
+  ["2 inches", 2], ["1 inch", 1], ["1/2 inch", 0.5],
+  ["1/4 inch", 0.25], ["1/10 inch", 0.1],
+]), {value: 0.5, label: "Ruler resolution, Δh"})
+```
+
+```{ojs}
+//| echo: false
+viewof heightDensity = Inputs.radio(
+  new Map([["Number of men", false], ["Probability density", true]]),
+  {value: false, label: "Plot"}
+)
+```
+
+```{ojs}
+//| echo: false
+viewof heightRemeasure = Inputs.button("Measure a new group")
+```
+
+```{ojs}
+//| echo: false
+// The model population, in inches.
+heightMean = 67.5
+heightSigma = 3.0
+```
+
+```{ojs}
+//| echo: false
+// Measure N men. The true heights are drawn once per group, so changing
+// the ruler re-reads the same men rather than measuring new ones.
+// Each height is a Gaussian random number made from two uniform random
+// numbers by the Box-Muller method.
+heightTrue = {
+  heightRemeasure; // referenced only so clicking the button measures again
+  const n = Math.round(heightN);
+  const h = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const u1 = 1 - Math.random(); // in (0, 1], so the log is finite
+    const u2 = Math.random();
+    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    h[i] = heightMean + heightSigma * z;
+  }
+  return h;
+}
+```
+
+```{ojs}
+//| echo: false
+// Read each height to the nearest multiple of the ruler resolution, so
+// every man lands in a bin of width dh centered on that multiple. The
+// mean is computed from the bins, as in the students' formula (eq-avg2).
+heightBins = {
+  const dh = heightRuler;
+  const n = heightTrue.length;
+  const counts = new Map();
+  for (const h of heightTrue) {
+    const k = Math.round(h / dh);
+    counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  let sum = 0, sumSq = 0;
+  const bars = [];
+  for (const [k, c] of counts) {
+    const center = k * dh;
+    sum += c * center;
+    sumSq += c * center * center;
+    bars.push({
+      x1: center - dh / 2, x2: center + dh / 2, center, count: c,
+      value: heightDensity ? c / (n * dh) : c,
+    });
+  }
+  const mean = sum / n;
+  // Sample standard deviation, with the N - 1 of eq-sample-variance.
+  const sd = Math.sqrt(Math.max((sumSq - n * mean * mean) / (n - 1), 0));
+  return {n, dh, bars, mean, sd};
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640,
+  height: 360,
+  x: {domain: [55, 80], label: "Height, h (inches)", grid: true},
+  y: {
+    label: heightDensity ? "Probability density, p(h) (1/inch)"
+                         : "Number of men",
+    grid: true,
+    // Fixed scale in the density view, so the histogram can be seen
+    // settling onto the curve, unless a small, ragged sample needs more room.
+    domain: heightDensity
+      ? [0, Math.max(0.2, 1.05 * d3.max(heightBins.bars, (d) => d.value))]
+      : undefined,
+  },
+  marks: [
+    Plot.rectY(heightBins.bars, {
+      x1: "x1", x2: "x2", y: "value",
+      fill: "#2C6AA8", fillOpacity: 0.75, inset: 0,
+    }),
+    heightDensity
+      ? Plot.line(d3.range(55, 80.01, 0.1), {
+          x: (h) => h,
+          y: (h) => Math.exp(-0.5 * ((h - heightMean) / heightSigma) ** 2) /
+                    (Math.sqrt(2 * Math.PI) * heightSigma),
+          stroke: "#C0661A", strokeWidth: 2.5,
+        })
+      : null,
+    Plot.ruleY([0]),
+    Plot.tip(heightBins.bars, Plot.pointerX({
+      x: "center", y: "value",
+      title: (d) => `${d.count.toLocaleString()} men between ` +
+                    `${d.x1.toFixed(2)} and ${d.x2.toFixed(2)} in`,
+    })),
+  ],
+})
+```
+
+::: {.demo-caption}
+Measuring heights in your browser. The histogram is the number of men, or the probability density, in each bin of width $\Delta h$. In the density view, the curve is the Gaussian distribution of the model population.
+:::
+
+```{ojs}
+//| echo: false
+// Plain Unicode, not LaTeX: MathJax doesn't typeset text that OJS
+// inserts after the page loads.
+md`| | This group of ${heightBins.n.toLocaleString()} men | Model population |
+|---|---|---|
+| Mean height (inches) | **h\u0304 = ${heightBins.mean.toFixed(2)}** | ⟨h⟩ = ${heightMean.toFixed(2)} |
+| Standard deviation (inches) | **s = ${heightBins.sd.toFixed(2)}** | σ = ${heightSigma.toFixed(2)} |`
+```
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive version of this
+experiment. You can measure groups of up to 100,000 men with rulers of
+different resolution, and watch the histogram, plotted as a probability
+density, settle onto the Gaussian distribution of @eq-gaussian-dist as
+$N$ grows.
+:::
+::::
+
+Let us now set out to more formally define the concepts of
+discrete and continuous distributions.
+
+### Discrete Probability Distributions
+
+The height data are an example of a discrete distribution. Because the
+ruler has finite resolution, a measured height can take only the values
+$h_i$ at the bin centers. In general, suppose a quantity $x$ can take
+only $M$ discrete values, $x_1, x_2, \ldots, x_M$. Then $x$ is a
+*discrete random variable*. Suppose also that we know the relative
+weight $W(x_j)$ of each value, for example the number of times $x_j$
+occurred in a set of measurements (the $n_i$ of @eq-avg2). The average
+of any function $F(x)$ is then
+$$
+\langle F(x) \rangle = \frac{ \sum_{j=1}^{M} W(x_j) F(x_j) }
+{ \sum_{j=1}^{M} W(x_j) }
+$$ {#eq-discrete-avg-weights}
+The denominator normalizes the weights. Dividing each weight by the sum
+of all of them gives the probability of each value,
+$$
+P(x_j) = \frac{ W(x_j) }{ \sum_{k=1}^{M} W(x_k) }
+$$ {#eq-discrete-prob}
+and the set of probabilities $P(x)$ is a *discrete probability
+distribution*. These probabilities are normalized,
+$$
+\sum_{j=1}^{M} P(x_j) = 1
+$$ {#eq-discrete-norm}
+so the average takes the simpler form
+$$
+\langle F(x) \rangle = \sum_{j=1}^{M} P(x_j) F(x_j)
+$$ {#eq-discrete-avg}
+Setting $F(x) = x$ gives the mean of the distribution, $\langle x
+\rangle$. @eq-avg3 for the mean height is this result with $x = h$.
+
+@eq-discrete-avg, together with its weighted form,
+@eq-discrete-avg-weights, is one of the most important results in this
+book. Much of statistical mechanics comes down to averages of this kind. 
+A molecular system can be in any of an enormous number of
+states $\nu$, and a property we measure, such as the energy or the
+pressure, is the average of its value $A_\nu$ in each state, weighted by
+the probability of that state. We will see later that for a system at
+constant temperature, the weight of a state with energy $E_\nu$ is
+$e^{-\beta E_\nu}$, where $\beta = 1/(k_\text{B} T)$. The average is then
+$$
+\langle A \rangle = \frac{ \sum_\nu A_\nu e^{-\beta E_\nu} }
+{ \sum_\nu e^{-\beta E_\nu} }
+$$
+which is @eq-discrete-avg-weights with $W = e^{-\beta E_\nu}$. The
+denominator, a sum of weights, will turn out to be the partition
+function. Much of molecular simulation is about evaluating sums like
+this one when there are far too many states to list.
+
+::: {.callout-tip title="Question"}
+What is the average value of a single roll of a fair die? Of the loaded
+die described in @sec-statistical-probability, which comes up 6 a quarter
+of the time?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+For the fair die, each face has probability $1/6$, so by
+@eq-discrete-avg
+$$
+\langle x \rangle = \frac{1}{6}(1 + 2 + \cdots + 6) = 3.5
+$$
+No roll ever gives 3.5, so an average need not be a possible outcome.
+For the loaded die, each face from 1 to 5 has probability $3/20$, so
+$$
+\langle x \rangle = \frac{3}{20}(1 + 2 + 3 + 4 + 5) + \frac{1}{4}(6)
+= 2.25 + 1.5 = 3.75
+$$
+:::
+
+### Continuous Distributions {#sec-continuous-distributions}
+
+Many quantities, such as a position or an energy, vary continuously. Let
+$x$ be a *continuous random variable*, and let $f(x)$ be a nonnegative
+function that gives the relative weight of each value of $x$. It plays
+the role that $W(x_j)$ played for a discrete variable. Because $x$ is
+continuous, the probability that it takes any one exact value is zero.
+Instead, we ask for the probability that $x$ lies in a small interval
+between $x$ and $x + dx$ (@fig-distribution). This probability is
+$\rho(x) \, dx$, where
+$$
+\rho(x) = \frac{ f(x) }{ \int_{-\infty}^{+\infty} f(x') \, dx' }
+$$ {#eq-prob-density}
+is the *probability density*, the continuous counterpart of
+@eq-discrete-prob. It has units of $1/x$, and it is normalized,
+$$
+\int_{-\infty}^{+\infty} \rho(x) \, dx = 1
+$$ {#eq-density-norm}
+The $p(h)$ of the height example is a probability density of this kind.
+The probability that $x$ lies in a finite range, between $a$ and $b$, is
+$$
+P(a \le x \le b) = \int_a^b \rho(x) \, dx
+$$ {#eq-prob-interval}
+Averages are calculated in the same way, with integrals over all values
+of $x$,
+$$
+\langle F \rangle = \frac{ \int F(x) f(x) \, dx }{ \int f(x) \, dx }
+= \int F(x) \, \rho(x) \, dx
+$$ {#eq-continuous-avg}
+The two forms of @eq-continuous-avg have the same structure as
+@eq-discrete-avg-weights and @eq-discrete-avg, with sums replaced by
+integrals. The difference is in what carries the probability. For a
+discrete variable, each value $x_j$ has a probability $P(x_j)$. For a
+continuous variable, only an interval has a probability,
+$\rho(x) \, dx$, which is why $\rho$ has units of $1/x$.
+
+![A continuous distribution. The area of the shaded strip between $x$ and $x + dx$, divided by the total area under the curve, is the probability $\rho(x) \, dx$ that the random variable lies in the strip.](figures/distribution){#fig-distribution width="60%" fig-alt="A smooth bell-shaped curve labeled f of x plotted against x, with no numbers on the axes. A thin shaded vertical strip under the curve on its rising side is marked dx at its base."}
+
+::: {.callout-tip title="Question"}
+A random number generator produces numbers spread uniformly between 0
+and 1/2. What is $\rho(x)$? What is the probability that a number falls
+between 0.1 and 0.2?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+The probability density is constant between 0 and 1/2 and zero
+elsewhere. For its integral to be 1 (@eq-density-norm), $\rho(x) = 2$
+for $0 \le x \le 1/2$. A probability density greater than 1 is fine,
+because $\rho$ itself is not a probability. Only its integral over a
+range is. By
+@eq-prob-interval,
+$$
+P(0.1 \le x \le 0.2) = \int_{0.1}^{0.2} 2 \, dx = 0.2
+$$
+:::
+
+### Moments {#sec-moments}
+
+A distribution tells us everything there is to know about a random
+variable, but we rarely need all of it, and in an experiment or a
+simulation we can rarely measure all of it. Usually a few numbers are
+enough: where the distribution is centered, how wide it is, and
+something about its shape. Two groups of men can have the same average
+height but very different spreads (@fig-mean-sd). These summary numbers
+are the *moments* of the distribution.
+
+If $F(x) = x^k$, then $\langle x^k \rangle$ is the $k$th *moment* of
+the distribution, whether discrete or continuous. The first moment is
+the mean, $\langle x \rangle$. Usually it is more useful to measure $x$
+from its mean, which gives the $k$th *central moment*,
+$$
+\mu_k \equiv \langle (x - \langle x \rangle)^k \rangle
+$$ {#eq-moments}
+The first few central moments are simple. $\mu_0 = 1$, because the distribution is
+normalized, and $\mu_1 = \langle x \rangle - \langle x \rangle = 0$.
+The second central moment is the *variance*, $\mu_2 = \sigma^2$. Its
+square root, the *standard deviation* $\sigma$, has the same units as
+$x$ and measures the *spread* of the distribution. Expanding the square
+and averaging term by term gives a form of the variance that is easier
+to compute,
+$$
+\sigma^2 = \langle x^2 \rangle - 2 \langle x \rangle \langle x \rangle
++ \langle x \rangle^2 = \langle x^2 \rangle - \langle x \rangle^2
+$$ {#eq-variance}
+We will use @eq-variance often. Many properties, such as the heat
+capacity and the compressibility, turn out to be related to the size of
+fluctuations, and they are computed in simulations in exactly this form.
+The standard deviation is then
+$$
+\sigma = \sqrt{ \langle x^2 \rangle - \langle x \rangle^2 }
+$$ {#eq-std-dev}
+
+![Two Gaussian distributions with the same mean, $\langle x \rangle$, and different standard deviations. Each arrow spans one standard deviation from the mean.](figures/moments_mean_sd){#fig-mean-sd width="90%" fig-alt="Two bell-shaped curves of rho of x against x, centered on the same vertical dashed line labeled the average of x. The blue curve is tall and narrow, with an arrow labeled sigma equals 1 running from the mean to one standard deviation. The orange curve is lower and twice as wide, with an arrow labeled sigma equals 2."}
+
+@eq-variance and @eq-std-dev describe the distribution itself. In
+practice we rarely know the distribution. Instead we have $N$ samples,
+$x_1, x_2, \ldots, x_N$, drawn from it, as the graduate students had
+$N$ heights, and we want to estimate $\langle x \rangle$ and $\sigma$
+from them. The estimate of the mean is the *sample mean*,
+$$
+\bar{x} = \frac{1}{N} \sum_{i=1}^{N} x_i
+$$ {#eq-sample-mean}
+which is @eq-avg1 in general form. The students' average height,
+$\bar{h}$, was a sample mean of this kind. It is an estimate of the true
+mean height, $\langle h \rangle$, which they could reach only in the
+limit $N \rightarrow \infty$ (@eq-avg3). The estimate of the variance is the
+*sample variance*,
+$$
+s^2 = \frac{1}{N-1} \sum_{i=1}^{N} (x_i - \bar{x})^2
+$$ {#eq-sample-variance}
+and $s$ is the estimate of $\sigma$.[^sample-sd] The factor is $N - 1$,
+not $N$, for the following reason. If we knew the true mean
+$\langle x \rangle$, we would average $(x_i - \langle x \rangle)^2$
+over the samples, dividing by $N$. But $\bar{x}$ is computed from the
+same samples, and of all possible values it is the one that makes
+$\sum_i (x_i - \bar{x})^2$ smallest. The squared deviations from
+$\bar{x}$ are therefore, on average, a little smaller than those from
+$\langle x \rangle$, and dividing their sum by $N$ underestimates
+$\sigma^2$ by a factor of $(N - 1)/N$. Dividing by $N - 1$ instead,
+which is called *Bessel's correction*, removes this bias. Another way to
+see it is that the $N$ deviations $x_i - \bar{x}$ always sum to zero,
+so only $N - 1$ of them are independent. The two choices differ by a
+factor of $N/(N - 1)$, which matters only when $N$ is small. In most
+simulations $N$ is large and either choice gives the same answer, but
+we will meet small values of $N$ when we compute error bars from a
+handful of block averages.
+
+[^sample-sd]: Even with the factor $N - 1$, $s$ is a slightly biased
+    estimate of $\sigma$, although $s^2$ is an unbiased estimate of
+    $\sigma^2$. The bias is small and is almost always ignored.
+
+Note that $s$ measures the spread of the individual samples. It is not
+the uncertainty in $\bar{x}$, which is smaller and shrinks as $N$
+grows. We return to this when we discuss error bars in @sec-clt.
+
+The third and fourth central moments describe the shape of the
+distribution. Divided by the appropriate power of $\sigma$, they become
+dimensionless. The *coefficient of skewness* is
+$\alpha_3 = \mu_3/\sigma^3$. A positive $\alpha_3$ means the
+distribution has a longer tail to the right of the mean; a negative
+$\alpha_3$ means a longer tail to the left (@fig-skewness). The *coefficient of
+kurtosis* is $\alpha_4 = \mu_4/\sigma^4$. It measures how much weight
+lies in the tails, far from the mean. For a Gaussian distribution
+$\alpha_4 = 3$, so $\alpha_4 - 3$, the *excess kurtosis*, compares the
+tails of a distribution with those of a Gaussian. @fig-kurtosis shows
+three distributions with the same mean and variance and very different
+values of $\alpha_4$. The differences are hard to see on a linear
+scale, but on a logarithmic scale it is clear that the larger $\alpha_4$
+is, the more slowly the tails die away.
+
+![Distributions with negative, zero, and positive skewness. All three have the same mean and variance.](figures/moments_skewness){#fig-skewness width="100%" fig-alt="Three panels of rho of x against x, each with a dashed vertical line at the mean. Left, in orange, labeled alpha 3 equals minus 1: a lopsided curve with a longer tail to the left. Middle, in gray, labeled alpha 3 equals 0: a symmetric bell curve. Right, in blue, labeled alpha 3 equals plus 1: a lopsided curve with a longer tail to the right."}
+
+![Uniform, Gaussian, and Laplace distributions, all with mean 0 and variance 1, plotted against the distance from the mean in units of $\sigma$. Left: on a linear scale. Right: the same curves on a logarithmic scale, which shows the tails. The larger the coefficient of kurtosis, $\alpha_4$, the heavier the tails.](figures/moments_kurtosis){#fig-kurtosis width="100%" fig-alt="Two panels. Left, linear scale: a purple flat-topped uniform distribution with alpha 4 equals 1.8, a gray Gaussian with alpha 4 equals 3, and an orange sharply peaked Laplace distribution with alpha 4 equals 6. Right, logarithmic vertical axis from 10 to the minus 4 to 1: the uniform is a short flat line, the Gaussian falls off as a downward parabola, and the Laplace falls off as straight lines, staying far above the Gaussian in the tails, labeled heavy tails."}
+
+::: {.callout-tip title="Question"}
+A random number generator produces numbers uniformly between 0 and 1.
+What are the mean and the variance? What is the skewness?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+The probability density is $\rho(x) = 1$ on $(0, 1)$. So
+$$
+\langle x \rangle = \int_0^1 x \, dx = \frac{1}{2}, \qquad
+\langle x^2 \rangle = \int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+By @eq-variance, $\sigma^2 = 1/3 - 1/4 = 1/12$, so
+$\sigma = 1/\sqrt{12} \approx 0.289$. The distribution is symmetric
+about its mean, so $\mu_3 = 0$ and $\alpha_3 = 0$.
+:::
+
+### Gaussian Distribution
+
+We met the Gaussian distribution in @eq-gaussian-dist. In the symbols of
+this section, its probability density is
+$$
+\rho(x) = \frac{1}{\sqrt{2 \pi \sigma^2}}
+\exp \left[ -\frac{(x - \langle x \rangle)^2}{2 \sigma^2} \right]
+$$ {#eq-gaussian}
+The factor $1/\sqrt{2 \pi \sigma^2}$ is what makes the density
+normalized (@eq-density-norm). It comes from the *Gaussian integral*,
+$$
+\int_{-\infty}^{\infty} e^{-a x^2} \, dx = \sqrt{\frac{\pi}{a}}
+$$ {#eq-gaussian-integral}
+which can be evaluated with a neat trick. Call the integral $I$, and
+write $I^2$ as the product of two copies, one in $x$ and one in $y$.
+Changing to polar coordinates, with $x^2 + y^2 = r^2$ and
+$dx \, dy = r \, dr \, d\theta$,
+$$
+I^2 = \int_{-\infty}^{\infty} \int_{-\infty}^{\infty}
+e^{-a (x^2 + y^2)} \, dx \, dy
+= \int_0^{2 \pi} d\theta \int_0^{\infty} e^{-a r^2} \, r \, dr
+= 2 \pi \cdot \frac{1}{2a} = \frac{\pi}{a}
+$$
+The $\pi$ comes from the angular integral, the full circle. The extra
+factor of $r$ from the change of coordinates is what makes the radial
+integral easy. For the Gaussian, shifting $x$ by $\langle x \rangle$
+doesn't change the integral, and $a = 1/(2 \sigma^2)$. So
+$\int \exp[-(x - \langle x \rangle)^2 / 2 \sigma^2] \, dx
+= \sqrt{2 \pi \sigma^2}$, which is the normalizing factor in
+@eq-gaussian.
+
+A few related integrals come up again and again in this book, for
+example in the kinetic energy of molecules and in the partition
+functions of later chapters. Differentiating both sides of
+@eq-gaussian-integral once with respect to $a$ brings down a factor of
+$-x^2$ inside the integral, and gives
+$$
+\int_{-\infty}^{\infty} x^2 e^{-a x^2} \, dx
+= \frac{1}{2a} \sqrt{\frac{\pi}{a}}
+$$ {#eq-gaussian-x2}
+Differentiating again gives
+$$
+\int_{-\infty}^{\infty} x^4 e^{-a x^2} \, dx
+= \frac{3}{4a^2} \sqrt{\frac{\pi}{a}}
+$$ {#eq-gaussian-x4}
+Finally, the radial integral from the polar-coordinate trick is worth
+recording on its own. Over half the range,
+$$
+\int_0^{\infty} x \, e^{-a x^2} \, dx = \frac{1}{2a}
+$$ {#eq-gaussian-x1-half}
+Integrals of odd powers of $x$ times $e^{-a x^2}$ over the whole range
+from $-\infty$ to $\infty$ are zero, because the integrand is odd.
+
+The Gaussian is completely determined by its mean and standard
+deviation. It is also the most important distribution in this book, for two
+reasons. First, it describes many physical quantities directly. For
+example, each component of the velocity of a molecule in a classical
+fluid follows a Gaussian distribution with mean zero and variance
+$k_\text{B} T/m$, where $m$ is the mass of the molecule. Second, as we
+will see in @sec-clt, an average of many independent random
+quantities tends toward a Gaussian distribution, whatever the
+distributions of the quantities themselves. This is why error bars on
+simulation averages are interpreted using the Gaussian.
+
+The probability that $x$ lies within $k$ standard deviations of the mean
+follows from @eq-prob-interval,
+$$
+P(|x - \langle x \rangle| \le k \sigma)
+= \int_{\langle x \rangle - k \sigma}^{\langle x \rangle + k \sigma}
+\rho(x) \, dx
+= \operatorname{erf} \left( \frac{k}{\sqrt{2}} \right)
+$$ {#eq-gaussian-within}
+where $\operatorname{erf}(z) = \frac{2}{\sqrt{\pi}} \int_0^z e^{-t^2} \, dt$
+is the *error function*. The values are worth remembering. About 68.3%
+of the distribution lies within one standard deviation of the mean,
+95.4% within two, and 99.7% within three (@fig-gaussian-sigma).
+
+![A Gaussian distribution. The shaded regions within one, two, and three standard deviations of the mean hold 68.3%, 95.4%, and 99.7% of the probability.](figures/moments_gaussian_sigma){#fig-gaussian-sigma width="85%" fig-alt="A bell curve of rho of x against x, with tick marks at the mean and at plus and minus one, two, and three sigma. The region within one sigma of the mean is shaded darkest, within two sigma lighter, and within three sigma lightest. Brackets above the curve span plus and minus one, two, and three sigma and are labeled 68.3 percent, 95.4 percent, and 99.7 percent."}
+
+::: {.callout-tip title="Question"}
+What are the central moments $\mu_1$ through $\mu_4$ of the Gaussian
+distribution? What are its coefficients of skewness and kurtosis?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+Substitute $z = (x - \langle x \rangle)/\sigma$, so that
+$$
+\mu_k = \frac{\sigma^k}{\sqrt{2 \pi}} \int_{-\infty}^{\infty}
+z^k e^{-z^2/2} \, dz
+$$
+For odd $k$ the integrand is odd, so $\mu_1 = \mu_3 = 0$. For even $k$,
+integrating by parts gives
+$$
+\int_{-\infty}^{\infty} z^k e^{-z^2/2} \, dz
+= (k - 1) \int_{-\infty}^{\infty} z^{k-2} e^{-z^2/2} \, dz
+$$
+and $\int_{-\infty}^{\infty} e^{-z^2/2} \, dz = \sqrt{2 \pi}$. So
+$\mu_2 = \sigma^2$ and $\mu_4 = 3 \sigma^4$, which give $\alpha_3 = 0$
+and $\alpha_4 = 3$. In general, all the odd central moments vanish, and
+$\mu_{2n} = (2n - 1)(2n - 3) \cdots (3)(1) \, \sigma^{2n}$.
+:::
+
+### Binomial and Multinomial Distributions {#sec-binomial}
+
+Go back to the four molecules in a box at the end of @sec-counting.
+@fig-four-molecules shows the five possible splits between the left and
+right halves, with one configuration drawn for each. Because the
+molecules are labeled, we can list every configuration that gives a
+particular split. With two molecules on the left, for example, the pair
+on the left can be 1 and 2, or 1 and 3, and so on, six ways in all. Each
+molecule is in the left half with probability 1/2, independently of the
+others, so each of the $2^4 = 16$ configurations has the same
+probability, $(1/2)^4 = 1/16$. The probability of a split is the number
+of ways it can happen, times 1/16.
+
+![Four labeled molecules in a box divided into equal left and right halves. Each panel shows one configuration with $n$ molecules on the left, for $n = 0$ to 4. Below each box are the number of ways that split can happen, the molecules on the left in each of those ways, and the probability of the split.](figures/four_molecules){#fig-four-molecules fig-alt="Five three-dimensional boxes in a row, each divided into left and right halves by a translucent blue plane, with four numbered blue spheres inside. From left to right, the boxes have 0, 1, 2, 3, and 4 spheres in the left half. Below each box are its number of ways and probability: 0 on the left, 1 way, P equals 1/16; 1 on the left, 4 ways (molecule 1, 2, 3, or 4), P equals 4/16; 2 on the left, 6 ways (12, 13, 14, 23, 24, 34), P equals 6/16; 3 on the left, 4 ways (123, 124, 134, 234), P equals 4/16; 4 on the left, 1 way, P equals 1/16."}
+
+The numbers of ways, 1, 4, 6, 4, and 1, are counts of the kind we made
+in @sec-counting. Putting $n$ of the $N$ molecules on the left and the
+other $N - n$ on the right divides the $N$ molecules into two groups, so
+by @eq-gen-combinations the number of ways is
+$$
+W(n) = \frac{N!}{n!\,(N - n)!} = \binom{N}{n}
+$$ {#eq-binomial-ways}
+This is also the number of combinations of $n$ objects out of $N$
+(@eq-combinations), since we are choosing which $n$ molecules go on the
+left. For $N = 4$ and $n = 2$, $W = 4!/(2!\,2!) = 6$.
+
+Now make the problem a little more general. Suppose the left part of the
+box is not half of its volume but a fraction $p$ of it. Each molecule is
+then on the left with probability $p$ and on the right with probability
+$1 - p$, and the configurations are no longer equally likely. A
+particular configuration, with $n$ given molecules on the left and the
+other $N - n$ on the right, has probability $p^n (1 - p)^{N - n}$,
+because the molecules are independent and their probabilities multiply
+(@sec-independent-events). All $W(n)$ configurations with $n$ molecules
+on the left have this same probability, so the probability of finding
+$n$ molecules on the left is
+$$
+P(n) = \frac{N!}{n!\,(N - n)!} \, p^n (1 - p)^{N - n}
+$$ {#eq-binomial}
+This is the *binomial distribution*. With $p = 1/2$ and $N = 4$ it gives
+$P(n) = W(n)/16$, the probabilities in @fig-four-molecules.
+
+Nothing in @eq-binomial depends on molecules or boxes. It applies
+whenever we make $N$ independent trials, each with two possible
+outcomes, and the probabilities of the two outcomes, $p$ and $1 - p$,
+are the same for every trial. Examples are $N$ tosses of a coin, or $N$
+spins that can each point up or down. $P(n)$ is then the probability
+that the first outcome occurs $n$ times.
+
+The name comes from the binomial theorem. For any two numbers $p$ and
+$q$,
+$$
+(p + q)^N = \sum_{n=0}^{N} \frac{N!}{n!\,(N - n)!} \, p^n q^{N - n}
+$$
+The coefficient of $p^n q^{N - n}$ is $N!/[n!\,(N - n)!]$, which is
+the number of ways $W(n)$ from @eq-binomial-ways. For $N = 4$,
+$$
+(p + q)^4 = p^4 + 4p^3q + 6p^2q^2 + 4pq^3 + q^4
+$$
+and the coefficients 1, 4, 6, 4, and 1 are the numbers of ways in
+@fig-four-molecules. The term $6p^2q^2$, for example, gathers the six
+configurations with two molecules on the left. For this reason the $W(n)$ are
+called *binomial coefficients*.[^2] Setting $q = 1 - p$ turns each term
+on the right into $P(n)$ and the left side into $1^N = 1$. So
+$\sum_n P(n) = 1$, and the distribution is normalized.
+
+The mean and variance of the binomial distribution are easy to find.
+Let $x_i = 1$ if molecule $i$ is on the left and $x_i = 0$ if it is
+on the right, so that $n = \sum_i x_i$. Each $x_i$ has mean $\langle x_i \rangle = p$.
+Because $x_i^2 = x_i$, we also have $\langle x_i^2 \rangle = p$, so by
+@eq-variance the variance of $x_i$ is $p - p^2 = p(1 - p)$. The mean of
+a sum is always the sum of the means. The variance of a sum is the sum
+of the variances when the terms are independent, as they are
+here.[^var-sum] So
+$$
+\langle n \rangle = Np, \qquad \sigma_n^2 = Np(1 - p)
+$$ {#eq-binomial-mean-var}
+
+[^var-sum]: Expanding $\langle (n - \langle n \rangle)^2 \rangle$
+    gives the sum of the variances of the $x_i$, plus cross terms
+    $\langle (x_i - \langle x_i \rangle)(x_j - \langle x_j \rangle)
+    \rangle$ with $i \ne j$. For independent $x_i$ and $x_j$, each cross
+    term factors into
+    $\langle x_i - \langle x_i \rangle \rangle \langle x_j - \langle x_j
+    \rangle \rangle = 0$.
+
+An important feature of the binomial distribution is that
+the peak becomes very sharp as $N$ becomes large. By
+@eq-binomial-mean-var, the width $\sigma_n$ grows as $N^{1/2}$, but the
+mean grows as $N$, so the *relative* width
+$$
+\frac{\sigma_n}{\langle n \rangle} = \sqrt{\frac{1-p}{p}} \, N^{-1/2}
+$$ {#eq-binomial-rel-width}
+goes to zero as $N^{-1/2}$. When the distribution is plotted against the
+fraction $n/N$, the peak narrows (@fig-binomial), and in the limit of
+an infinite $N$ it collapses to a single spike. In this limit, then, the
+entire distribution *may be replaced by the maximum term*. We will make
+use of this property extensively later on.
+
+For large $N$, the binomial distribution is also very close to a
+Gaussian with the same mean and variance, as @fig-binomial shows. This
+is a first example of a general result we will meet later in this
+chapter. The number of molecules on the left, $n$, is a sum of many independent
+random quantities, and such sums tend toward a Gaussian.
+
+![The binomial distribution for $p = 1/2$ and three values of $N$, plotted against the fraction of molecules on the left, $n/N$. To put all three on the same axes, the vertical axis is the probability density in $n/N$, which is $N P(n)$. The dashed lines are Gaussians with the same mean and variance.](figures/binomial){#fig-binomial width="85%" fig-alt="Three distributions plotted against the fraction of molecules on the left, from 0 to 1, all centered at 0.5. N equals 10, purple dots, is low and broad, spanning nearly the whole range. N equals 100, orange dots, is taller and narrower. N equals 1000, a blue line, is a tall, narrow spike reaching about 25. Each is overlaid by a dashed Gaussian curve that it closely follows."}
+
+:::: {.content-visible when-format="html"}
+You can watch this happen below. The box holds $N$ molecules, each
+placed at random, independently of the others. The shaded part of the
+box holds a fraction $p$ of its volume, so each molecule lands there
+with probability $p$. Click the button to shake the box and see how the
+count on the left changes from one shake to the next. Panel (b) is the
+binomial distribution of that count, against the fraction
+$n/N$, and the orange line marks the result of the current shake. With
+a few molecules, lopsided splits are common. Increase $N$ and watch the
+distribution narrow until, with thousands of molecules, every shake
+gives nearly the same fraction.
+
+```{ojs}
+//| echo: false
+import {demoPanel} from "/demo-controls.js"
+```
+
+```{ojs}
+//| echo: false
+// Log-scaled slider: equal steps from 1 to 10,000 molecules.
+viewof boxN = Inputs.range([1, 10000], {
+  value: 10, step: 1, transform: Math.log,
+  label: "Number of molecules, N",
+  format: (x) => Math.round(x).toLocaleString(),
+})
+```
+
+```{ojs}
+//| echo: false
+viewof boxP = Inputs.range([0.1, 0.9], {
+  value: 0.5, step: 0.05,
+  label: "Fraction of the box on the left, p",
+})
+```
+
+```{ojs}
+//| echo: false
+viewof boxGauss = Inputs.toggle({label: "Show the Gaussian with the same mean and variance"})
+```
+
+```{ojs}
+//| echo: false
+viewof boxShake = Inputs.button("Shake the box")
+```
+
+```{ojs}
+//| echo: false
+// Place every molecule at random in the unit square. It is on the left
+// if its x coordinate is less than p. Only the first few hundred are
+// drawn, but all N are counted.
+boxConfig = {
+  boxShake; // referenced only so clicking the button shakes again
+  const n = Math.round(boxN);
+  const maxDrawn = 400;
+  const dots = [];
+  let nLeft = 0;
+  for (let i = 0; i < n; i++) {
+    const x = Math.random(), y = Math.random();
+    if (x < boxP) nLeft++;
+    if (i < maxDrawn) dots.push({x, y, left: x < boxP});
+  }
+  return {n, nLeft, dots, drawn: Math.min(n, maxDrawn)};
+}
+```
+
+```{ojs}
+//| echo: false
+// The exact binomial distribution, computed with logarithms so that
+// large N doesn't overflow or underflow. Start from ln P(0) and use
+// P(n + 1)/P(n) = [(N - n)/(n + 1)] [p/(1 - p)].
+boxDist = {
+  const N = boxConfig.n, p = boxP;
+  const logP = new Float64Array(N + 1);
+  logP[0] = N * Math.log(1 - p);
+  const logRatio = Math.log(p / (1 - p));
+  for (let n = 0; n < N; n++) {
+    logP[n + 1] = logP[n] + Math.log((N - n) / (n + 1)) + logRatio;
+  }
+  const rows = [];
+  for (let n = 0; n <= N; n++) {
+    // Probability density in the fraction n/N, as in the figure above.
+    rows.push({f: n / N, density: N * Math.exp(logP[n])});
+  }
+  const mean = N * p, sd = Math.sqrt(N * p * (1 - p));
+  return {N, p, rows, mean, sd};
+}
+```
+
+```{ojs}
+//| echo: false
+boxPlots = {
+  const box = Plot.plot({
+    width: 260, height: 260,
+    x: {domain: [0, 1], axis: null},
+    y: {domain: [0, 1], axis: null},
+    marks: [
+      Plot.rect([{x1: 0, x2: boxP, y1: 0, y2: 1}], {
+        x1: "x1", x2: "x2", y1: "y1", y2: "y2",
+        fill: "#2C6AA8", fillOpacity: 0.12,
+      }),
+      Plot.frame({stroke: "#444444"}),
+      Plot.dot(boxConfig.dots, {
+        x: "x", y: "y", r: boxConfig.drawn > 100 ? 2 : 3.5,
+        fill: (d) => d.left ? "#2C6AA8" : "#C0661A",
+      }),
+    ],
+  });
+  const d = boxDist;
+  const sparse = d.N <= 60;
+  const fGauss = d3.range(0, 1.0005, 0.001);
+  const sigmaF = d.sd / d.N;
+  const dist = Plot.plot({
+    width: 400, height: 260,
+    x: {domain: [0, 1], label: "Fraction on the left, n/N", grid: true},
+    y: {label: "N P(n)", grid: true},
+    marks: [
+      sparse
+        ? Plot.ruleX(d.rows, {x: "f", y: "density", stroke: "#2C6AA8",
+                              strokeOpacity: 0.5})
+        : null,
+      sparse
+        ? Plot.dot(d.rows, {x: "f", y: "density", fill: "#2C6AA8", r: 3})
+        : Plot.line(d.rows, {x: "f", y: "density", stroke: "#2C6AA8",
+                             strokeWidth: 2}),
+      boxGauss && sigmaF > 0
+        ? Plot.line(fGauss, {
+            x: (f) => f,
+            y: (f) => Math.exp(-0.5 * ((f - d.p) / sigmaF) ** 2) /
+                      (Math.sqrt(2 * Math.PI) * sigmaF),
+            stroke: "#444444", strokeDasharray: "5,4", strokeWidth: 1.5,
+          })
+        : null,
+      Plot.ruleX([boxConfig.nLeft / d.N], {stroke: "#C0661A",
+                                           strokeWidth: 2}),
+      Plot.ruleY([0]),
+    ],
+  });
+  return html`<div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">${demoPanel("a", box)}${demoPanel("b", dist)}</div>`;
+}
+```
+
+::: {.demo-caption}
+Molecules in a box. (a) One random configuration, with molecules in the shaded left part in blue (at most 400 are drawn). (b) The binomial distribution of the fraction on the left, with the result of the current shake marked in orange.
+:::
+
+```{ojs}
+//| echo: false
+// Plain Unicode, not LaTeX: MathJax doesn't typeset text that OJS
+// inserts after the page loads. The probability that every molecule is
+// on the left, p^N, is shown as a power of ten so it can't underflow.
+boxAllLeft = {
+  const log10 = boxDist.N * Math.log10(boxDist.p);
+  const exponent = Math.floor(log10);
+  const mantissa = Math.pow(10, log10 - exponent);
+  return exponent >= -3
+    ? Math.pow(10, log10).toPrecision(3)
+    : `${mantissa.toFixed(2)} × 10^${exponent}`;
+}
+```
+
+```{ojs}
+//| echo: false
+md`| | |
+|---|---|
+| Molecules on the left in this shake | **${boxConfig.nLeft.toLocaleString()}** of ${boxConfig.n.toLocaleString()} (fraction ${(boxConfig.nLeft / boxConfig.n).toFixed(3)}) |
+| Mean, ⟨n⟩ = Np | ${boxDist.mean.toFixed(1)} |
+| Standard deviation, σₙ | ${boxDist.sd.toFixed(2)} |
+| Relative width, σₙ/⟨n⟩ | ${(boxDist.sd / boxDist.mean).toFixed(4)} |
+| Probability that all are on the left, pᴺ | ${boxAllLeft} |`
+```
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive version of this
+experiment. You can shake a box of up to 10,000 molecules, change the
+fraction of the box on the left, and watch the binomial distribution of
+the number of molecules on the left narrow as $N$ grows.
+:::
+::::
+
+The box also shows something deeper. The molecules do not interact, and
+nothing pushes them toward an even split. Every configuration, including
+the one with all of the molecules on the left, is exactly as likely as
+any other. Yet nearly all of the configurations have close to half of
+the molecules on each side, so that is what we see. A gas spreads out
+to fill its container uniformly, not because of any force, but because
+there are overwhelmingly more ways for it to be spread out than to be
+bunched up. You should start to see how simple probabilistic arguments
+can explain why systems behave the way they do. This is what
+statistical mechanics is all about. Later in the book, the logarithm of
+the number of ways becomes the entropy, and this counting argument
+becomes the statistical basis of the second law of thermodynamics.
+
+So far each molecule has had two choices, left or right. Now divide the
+box into $r$ regions, which hold fractions $p_1, p_2, \ldots, p_r$ of its
+volume, with $p_1 + p_2 + \cdots + p_r = 1$. Each molecule lands in
+region $j$ with probability $p_j$, independently of the others. What is
+the probability of finding $n_1$ molecules in region 1, $n_2$ in region
+2, and so on, where $n_1 + n_2 + \cdots + n_r = N$? The argument is the
+same as for two regions. A particular configuration, with given
+molecules in each region, has probability
+$p_1^{n_1} p_2^{n_2} \cdots p_r^{n_r}$. The number of such
+configurations is the number of ways of dividing $N$ molecules into
+groups of $n_1, n_2, \ldots, n_r$, which is @eq-gen-combinations.
+Multiplying the two gives
+$$
+P(n_1, n_2, \ldots, n_r) = \frac{N!}{n_1!\,n_2! \cdots n_r!} \,
+  p_1^{n_1} p_2^{n_2} \cdots p_r^{n_r}
+  = \frac{N!}{\prod_j n_j!} \prod_j p_j^{n_j}
+$$ {#eq-multinomial}
+This is the *multinomial distribution*. With two regions, $n_1 = n$,
+$n_2 = N - n$, $p_1 = p$, and $p_2 = 1 - p$, it reduces to
+@eq-binomial.
+
+@fig-three-regions shows an example. Four molecules are in a box divided
+into three equal regions, so $p_1 = p_2 = p_3 = 1/3$. We want two
+molecules in region 1 and one each in regions 2 and 3. There are
+$4!/(2!\,1!\,1!) = 12$ ways to do this, each with probability
+$(1/3)^4 = 1/81$, so $P(2, 1, 1) = 12/81 \approx 0.15$.
+
+![Four labeled molecules in a box divided into three equal regions, in one of the configurations with two molecules in region 1 and one each in regions 2 and 3. The list gives all 12 such configurations, with the molecules in regions 1, 2, and 3 separated by vertical bars.](figures/three_regions){#fig-three-regions width="85%" fig-alt="A three-dimensional box divided into three equal regions by two translucent blue planes. Region 1 holds spheres 1 and 2, region 2 holds sphere 3, and region 3 holds sphere 4. Below the box is the label n1 = 2, n2 = 1, n3 = 1. To the right is a list headed 12 ways: 12|3|4, 12|4|3, 13|2|4, 13|4|2, 14|2|3, 14|3|2, 23|1|4, 23|4|1, 24|1|3, 24|3|1, 34|1|2, 34|2|1, followed by P(2,1,1) = 12/81."}
+
+The factor $N!/\prod_j n_j!$ in @eq-multinomial is called the *multinomial coefficient*,
+because it is the coefficient in the multinomial theorem,
+$$
+(p_1 + p_2 + \cdots + p_r)^N
+  = \sum \frac{N!}{\prod_j n_j!} \prod_j p_j^{n_j}
+$$
+where the sum runs over every set of $n_j$ that adds up to $N$. Since
+the $p_j$ add up to 1, the left side is 1, and the multinomial
+distribution is normalized, just as the binomial distribution is.
+
+Each $n_j$ on its own follows a binomial distribution, because a
+molecule is either in region $j$, with probability $p_j$, or not, with
+probability $1 - p_j$. By @eq-binomial-mean-var, then,
+$\langle n_j \rangle = N p_j$ and $\sigma_{n_j}^2 = N p_j (1 - p_j)$,
+and the relative width of each $n_j$ falls as $N^{-1/2}$. For large $N$,
+every $n_j$ is sharply peaked at $N p_j$, and the multinomial
+distribution, like the binomial, is dominated by its maximum term.
+
+Like the binomial distribution, the multinomial distribution is not
+really about boxes. $N$ rolls of a die follow it, with $r = 6$ and
+$p_j = 1/6$. The most important case for us is a large number of
+molecules distributed among energy levels, with $n_j$ molecules in level
+$j$. There, we will find the most probable distribution by maximizing
+the number of ways, @eq-gen-combinations, subject to the constraints
+that the number of molecules and the total energy are fixed. That
+calculation needs two tools, Stirling's approximation for the
+factorials of large numbers and Lagrange multipliers for the
+constraints. We develop them in @sec-stirling and @sec-lagrange.
+
+## Random Numbers {#sec-random-numbers}
+
+The demos in this chapter rolled dice, measured heights, and shook boxes
+of molecules, and every one of them needed random numbers from the
+computer. The Monte Carlo methods later in the book depend on random
+numbers even more heavily, often using billions of them in a single
+simulation. This section covers what you need to know to use random
+numbers well. How they are generated and tested is a large subject of
+its own, and a good topic for a student project. Knuth [@knuth1997] gives the classic treatment, and *Numerical Recipes* [@press2007] gives a practical one. 
+
+### Pseudorandom Numbers
+
+A computer follows instructions exactly, so it cannot produce truly
+random numbers by calculation alone. Instead, a *random number
+generator* keeps an internal state, usually one or more integers, and
+updates it with a fixed rule each time a number is requested. The
+oldest and simplest kind is the *linear congruential generator*,
+$$
+x_{k+1} = (a x_k + c) \bmod m, \qquad u_{k+1} = x_{k+1}/m
+$$ {#eq-lcg}
+where $a$, $c$, and $m$ are fixed integers and "mod $m$" means the
+remainder after division by $m$. The integers $x_k$ are the generator's
+internal state. The random numbers it returns are the $u_k$. Because the
+$x_k$ lie between 0 and $m - 1$, the $u_k$ lie between 0 and 1,
+including 0 but never reaching 1. As a toy example, take $a = 5$,
+$c = 3$, $m = 16$, and start from $x_0 = 1$. The sequence of states is
+$$
+1, 8, 11, 10, 5, 12, 15, 14, 9, 0, 3, 2, 13, 4, 7, 6, 1, 8, \ldots
+$$
+and the random numbers are the states after the seed divided by 16,
+$u_1 = 0.5$, $u_2 = 0.6875$, $u_3 = 0.625$, and so on. The sequence looks irregular, but it is completely determined by the starting
+value, called the *seed*, and after 16 numbers it repeats. The length
+of the cycle is the *period* of the generator, and it can never exceed
+the number of possible states. Real generators use far larger states,
+with periods of $2^{64}$ or more, so the sequence never repeats in
+practice.
+
+Numbers made this way are called *pseudorandom*. They are not random,
+but a good generator produces a sequence that no practical statistical
+test can tell apart from a truly random one. For the numerical work in
+this book, that is all that matters. Being deterministic is even an
+advantage. Running a simulation again with the same seed reproduces it
+exactly, which makes it possible to find bugs and to check results.
+(Truly random numbers, drawn from physical noise in the hardware, are
+needed for cryptography, but not for simulation.)
+
+### Uniform Random Numbers on [0, 1)
+
+The basic product of nearly every generator is a *uniform* random
+number $u$, equally likely to be anywhere between 0 and 1. Its
+probability density is $\rho(u) = 1$ on that interval, so it has mean
+$1/2$ and variance $1/12$, as you found in the question at the end of
+@sec-moments.
+
+Pay attention to the endpoints. Most generators return numbers on the
+half-open interval $[0, 1)$, which includes 0 but not 1. This is true of
+NumPy's `random()`, Python's `random.random()`, JavaScript's
+`Math.random()` (used in this book's online demos), and Fortran's
+`random_number`. Others return numbers on $(0, 1)$ or even $[0, 1]$, so
+check the documentation of the generator you are using. The endpoints
+matter more often than you might expect. Some of the formulas we will use take logarithms of random numbers, and $\ln 0 = -\infty$ will crash a
+calculation or quietly do something you don't want. If $u$ is on $[0, 1)$,
+then $1 - u$ is on $(0, 1]$, and its logarithm is always finite. The
+dice demo, which computes $1 + \lfloor 6u \rfloor$, relies on $u$ being less than 1. If $u = 1$ were possible, the die would occasionally roll a 7.
+
+### Random Numbers from Other Distributions {#sec-sampling}
+
+Every random quantity in a simulation, from the outcome of a die to the
+position of a molecule, is made from uniform random numbers on
+$[0, 1)$. The demos in this chapter used several of the standard
+recipes.
+
+- **An event with probability $p$.** The event happens if $u < p$. In
+  the molecules-in-a-box demo, a molecule is on the left if its $x$
+  coordinate is less than $p$. The Metropolis method in a later chapter
+  accepts a trial move in exactly this way.
+- **Discrete outcomes.** Divide $[0, 1)$ into intervals whose lengths
+  are the probabilities of the outcomes, and see which interval $u$
+  falls in. For a fair die, the six intervals are equal, which gives
+  $1 + \lfloor 6u \rfloor$. The loaded die in @sec-statistical-probability
+  gives a 6 when $u < 1/4$ and divides the rest of the interval equally
+  among 1 to 5.
+- **A uniform number on $[a, b)$** is $a + (b - a)u$. A random point in
+  a box uses one such number for each coordinate.
+- **The inverse transform method.** For a continuous distribution
+  $\rho(x)$, let $F(x) = \int_{-\infty}^{x} \rho(x')\,dx'$ be the
+  probability of a value less than $x$. Setting $F(x) = u$ and solving
+  for $x$ gives a random number with density $\rho(x)$. For example, the
+  exponential distribution $\rho(x) = \lambda e^{-\lambda x}$ for
+  $x \ge 0$ has $F(x) = 1 - e^{-\lambda x}$, so
+  $x = -\ln(1 - u)/\lambda$. Note the $1 - u$, which keeps the logarithm
+  finite.
+- **The Gaussian distribution.** Its $F(x)$ is an error function, which
+  has no simple inverse. The *Box–Muller method* [@box1958] instead turns two
+  uniform numbers into a Gaussian one,
+  $$
+  z = \sqrt{-2 \ln(1 - u_1)} \, \cos(2 \pi u_2)
+  $$ {#eq-box-muller}
+  where $z$ has mean 0 and standard deviation 1. Then $x = \mu + \sigma z$
+  has mean $\mu$ and standard deviation $\sigma$. This is how the demo in @sec-distributions generates its heights.
+- **Rejection.** To place a point uniformly inside a circle of radius 1,
+  pick a point uniformly in the square around it,
+  $x = 2u_1 - 1$ and $y = 2u_2 - 1$, and keep it only if
+  $x^2 + y^2 < 1$. Otherwise, try again. A fraction $\pi/4$ of the
+  attempts succeed. Rejection works for any region you can test a point
+  against, which makes it very useful for odd shapes. (Later, we will show that such an approach can be used to estimate the value of $\pi$ itself.)
+
+In practice, you rarely write these recipes yourself. Libraries such as
+NumPy provide well-tested functions for all of the common distributions.
+But knowing how they work tells you what a random number really is in a
+simulation, and helps you avoid the kind of mistake in the next
+question.
+
+::: {.callout-tip title="Question"}
+A student wants random points spread uniformly over a circle of radius
+1. Instead of using rejection, they pick the polar coordinates
+$r = u_1$ and $\theta = 2\pi u_2$. Are the points uniform over the
+circle? If not, how should $r$ be chosen?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+No. Half of the points have $r < 1/2$, but the inner circle of radius
+1/2 is only a quarter of the area, so the points crowd toward the
+center. For points spread uniformly over the area, the probability of
+finding a point between $r$ and $r + dr$ must be proportional to the
+area of that ring, $2\pi r\,dr$. So the density of $r$ is
+$\rho(r) = 2r$ on $[0, 1]$, and $F(r) = r^2$. By the inverse transform
+method, $r^2 = u_1$, or $r = \sqrt{u_1}$.
+:::
+
+### Use a Good Generator
+
+All generators are not equally good, and a poor one can ruin a
+simulation without any obvious sign that something is wrong. The best
+known example is RANDU, a linear congruential generator with
+$a = 65539$, $c = 0$, and $m = 2^{31}$ that was widely used in the
+1960s and 1970s. Its numbers pass the simple tests you might think to
+try. Their mean is 1/2, their variance is 1/12, their histogram is flat,
+and successive numbers are uncorrelated. But if you take the numbers
+three at a time, as you would to place molecules at random in a box, the
+points fall on just 15 planes (@fig-randu), a flaw that Marsaglia
+pointed out in 1968 [@marsaglia1968].
+Every linear congruential generator has a flaw of this kind. In a good
+one, the planes are so numerous and closely spaced that the structure
+does not matter.
+
+![Successive triples of random numbers, $(u_k, u_{k+1}, u_{k+2})$, plotted as points in the unit cube and viewed along a particular direction. Left: RANDU. Every point lies on one of 15 parallel planes, seen here edge-on. Right: PCG64, NumPy's default generator, viewed from the same direction, with no visible structure. Both sets of numbers have the correct mean and variance.](figures/randu){#fig-randu width="85%" fig-alt="Two square scatter plots of 3000 points each. On the left, blue points from the RANDU generator fall exactly on 15 evenly spaced, slightly tilted parallel lines, with empty space between them. On the right, orange points from NumPy's PCG64 generator fill the square uniformly with no pattern."}
+
+Flaws can be much subtler than RANDU's. In 1992, Ferrenberg, Landau,
+and Wong [@ferrenberg1992] found that Monte Carlo simulations of the Ising model (a
+model we will meet later) gave wrong energies and heat capacities, well
+outside the statistical error. The culprit was a generator that had
+passed the standard tests of its day, whose small correlations happened
+to interact with the simulation algorithm.
+Modern generators are checked against large batteries of statistical
+tests, such as TestU01 [@lecuyer2007], which are much more demanding than
+the simple tests above.
+
+The lessons are simple. Do not write your own generator for real work.
+Do not use an old one just because it is built into a language or an
+inherited code. Use a modern, well-tested generator, and if a result
+looks suspicious, running it again with a different generator is a
+cheap check.
+
+### Random Numbers in NumPy
+
+Most of the code in this book uses NumPy, and you will usually use its
+default generator,
+
+```python
+import numpy as np
+
+# Create the generator once, at the start
+rng = np.random.default_rng(seed=2027)
+
+u = rng.random(1000)                 # uniform on [0, 1)
+z = rng.normal(0.0, 1.0, size=1000)  # Gaussian
+```
+
+Since 2019, NumPy's default has been PCG64, a permuted congruential
+generator [@oneill2014]. It has a period of $2^{128}$, it is
+fast, and it passes TestU01's most demanding battery of tests, BigCrush. It is a good choice for
+everything in this book. You will also see older code that calls
+`np.random.seed()` and `np.random.rand()` directly. These use the
+Mersenne Twister, MT19937 [@matsumoto1998], which was the standard
+generator for many years. Its period is the enormous
+$2^{19937} - 1$, and it is still adequate for most simulations, although
+it fails a few of the most demanding tests. NumPy recommends
+`default_rng` for new code.
+
+Two habits will serve you well. First, create one generator at the start
+of a program and pass it to the functions that need random numbers,
+rather than creating new generators along the way. Second, set the seed
+when you create the generator, as in the example above, whenever you
+need a run to be reproducible, and record it with your results. Be
+careful, though. The same seed always gives the same sequence of random
+numbers, so to run several independent simulations, give each one a
+different seed. NumPy scrambles each seed before using it, so even
+neighboring seeds such as 1 and 2 give independent sequences. (You will
+often see 42 used as a seed. It is a nod to Douglas Adams's *The
+Hitchhiker's Guide to the Galaxy*, in which 42 is the answer to the
+ultimate question of life, the universe, and everything.)
+
+## The Central Limit Theorem and Error Bars {#sec-clt}
+
+A simulation produces a long list of values of some quantity, such as
+the energy or the pressure, one for each configuration it samples, and
+we report their average. But an average computed from a finite number
+of samples is not the true average. Run the simulation again with a
+different seed and you will get a slightly different answer. To report
+a result honestly, we need to know how far the sample average is likely
+to be from the true one. That is what an *error bar* tells us, and this
+section shows where error bars come from.
+
+### The Spread of a Sample Mean
+
+Suppose we draw $N$ independent samples $x_1, x_2, \ldots, x_N$ from a
+distribution with mean $\langle x \rangle$ and standard deviation
+$\sigma$, and compute the sample mean $\bar{x}$ (@eq-sample-mean). The
+sample mean is itself a random quantity. If we repeated the whole
+experiment many times, each time with $N$ new samples, we would get a
+different $\bar{x}$ each time, and the values of $\bar{x}$ would have a
+distribution of their own. What are its mean and standard deviation?
+
+The mean of a sum is the sum of the means, so
+$\langle \bar{x} \rangle = \langle x \rangle$, where
+$\langle \bar{x} \rangle$ is the average of $\bar{x}$ over many
+repetitions of the experiment. On average, the sample
+mean gives the right answer. For the spread, recall that the variance of
+a sum of independent quantities is the sum of their variances
+(@sec-binomial). The sum $x_1 + x_2 + \cdots + x_N$ therefore has
+variance $N\sigma^2$. Dividing a quantity by $N$ divides its variance by
+$N^2$, so $\bar{x}$ has variance $\sigma^2/N$, and its standard
+deviation is
+$$
+\sigma_{\bar{x}} = \frac{\sigma}{\sqrt{N}}
+$$ {#eq-std-error}
+This is the uncertainty in $\bar{x}$ mentioned in @sec-moments. It is
+smaller than the spread of the individual samples by a factor of
+$\sqrt{N}$, and it shrinks as $N^{-1/2}$. This is the same $N^{-1/2}$
+that governed the fluctuations of statistical probabilities in
+@sec-statistical-probability and the width of the binomial distribution
+in @sec-binomial. Both were averages of independent quantities, too.
+
+### The Central Limit Theorem
+
+@eq-std-error gives the mean and the width of the distribution of
+$\bar{x}$, whatever the distribution of $x$. The *central limit theorem*
+tells us its shape. As $N$ grows, the distribution of $\bar{x}$
+approaches a Gaussian with mean $\langle x \rangle$ and standard
+deviation $\sigma/\sqrt{N}$, *whatever the distribution of the
+individual samples*.[^clt] The samples might be the faces of a die,
+uniform random numbers, or something highly lopsided. Their mean is
+Gaussian all the same, once $N$ is large enough. We have already seen
+one example. The fraction of molecules in the left half of a box is the
+mean of $N$ quantities that are each 0 or 1, and its distribution
+approached a Gaussian as $N$ grew (@fig-binomial).
+
+[^clt]: The theorem requires the samples to be independent and their
+    distribution to have a finite variance. Most distributions we meet
+    qualify. A famous exception is the Lorentzian (or Cauchy)
+    distribution, $\rho(x) \propto 1/(1 + x^2)$, whose tails fall off so
+    slowly that its variance is infinite. The mean of $N$ samples from
+    it has exactly the same distribution as a single sample, no matter
+    how large $N$ is.
+
+The central limit theorem is one of the main reasons the Gaussian is
+everywhere in science. Many measured quantities are sums of many small,
+independent contributions, and so they are Gaussian. In statistical
+mechanics, the energy of a macroscopic system is a sum over a huge
+number of molecules, and we will find that its fluctuations are
+Gaussian for exactly this reason.
+
+:::: {.content-visible when-format="html"}
+You can watch the central limit theorem at work below. Each sample
+average uses $N$ samples from the distribution you choose. To see how
+these averages are distributed, the demo repeats the experiment
+$M = 10{,}000$ times, giving $M$ values of $\bar{x}$, and plots their
+histogram. $M$ only makes the histogram smooth. The quantity that
+matters is $N$. With $N = 1$, each "average" is a single sample, so the
+histogram is just the distribution you chose. Try $N = 2$ with the die.
+An average of 1 needs two 1's, but an average of 3.5 can come from six
+different pairs, so the flat distribution becomes a triangle. As $N$
+grows further, the histogram narrows as $N^{-1/2}$ and becomes
+Gaussian. The table compares the moments of the averages with the
+predictions. The skewness and excess kurtosis (@sec-moments) both go to
+zero, the Gaussian values, as $N$ grows.
+
+```{ojs}
+//| echo: false
+viewof cltDist = Inputs.radio(
+  ["Uniform on [0, 1)", "Exponential", "Fair die"],
+  {value: "Exponential", label: "Distribution of each sample"})
+```
+
+```{ojs}
+//| echo: false
+// Log-scaled slider: equal steps from 1 to 1000 samples per average.
+viewof cltN = Inputs.range([1, 1000], {
+  value: 1, step: 1, transform: Math.log,
+  label: "Samples per average, N",
+  format: (x) => Math.round(x).toLocaleString(),
+})
+```
+
+```{ojs}
+//| echo: false
+viewof cltGauss = Inputs.toggle({
+  label: "Show the Gaussian predicted by the central limit theorem",
+  value: true})
+```
+
+```{ojs}
+//| echo: false
+viewof cltResample = Inputs.button("Draw new samples")
+```
+
+```{ojs}
+//| echo: false
+// The three parent distributions. Each has a sampler built from a
+// uniform random number u on [0, 1) (@sec-sampling), its range, its mean
+// and standard deviation, and its skewness alpha3 and excess kurtosis
+// alpha4 - 3. For the mean of N independent samples, the skewness is
+// alpha3/sqrt(N) and the excess kurtosis is (alpha4 - 3)/N.
+cltParent = ({
+  "Uniform on [0, 1)": {
+    sample: () => Math.random(), lo: 0, hi: 1, discrete: false,
+    mean: 0.5, sd: Math.sqrt(1 / 12), skew: 0, exKurt: -1.2,
+  },
+  "Exponential": {
+    // rho(x) = exp(-x) for x >= 0, by the inverse transform method.
+    sample: () => -Math.log(1 - Math.random()), lo: 0, hi: Infinity,
+    discrete: false, mean: 1, sd: 1, skew: 2, exKurt: 6,
+  },
+  "Fair die": {
+    sample: () => 1 + Math.floor(6 * Math.random()), lo: 1, hi: 6,
+    discrete: true, mean: 3.5, sd: Math.sqrt(35 / 12), skew: 0,
+    exKurt: -222 / 175,
+  },
+})[cltDist]
+```
+
+```{ojs}
+//| echo: false
+// Draw M = 10,000 averages of N samples each, then histogram them and
+// compute their moments.
+cltRun = {
+  cltResample; // referenced only so clicking the button draws again
+  const n = Math.round(cltN), M = 10000, d = cltParent;
+  const means = new Float64Array(M);
+  for (let k = 0; k < M; k++) {
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += d.sample();
+    means[k] = sum / n;
+  }
+  // Moments of the M averages: mean, standard deviation (N - 1 form),
+  // skewness, and excess kurtosis.
+  const mean = d3.mean(means);
+  let m2 = 0, m3 = 0, m4 = 0;
+  for (const x of means) {
+    const dx = x - mean;
+    m2 += dx * dx; m3 += dx * dx * dx; m4 += dx * dx * dx * dx;
+  }
+  m2 /= M; m3 /= M; m4 /= M;
+  const sd = Math.sqrt(m2 * M / (M - 1));
+  const skew = m3 / Math.pow(m2, 1.5);
+  const exKurt = m4 / (m2 * m2) - 3;
+
+  // Histogram range: the predicted mean +/- 4.5 predicted standard
+  // deviations, clipped to the range of the distribution.
+  const sdN = d.sd / Math.sqrt(n);
+  const lo = Math.max(d.lo, d.mean - 4.5 * sdN);
+  const hi = Math.min(d.hi, d.mean + 4.5 * sdN);
+  // Averages of die rolls can only be multiples of 1/n, so the bins are
+  // whole multiples of 1/n wide, with edges halfway between possible
+  // values. Otherwise some bins would catch more of the possible values
+  // than others.
+  let width, start;
+  if (d.discrete) {
+    width = Math.ceil(((hi - lo) / 50) * n) / n;
+    start = (Math.round(lo * n) - 0.5) / n;
+  } else {
+    width = (hi - lo) / 60;
+    start = lo;
+  }
+  const nBins = Math.ceil((hi - start) / width) + 1;
+  const counts = new Array(nBins).fill(0);
+  for (const x of means) {
+    const b = Math.floor((x - start) / width);
+    if (b >= 0 && b < nBins) counts[b]++;
+  }
+  const bins = counts.map((c, b) => ({
+    x1: start + b * width, x2: start + (b + 1) * width,
+    density: c / (M * width),
+  }));
+  return {n, M, mean, sd, skew, exKurt, sdN, bins, lo, hi};
+}
+```
+
+```{ojs}
+//| echo: false
+cltPlot = {
+  const r = cltRun, d = cltParent;
+  const xs = d3.range(0, 401).map((k) => r.lo + (r.hi - r.lo) * k / 400);
+  const gauss = xs.map((x) => ({
+    x, y: Math.exp(-0.5 * ((x - d.mean) / r.sdN) ** 2) /
+          (Math.sqrt(2 * Math.PI) * r.sdN),
+  }));
+  return Plot.plot({
+    width: 640, height: 320,
+    x: {label: `Average of N = ${r.n.toLocaleString()} samples`,
+        domain: [r.bins[0].x1, r.bins[r.bins.length - 1].x2]},
+    y: {label: "Probability density", grid: true},
+    marks: [
+      Plot.rectY(r.bins, {x1: "x1", x2: "x2", y: "density",
+                          fill: "#2C6AA8", fillOpacity: 0.6,
+                          insetLeft: 0.5, insetRight: 0.5}),
+      cltGauss ? Plot.line(gauss, {x: "x", y: "y", stroke: "#C0661A",
+                                   strokeWidth: 2}) : null,
+      Plot.ruleY([0]),
+    ],
+  });
+}
+```
+
+::: {.demo-caption}
+The central limit theorem. The histogram shows $M = 10{,}000$ averages, each of $N$ independent samples from the chosen distribution. The orange curve is the Gaussian with the same mean and with standard deviation $\sigma/\sqrt{N}$.
+:::
+
+```{ojs}
+//| echo: false
+// Plain Unicode, not LaTeX: MathJax doesn't typeset text that OJS
+// inserts after the page loads.
+md`| | M = 10,000 averages | Prediction |
+|---|---|---|
+| Mean | ${cltRun.mean.toFixed(4)} | ${cltParent.mean.toFixed(4)} |
+| Standard deviation | ${cltRun.sd.toFixed(4)} | σ/√N = ${cltRun.sdN.toFixed(4)} |
+| Skewness, α₃ | ${cltRun.skew.toFixed(3)} | ${(cltParent.skew / Math.sqrt(cltRun.n)).toFixed(3)} |
+| Excess kurtosis, α₄ − 3 | ${cltRun.exKurt.toFixed(3)} | ${(cltParent.exKurt / cltRun.n).toFixed(3)} |`
+```
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+of the central limit theorem. You can average $N$ samples from a
+uniform, exponential, or die-roll distribution and watch the histogram
+of the averages become Gaussian, and narrow as $N^{-1/2}$, as $N$
+grows.
+:::
+::::
+
+### Error Bars
+
+In practice we do not know $\sigma$, but we can estimate it from the
+samples themselves with the sample standard deviation $s$
+(@eq-sample-variance). The estimate of the uncertainty in $\bar{x}$,
+$$
+\frac{s}{\sqrt{N}}
+$$ {#eq-standard-error}
+is called the *standard error of the mean*, and a result is reported as
+$\bar{x} \pm s/\sqrt{N}$. To see what this means, imagine repeating the
+whole experiment many times, each time with $N$ new samples. By the
+central limit theorem, the values of $\bar{x}$ from these repetitions
+follow a Gaussian distribution centered on the true mean
+$\langle x \rangle$, with a standard deviation of $\sigma/\sqrt{N}$,
+which $s/\sqrt{N}$ estimates. @eq-gaussian-within gives the probability
+that a Gaussian variable lies within $k$ standard deviations of its
+mean, about 68% for $k = 1$ and 95% for $k = 2$. So in about 68% of the
+experiments, $\bar{x}$ lands within one standard error of
+$\langle x \rangle$. Turning this around, the interval
+$\bar{x} \pm s/\sqrt{N}$ contains the true mean about 68% of the time,
+and the interval $\bar{x} \pm 2s/\sqrt{N}$ contains it about 95% of the
+time. Since these differ, always say which you are reporting. In this book, an error bar
+is one standard error unless we say otherwise.
+
+As an example, take the 100 heights of @sec-distributions. Their mean
+is $\bar{h} = 67.2$ inches and their sample standard deviation is
+$s = 3.15$ inches, so the standard error is $3.15/\sqrt{100} = 0.3$
+inches, and we report $\bar{h} = 67.2 \pm 0.3$ inches. The true mean in
+our example is 67.5 inches, about one standard error away, which is
+quite normal. With 1000 heights, the standard error drops to 0.1 inches.
+
+Two cautions apply. First, when $N$ is small, $s$ is itself uncertain,
+and the Gaussian intervals are too narrow. The correct intervals come
+from Student's $t$ distribution, which Gosset worked out for exactly
+this problem (we will meet him in the Monte Carlo chapter). With
+$N = 5$ samples, for example, a 95% interval is 2.78 standard errors
+wide on each side, not 1.96. By $N = 30$ or so, the difference hardly
+matters.
+
+Second, and much more important for simulation, @eq-std-error assumes
+the samples are *independent*. Successive configurations in a Monte
+Carlo or molecular dynamics simulation are not. Each one is generated
+from the one before, so it resembles it. Correlated samples carry less
+information than independent ones, and treating them as independent
+makes $s/\sqrt{N}$ too small, sometimes by a large factor. The usual
+remedy is to group the samples into a few long blocks, which are nearly
+independent, and to apply @eq-standard-error to the block averages. We
+will develop this *block averaging* method when we analyze simulation
+results.
+
+::: {.callout-tip title="Question"}
+A simulation of 10 hours gives an average energy with a standard error
+of 0.05 kJ/mol. How long must it run to reduce the standard error to
+0.01 kJ/mol? Assume the samples are independent and are collected at a
+fixed rate.
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+The standard error falls as $N^{-1/2}$, so reducing it by a factor of 5
+needs $5^2 = 25$ times as many samples, a run of 250 hours. Each extra
+digit of precision costs a factor of 100 in computer time. This is why
+simulators work hard to make each sample count, using the cleverer
+sampling methods later in the book.
+:::
+
+## Stirling's Approximation {#sec-stirling}
+
+The number of ways of dividing objects into groups, @eq-gen-combinations, is built from factorials, and
+in a macroscopic system the factorials are of enormous numbers. What is
+$N!$ if $N = 10^{23}$? Caution: if you try to put this into a calculator
+or computer, you will get an overflow error. Even $171!$ is too large
+for the standard floating-point numbers used by most software. It is
+awkward to calculate factorials of very large numbers directly, but we
+can develop an approximation that is very accurate for large $N$.
+
+$N!$ is a product, but $\ln N!$ is a sum,
+$$
+\ln N! = \sum_{m=1}^{N} \ln m
+$$
+Each term $\ln m$ is the area of a rectangle of width 1 and height
+$\ln m$. In @fig-stirling, rectangle $m$ spans $m - 1 < x < m$, so
+$\ln N!$ is the total area of the first $N$ rectangles. The curve
+$\ln x$ passes through the upper right corner of each rectangle, so the
+area under the curve from 1 to $N$ is a little less than the area of the
+rectangles. The difference is shaded orange in the figure. When $N$ is
+small, this difference is a large part of the total. As $N$ grows, the
+difference grows only slowly, while the total area grows much faster,
+so for large $N$ we may replace the sum by an integral:
+$$
+\ln N! \approx \int_1^N \ln x \, dx = N \ln N - N + 1 \approx N \ln N - N
+$$ {#eq-stirling}
+In the last step we dropped the 1, which is negligible next to the
+other terms when $N$ is large. @eq-stirling is called *Stirling's
+approximation*.[^stirling]
+
+![Stirling's approximation. The natural logarithm of $N!$ is the total area of the rectangles, each of width 1 and height $\ln m$. The area under the curve $\ln x$ is slightly smaller. The difference, shaded orange, grows much more slowly than the total area, so for large $N$ the integral is an excellent approximation to the sum.](figures/stirling){#fig-stirling width="85%" fig-alt="Plot of ln x against x from 0 to 20. Light blue bars of width 1 have heights ln m for m from 1 to 20, so each bar spans m minus 1 to m. The smooth blue curve ln x starts at x equals 1 and passes through the upper right corner of each bar. Small orange slivers between each bar top and the curve show the difference between the sum and the integral. The slivers are largest at small x and become thin as x grows."}
+
+[^stirling]: A more accurate form is
+    $\ln N! \approx N \ln N - N + \tfrac{1}{2} \ln (2 \pi N)$. At
+    $N = 10$, @eq-stirling is 14% too low, while the more accurate form
+    is off by only 0.06%. By $N = 1000$, @eq-stirling is within 0.07%.
+    The extra term barely changes the derivative in
+    @eq-stirling-derivative, which is how the approximation is usually
+    used.
+
+In statistical mechanics we usually need the derivative of $\ln N!$
+rather than $\ln N!$ itself, because we find the most probable
+distribution by maximizing $\ln W$. Differentiating @eq-stirling gives
+$$
+\frac{d \ln N!}{dN} \approx \ln N
+$$ {#eq-stirling-derivative}
+We will use this result when we derive the Boltzmann distribution.
+
+:::: {.content-visible when-format="html"}
+You can check the accuracy of Stirling's approximation below. Move the
+slider to choose $N$. The plot shows the relative error of
+@eq-stirling, and of the more accurate form in the footnote, as a
+function of $N$. The table gives the exact value of $\ln N!$, computed
+by adding up $\ln m$ term by term, along with the two approximations.
+
+```{ojs}
+//| echo: false
+// Log-scaled slider: equal steps from 2 to 1,000,000.
+viewof stirN = Inputs.range([2, 1e6], {
+  value: 10, step: 1, transform: Math.log,
+  label: "N",
+  format: (x) => Math.round(x).toLocaleString(),
+})
+```
+
+```{ojs}
+//| echo: false
+// Exact ln N! for every N up to a million, as a running sum of ln m.
+// Computed once (a few milliseconds), then looked up. The sum is
+// compensated (Kahan summation): a plain running sum gathers enough
+// rounding error by N ~ 300,000 to swamp the tiny error of the more
+// accurate form, which is only about 1/(12N).
+stirLnFact = {
+  const nMax = 1e6;
+  const lnFact = new Float64Array(nMax + 1); // lnFact[0] = ln 0! = 0
+  let sum = 0, carry = 0; // carry holds the low-order bits lost so far
+  for (let m = 1; m <= nMax; m++) {
+    const y = Math.log(m) - carry;
+    const t = sum + y;
+    carry = (t - sum) - y;
+    sum = t;
+    lnFact[m] = sum;
+  }
+  return lnFact;
+}
+```
+
+```{ojs}
+//| echo: false
+// The two approximations, and their relative errors (exact - approx)/exact.
+// Both approximations are low for every N >= 2, so the errors are positive
+// and can go on a log axis.
+stirApprox = {
+  const simple = (n) => n * Math.log(n) - n;
+  const better = (n) => simple(n) + 0.5 * Math.log(2 * Math.PI * n);
+  const relErr = (n, f) => (stirLnFact[n] - f(n)) / stirLnFact[n];
+  // About 60 points per decade, rounded to whole numbers.
+  const ns = Array.from(new Set(d3.range(Math.log10(2), 6.0001, 1 / 60)
+    .map((e) => Math.round(10 ** e))));
+  const rows = ns.flatMap((n) => [
+    {n, err: relErr(n, simple), form: "N ln N − N"},
+    {n, err: relErr(n, better), form: "N ln N − N + ½ ln(2πN)"},
+  ]);
+  return {simple, better, relErr, rows};
+}
+```
+
+```{ojs}
+//| echo: false
+stirPlot = {
+  const n = Math.round(stirN);
+  const here = [
+    {n, err: stirApprox.relErr(n, stirApprox.simple), form: "N ln N − N"},
+    {n, err: stirApprox.relErr(n, stirApprox.better),
+     form: "N ln N − N + ½ ln(2πN)"},
+  ];
+  return Plot.plot({
+    width: 640, height: 320,
+    x: {type: "log", domain: [2, 1e6], label: "N", grid: true},
+    y: {type: "log", label: "Relative error in ln N!", grid: true,
+        tickFormat: (d) => {
+          const e = Math.log10(d);
+          return Number.isInteger(e) ? `10^${e}` : "";
+        }},
+    color: {domain: ["N ln N − N", "N ln N − N + ½ ln(2πN)"],
+            range: ["#2C6AA8", "#C0661A"], legend: true},
+    marks: [
+      Plot.line(stirApprox.rows, {x: "n", y: "err", stroke: "form",
+                                  strokeWidth: 2}),
+      Plot.ruleX([n], {stroke: "#444444", strokeDasharray: "4,3"}),
+      Plot.dot(here, {x: "n", y: "err", fill: "form", r: 5}),
+    ],
+  });
+}
+```
+
+::: {.demo-caption}
+Accuracy of Stirling's approximation. The relative error in $\ln N!$ of the simple form, @eq-stirling (blue), and of the more accurate form with $\tfrac{1}{2}\ln(2\pi N)$ (orange). The dashed line and dots mark the chosen $N$.
+:::
+
+```{ojs}
+//| echo: false
+// Plain Unicode, not LaTeX: MathJax doesn't typeset text that OJS
+// inserts after the page loads. N! itself is shown as a power of ten,
+// since it overflows a floating-point number for N > 170.
+stirTable = {
+  const n = Math.round(stirN);
+  const exact = stirLnFact[n];
+  const simple = stirApprox.simple(n), better = stirApprox.better(n);
+  const log10 = exact / Math.LN10;
+  const exponent = Math.floor(log10);
+  const mantissa = 10 ** (log10 - exponent);
+  const pct = (x) => {
+    const e = 100 * (exact - x) / exact;
+    return e >= 0.01 ? `${e.toFixed(2)}%` : `${e.toExponential(1)}%`;
+  };
+  const fmt = (x) => x.toLocaleString(undefined, {maximumFractionDigits: 3});
+  return md`| | ln N! | Error |
+|---|---|---|
+| Exact, the sum of ln m | ${fmt(exact)} | |
+| N ln N − N | ${fmt(simple)} | ${pct(simple)} |
+| N ln N − N + ½ ln(2πN) | ${fmt(better)} | ${pct(better)} |
+| N! itself | ${mantissa.toFixed(3)} × 10^${exponent.toLocaleString()} | |`;
+}
+```
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive check of
+Stirling's approximation. You can choose any $N$ up to one million and
+compare the exact value of $\ln N!$ with @eq-stirling and with the more
+accurate form in the footnote.
+:::
+::::
+
+::: {.callout-tip title="Question"}
+Use Stirling's approximation to answer the question we started with.
+About how large is $N!$ for $N = 10^{23}$? Give your answer as a power
+of ten.
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+By @eq-stirling,
+$$
+\ln N! \approx 10^{23} \left( \ln 10^{23} - 1 \right)
+  = 10^{23} (52.96 - 1) = 5.20 \times 10^{24}
+$$
+Dividing by $\ln 10 = 2.303$ converts this to a base-10 logarithm,
+$\log_{10} N! \approx 2.26 \times 10^{24}$, so
+$$
+N! \approx 10^{2.26 \times 10^{24}}
+$$
+This number has about $2 \times 10^{24}$ digits. Just writing it down
+is out of the question, which is why we always work with $\ln W$
+rather than with $W$ itself.
+:::
+
+## Lagrange Multipliers {#sec-lagrange}
+
+Let's consider a system of $N$ molecules with a constant total energy
+$E$. Each molecule occupies one of a set of energy levels, and level $j$
+has energy $E_j$. The molecules are distributed among the levels, with
+$n_j$ molecules in level $j$. Many different distributions are possible,
+and the number of ways of achieving each one is given by
+@eq-gen-combinations, $W = N!/\prod_j n_j!$. Just as the molecules in a
+box are almost always found spread evenly between its halves, a large
+system is almost always found in the distribution with the most ways,
+so we want the set of $n_j$ that maximizes $W$. With Stirling's
+approximation we can handle the factorials in $\ln W$. But the $n_j$
+cannot take just any values. They must add up to the number of
+molecules,
+$$
+\sum_j n_j = N
+$$ {#eq-constraint-n}
+and the energies of the molecules must add up to the total energy,
+$$
+\sum_j n_j E_j = E
+$$ {#eq-constraint-e}
+So the other tool we need is a way to find the maximum of a function
+when its variables are not free but are tied together by constraints
+like these. Problems like this are solved with *Lagrange multipliers*.
+
+To see how they work, start with a problem small enough to solve
+without them. Find the rectangle with the largest area, $f = xy$, for a
+fixed perimeter $P$. The constraint is $g = 2x + 2y - P = 0$. Here we
+can use the constraint to eliminate one of the variables. Setting
+$y = P/2 - x$ gives $f = x(P/2 - x)$, a function of $x$ alone, and
+$df/dx = P/2 - 2x = 0$ gives $x = P/4$. Then $y = P/4$ as well, so the
+best rectangle is a square, with area $P^2/16$.
+
+Elimination works here because there are only two variables and the
+constraint is simple. For molecules among energy levels, there are as
+many variables as levels and two constraints, and solving the
+constraints for some of the $n_j$ in terms of the others would be
+hopeless. Lagrange's method avoids elimination altogether. To find the
+extremum (a maximum or a minimum) of $f(x_1, x_2, \ldots, x_r)$ subject
+to a constraint $g(x_1, x_2, \ldots, x_r) = 0$, introduce one new
+unknown, $\lambda$, called a *Lagrange multiplier*, and then treat all of
+the $x_j$ as if they were free, requiring
+$$
+\frac{\partial f}{\partial x_j} - \lambda \frac{\partial g}{\partial x_j} = 0
+  \qquad \text{for all } j
+$$ {#eq-lagrange-multiplier}
+This gives $r$ equations. Together with the constraint $g = 0$, there
+are $r + 1$ equations for the $r + 1$ unknowns, the $x_j$ and
+$\lambda$. In practice, we solve @eq-lagrange-multiplier for the $x_j$ in terms of
+$\lambda$, then use the constraint to find $\lambda$.
+
+For the rectangle, @eq-lagrange-multiplier gives
+$$
+\frac{\partial f}{\partial x} - \lambda \frac{\partial g}{\partial x}
+  = y - 2\lambda = 0, \qquad
+\frac{\partial f}{\partial y} - \lambda \frac{\partial g}{\partial y}
+  = x - 2\lambda = 0
+$$
+so $x = y = 2\lambda$. Putting this into the constraint gives
+$8\lambda = P$, or $\lambda = P/8$, so $x = y = P/4$, as before. We
+never had to solve the constraint for one variable in terms of the
+other.
+
+Why does this work? Without a constraint, $f$ has an extremum where
+$df = \sum_j (\partial f / \partial x_j) \, dx_j = 0$ for every small
+change in the variables. Each $dx_j$ can be chosen independently, so
+every $\partial f / \partial x_j$ must vanish. With a constraint, the
+only changes allowed are those that keep $g = 0$, so they must also
+satisfy $dg = \sum_j (\partial g / \partial x_j) \, dx_j = 0$. The
+$dx_j$ are no longer independent, because once $r - 1$ of them are
+chosen, this equation fixes the last one. Since $dg = 0$, we may
+subtract $\lambda \, dg$ from $df$ without changing anything,
+$$
+\sum_{j=1}^{r} \left( \frac{\partial f}{\partial x_j}
+  - \lambda \frac{\partial g}{\partial x_j} \right) dx_j = 0
+$$
+We are free to choose $\lambda$, so we choose it to make the
+coefficient of the last $dx_j$ vanish. The $r - 1$ that remain are
+independent, so their coefficients must vanish too, and that is
+@eq-lagrange-multiplier.
+
+The multiplier is more than a device for eliminating a variable. For
+the rectangle, the largest area is $f^0 = P^2/16$, and $df^0/dP = P/8 =
+\lambda$. This is true in general. The Lagrange multiplier tells how
+fast the maximum value of $f$ changes when the constraint is relaxed,
+here by lengthening the perimeter. This is why a multiplier often turns
+out to be a physically meaningful quantity. When we find the most
+probable distribution of energy, the multiplier for the energy
+constraint will tell how fast $\ln W$ grows with the energy, and we will
+identify it with $1/k_\text{B}T$.
+
+If there is more than one constraint, $g_1 = 0$, $g_2 = 0$, and so on,
+the process is the same. Each constraint gets its own multiplier, and
+@eq-lagrange-multiplier becomes
+$$
+\frac{\partial f}{\partial x_j} - \lambda_1 \frac{\partial g_1}{\partial x_j}
+  - \lambda_2 \frac{\partial g_2}{\partial x_j} - \cdots = 0
+  \qquad \text{for all } j
+$$
+In the derivation of the Boltzmann distribution there are two
+constraints, the number of molecules and the total energy
+(@eq-constraint-n and @eq-constraint-e), and their
+multipliers are traditionally called $\alpha$ and $\beta$.
+
+Lagrange multipliers will appear again when we simulate molecules. In
+molecular dynamics, bond lengths are often held fixed, because the fast
+vibrations of stiff bonds would otherwise force a very short time step.
+Each fixed bond length is a constraint on the positions of two atoms,
+$|\vect{r}_i - \vect{r}_k|^2 - d_{ik}^2 = 0$, and each constraint gets
+its own multiplier. The multiplier times the gradient of the constraint
+is a force along the bond, just large enough to hold its length fixed,
+so here too the multiplier has a physical meaning. It is proportional
+to the tension or compression in the bond. The SHAKE algorithm, [@ryckaert1977] which
+we will meet when we simulate molecules with rigid bonds, solves for
+these multipliers at every time step.
+
+::: {.callout-tip title="Question"}
+Return to $N$ molecules in a box divided into $r$ equal regions
+(@sec-binomial). Use Lagrange multipliers and Stirling's approximation
+to find the most probable set of $n_j$, the numbers of molecules in each
+region. Treat the $n_j$ as continuous variables, which is reasonable
+when they are large.
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+Every configuration is equally likely, so the most probable $n_j$ are
+the ones with the most ways, $W = N!/\prod_j n_j!$
+(@eq-gen-combinations). Maximizing $\ln W$ is the same as maximizing
+$W$, and it is easier. The constraint is $g = \sum_j n_j - N = 0$, so
+$\partial g / \partial n_j = 1$. Since
+$\ln W = \ln N! - \sum_j \ln n_j!$ and $N$ is fixed,
+@eq-stirling-derivative gives
+$$
+\frac{\partial \ln W}{\partial n_j} \approx -\ln n_j
+$$
+@eq-lagrange-multiplier then says $-\ln n_j - \lambda = 0$, or
+$n_j = e^{-\lambda}$. This is the same for every region. The constraint
+gives $r e^{-\lambda} = N$, so
+$$
+n_j = \frac{N}{r}
+$$
+The molecules are most likely to be spread evenly, as the
+molecules-in-a-box demo showed. If the regions are replaced by energy
+levels $E_j$, and the total energy $\sum_j n_j E_j$ is also fixed, a
+second multiplier $\beta$ appears. The condition becomes
+$-\ln n_j - \alpha - \beta E_j = 0$, so $n_j \propto e^{-\beta E_j}$.
+This is the Boltzmann distribution, which we will derive properly later
+in the book.
+:::
+
+## Summary {#sec-math-summary}
+
+We have covered a lot of material quickly in this chapter. Some of it
+will be familiar to you, and some of it may be new. We will build on
+almost all of it in the chapters that follow, so treat this chapter as
+a reference. You will want to come back to it when we compute ensemble
+averages, derive the Boltzmann distribution, and put error bars on
+simulation results. The most important ideas are these.
+
+- **Probability.** A probability can be defined from equally likely
+  outcomes (@eq-class-prob) or as the limiting frequency of an event in
+  many trials (@eq-stat-prob). The probability that several independent
+  events all occur is the product of their probabilities.
+- **Counting.** $N$ distinguishable objects can be arranged in $N!$
+  ways. The number of ways to divide them into groups of
+  $n_1, n_2, \ldots$ is $W = N!/\prod_j n_j!$ (@eq-gen-combinations).
+  Counting ways is how statistical mechanics explains why systems
+  behave as they do.
+- **Averages.** The average of any $F(x)$ over a distribution is
+  $\langle F \rangle = \sum_j P(x_j) F(x_j)$ (@eq-discrete-avg), or
+  the weighted form @eq-discrete-avg-weights, or an integral for a
+  continuous distribution (@eq-continuous-avg). Much of statistical
+  mechanics comes down to averages of this kind. Angle brackets mean
+  the true average over a distribution, and a bar means an average over
+  a finite set of samples.
+- **Moments.** A distribution is described by its mean
+  $\langle x \rangle$ and its variance
+  $\sigma^2 = \langle x^2 \rangle - \langle x \rangle^2$
+  (@eq-variance). From samples we estimate them with the sample mean
+  $\bar{x}$ and the sample variance $s^2$ (@eq-sample-mean and
+  @eq-sample-variance).
+- **The Gaussian distribution** (@eq-gaussian) is fixed by its mean and
+  standard deviation. About 68% of it lies within one standard
+  deviation of the mean and 95% within two (@eq-gaussian-within).
+- **The binomial and multinomial distributions** (@eq-binomial
+  and @eq-multinomial) give the probabilities of arrangements of molecules
+  among regions or levels. Their relative width shrinks as $N^{-1/2}$
+  (@eq-binomial-rel-width), which is why a large system is almost
+  always found very close to its most probable state.
+- **Random numbers** from a computer are pseudorandom, uniform on
+  $[0, 1)$, and can be transformed into samples from any other
+  distribution (@sec-sampling). Use a good generator, such as NumPy's
+  `default_rng`, and record the seed.
+- **The central limit theorem** says that the mean of $N$ independent
+  samples is Gaussian for large $N$, with standard deviation
+  $\sigma/\sqrt{N}$ (@eq-std-error). A result is reported as
+  $\bar{x} \pm s/\sqrt{N}$ (@eq-standard-error), and in this book an
+  error bar is one standard error. Samples from a simulation are
+  correlated, so their error bars must be computed with care.
+- **Stirling's approximation**, $\ln N! \approx N \ln N - N$
+  (@eq-stirling), and its derivative,
+  $d \ln N!/dN \approx \ln N$ (@eq-stirling-derivative), let us work
+  with the enormous factorials in $W$.
+- **Lagrange multipliers** (@eq-lagrange-multiplier) find the maximum of a
+  function subject to constraints. The multipliers are often physical
+  quantities. The multiplier for the energy constraint will turn out to
+  be $\beta = 1/k_\text{B}T$.
+
+Counting, Stirling's approximation, and Lagrange multipliers together
+are the tools we need to find the most probable distribution of energy
+in a large system, which leads to the Boltzmann distribution. Averages
+and error bars are what we need to compute and report what a simulation
+measures. We will use both sets of tools throughout the rest of the
+book.
+
+[^1]: Let's forget about local variations in the population, and assume
+    that the U.S. is completely homogeneous for the time being. Of
+    course this is a terrible assumption, but this example is only for
+    illustrative purposes!
+
+[^sqrt-n]: The reason is that the trials are independent, so $n_i$
+    follows a binomial distribution (@sec-binomial). Its mean is $Np_i$
+    and its standard deviation is $\sqrt{Np_i(1-p_i)}$. Dividing by $N$,
+    the spread of $n_i/N$ about $p_i$ is $\sqrt{p_i(1-p_i)/N}$, which
+    shrinks as $N^{-1/2}$. To halve the uncertainty, you need four times
+    as many trials. The same $N^{-1/2}$ scaling sets the error bars on
+    the averages we compute from simulations later in the book.
+
+[^2]: See McQuarrie [@mcquarrieStatisticalMechanics2000] for a brief
+    discussion of binomial and multinomial expansions.

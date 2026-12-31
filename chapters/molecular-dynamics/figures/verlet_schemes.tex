@@ -1,0 +1,110 @@
+% fig-verlet-schemes: what each member of the Verlet family stores and
+% computes in one time step, drawn on a time line. Positions in blue,
+% velocities in purple, accelerations (forces) in orange (decision 5j
+% palette). Filled circles are known at the start of the step; open
+% circles are computed during it. Replaces the legacy leap_frog.jpeg.
+% Build: bash scripts/build_figures.sh chapters/molecular-dynamics/figures/verlet_schemes.tex
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  x=2.9cm, y=1cm,
+  known/.style={circle, inner sep=0pt, minimum size=9pt, line width=1pt},
+  new/.style={known, fill=white},
+  rpt/.style={draw=microedge},
+  vpt/.style={draw=mesoedge},
+  apt/.style={draw=macroedge},
+  stp/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.8pt,
+               black!60, shorten >=2pt, shorten <=2pt},
+  lab/.style={font=\small, anchor=east, align=right},
+  num/.style={font=\scriptsize\bfseries, black!70, fill=white,
+              inner sep=1pt},
+]
+  % Row heights: r, v, a lines within each scheme
+  \def\gap{0.55}
+
+  % Time axis
+  \begin{scope}[yshift=-8.0cm]
+    \draw[axis] (-0.25, 0) -- (2.4, 0) node[right] {time};
+    \foreach \x/\t in {0/t-\delta t, 0.5/t-\tfrac12\delta t, 1/t,
+                       1.5/t+\tfrac12\delta t, 2/t+\delta t}
+      \draw (\x, 0.08) -- (\x, -0.08) node[below, font=\small] {$\t$};
+    \foreach \x in {0, 0.5, 1, 1.5, 2}
+      \draw[black!12, line width=0.5pt] (\x, 0.15) -- (\x, 9.25);
+  \end{scope}
+
+  % ---------------- Verlet ----------------
+  \begin{scope}[yshift=0cm]
+    \node[font=\bfseries, anchor=west] at (-1.55, 1.25) {(a) Verlet};
+    \node[lab] at (-0.35, 0) {$\mathbf{r}$};
+    \node[lab] at (-0.35, -\gap) {$\mathbf{a}$};
+    \draw[guide] (-0.25, 0) -- (2.25, 0);
+    \draw[guide] (-0.25, -\gap) -- (2.25, -\gap);
+    \node[known, rpt, fill=micro] (r0) at (0, 0) {};
+    \node[known, rpt, fill=micro] (r1) at (1, 0) {};
+    \node[known, apt, fill=macro] (a1) at (1, -\gap) {};
+    \node[new, rpt] (r2) at (2, 0) {};
+    \draw[stp] (r1) to[bend left=35] (r2);
+    \draw[stp] (r0) to[bend left=35] (r2);
+    \draw[stp] (a1) to[bend right=20] (r2);
+  \end{scope}
+
+  % ---------------- Leap-frog ----------------
+  \begin{scope}[yshift=-2.6cm]
+    \node[font=\bfseries, anchor=west] at (-1.55, 1.25) {(b) Leap-frog};
+    \node[lab] at (-0.35, 0) {$\mathbf{r}$};
+    \node[lab] at (-0.35, -\gap) {$\mathbf{v}$};
+    \node[lab] at (-0.35, -2*\gap) {$\mathbf{a}$};
+    \foreach \k in {0, 1, 2}
+      \draw[guide] (-0.25, -\k*\gap) -- (2.25, -\k*\gap);
+    \node[known, rpt, fill=micro] (r1) at (1, 0) {};
+    \node[known, vpt, fill=meso] (vh0) at (0.5, -\gap) {};
+    \node[known, apt, fill=macro] (a1) at (1, -2*\gap) {};
+    \node[new, vpt] (vh1) at (1.5, -\gap) {};
+    \node[new, rpt] (r2) at (2, 0) {};
+    \draw[stp] (vh0) to node[num, above] {1} (vh1);
+    \draw[stp] (a1) to[bend right=25] (vh1);
+    \draw[stp] (r1) to[bend left=30] node[num, above] {2} (r2);
+    \draw[stp] (vh1) to[bend right=25] (r2);
+  \end{scope}
+
+  % ---------------- Velocity Verlet ----------------
+  \begin{scope}[yshift=-5.75cm]
+    \node[font=\bfseries, anchor=west] at (-1.55, 1.25) {(c) Velocity Verlet};
+    \node[lab] at (-0.35, 0) {$\mathbf{r}$};
+    \node[lab] at (-0.35, -\gap) {$\mathbf{v}$};
+    \node[lab] at (-0.35, -2*\gap) {$\mathbf{a}$};
+    \foreach \k in {0, 1, 2}
+      \draw[guide] (-0.25, -\k*\gap) -- (2.25, -\k*\gap);
+    \node[known, rpt, fill=micro] (r1) at (1, 0) {};
+    \node[known, vpt, fill=meso] (v1) at (1, -\gap) {};
+    \node[known, apt, fill=macro] (a1) at (1, -2*\gap) {};
+    \node[new, vpt] (vh) at (1.5, -\gap) {};
+    \node[new, rpt] (r2) at (2, 0) {};
+    \node[new, apt] (a2) at (2, -2*\gap) {};
+    \node[new, vpt] (v2) at (2, -\gap) {};
+    \draw[stp] (v1) to node[num, above] {1} (vh);
+    \draw[stp] (a1) to[bend right=20] (vh);
+    \draw[stp] (r1) to[bend left=30] node[num, above] {2} (r2);
+    \draw[stp] (vh) to[bend left=15] (r2);
+    \draw[stp] (r2) to[bend left=45] node[num, right] {3} (a2);
+    \draw[stp] (vh) to node[num, above] {4} (v2);
+    \draw[stp] (a2) to (v2);
+  \end{scope}
+
+
+  % Legend
+  \begin{scope}[shift={(2.6, 0.6)}]
+    \node[known, rpt, fill=micro] at (0, 0) {};
+    \node[anchor=west, font=\small] at (0.12, 0) {position};
+    \node[known, vpt, fill=meso] at (0, -0.5) {};
+    \node[anchor=west, font=\small] at (0.12, -0.5) {velocity};
+    \node[known, apt, fill=macro] at (0, -1.0) {};
+    \node[anchor=west, font=\small] at (0.12, -1.0) {acceleration};
+    \node[known, draw=black!70, fill=black!15] at (0, -1.7) {};
+    \node[anchor=west, font=\small] at (0.12, -1.7) {known};
+    \node[new, draw=black!70] at (0, -2.2) {};
+    \node[anchor=west, font=\small] at (0.12, -2.2) {computed};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

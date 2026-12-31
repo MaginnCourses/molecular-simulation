@@ -1,0 +1,30 @@
+% Figure 1.2 (fig-link): statistical mechanics links microscopic behavior
+% to macroscopic properties. Redrawn in TikZ from the 2022 xfig figure.
+% Build: lualatex link.tex && dvisvgm --pdf --font-format=woff2 link.pdf -o link.svg
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fontspec}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{micro}{HTML}{DCE9F5}
+\definecolor{microedge}{HTML}{2C6AA8}
+\definecolor{macro}{HTML}{FBE5D0}
+\definecolor{macroedge}{HTML}{C0661A}
+\begin{document}
+\begin{tikzpicture}[
+  box/.style={rounded corners=4pt, line width=0.9pt, align=left,
+              text width=5.0cm, inner sep=8pt, minimum height=3.2cm},
+  head/.style={font=\bfseries\large}]
+  \node[box, fill=micro, draw=microedge] (mic) {%
+    {\color{microedge}\bfseries\large Microscopic behavior}\\[4pt]
+    \textbullet\ molecular motion\\
+    \textbullet\ intermolecular forces\\
+    \textbullet\ molecular structure};
+  \node[box, fill=macro, draw=macroedge, right=3.6cm of mic] (mac) {%
+    {\color{macroedge}\bfseries\large Macroscopic properties}\\[4pt]
+    \textbullet\ thermodynamic properties\\
+    \textbullet\ transport properties\\
+    \textbullet\ optical properties, etc.};
+  \draw[-{Stealth[length=9pt,width=8pt]}, line width=1.6pt, black!70]
+    (mic.east) -- (mac.west)
+    node[midway, above=3pt, align=center, font=\bfseries] {Statistical\\mechanics};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,28 @@
+% Figure 2.1 (fig-buffon): Buffon's needle. Needles of length ell are dropped
+% on parallel lines a distance d apart (d > ell). Redrawn in TikZ from the
+% 1997 xfig figure, now showing several dropped needles, colored by whether
+% they cross a line (4 of 8 here; the expected fraction is 2 ell/(pi d) = 0.48).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  needle/.style={line width=2pt, line cap=round},
+  hit/.style={needle, macroedge}, miss/.style={needle, microedge}]
+  \def\l{0.75}
+  \foreach \y in {0,...,5} \draw[line width=0.8pt, black!80] (0,\y) -- (7,\y);
+  % Spacing d
+  \draw[{Stealth[length=5pt,width=4pt]}-{Stealth[length=5pt,width=4pt]}, line width=0.7pt]
+    (-0.35,3) -- node[left] {$d$} (-0.35,4);
+  % Needles: (center x, center y, angle). A needle crosses a line when the
+  % distance from its center to the nearest line is less than (ell/2)|sin angle|.
+  \foreach \x/\y/\a/\s in {1.2/0.85/70/hit, 2.3/2.5/20/miss, 3.4/3.1/110/hit,
+                           4.6/1.45/160/miss, 5.6/3.8/50/hit, 6.3/2.5/85/miss,
+                           2.0/4.3/135/miss, 4.0/4.85/30/hit}
+    \draw[\s] ($(\x,\y)+(\a:\l/2)$) -- ($(\x,\y)-(\a:\l/2)$);
+  \node[above=1pt, text=microedge] at (2.3,2.63) {$\ell$};
+  % Legend
+  \draw[hit] (1.3,-0.6) -- ++(0.5,0) node[right, black, font=\small] {crosses a line};
+  \draw[miss] (4.2,-0.6) -- ++(0.5,0) node[right, black, font=\small] {misses};
+\end{tikzpicture}
+\end{document}

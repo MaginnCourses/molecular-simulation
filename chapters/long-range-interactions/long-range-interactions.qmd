@@ -1,0 +1,1793 @@
+# Long-Range Interactions {#sec-long-range}
+
+> If you were standing at arm's length from someone and each of you
+> had one percent more electrons than protons, the repelling force
+> would be incredible. … The repulsion would be enough to lift a
+> "weight" equal to that of the entire earth!\
+> *--- R. P. Feynman, The Feynman Lectures on Physics, Vol. II, Ch. 1
+> (1964)*
+
+Twice already we have put off a problem. In @sec-coulomb we saw that
+the Coulomb interaction decays so slowly that a sum of Coulomb energies
+converges only because positive and negative charges cancel, and in
+@sec-truncation we saw that the tail correction that fixes a
+truncated Lennard-Jones potential does not exist for the Coulomb
+potential. Yet nearly every molecular simulation of current interest
+has charges in it: water, ions, ionic liquids, proteins, and most
+organic molecules described by a force field from @sec-force-fields.
+This chapter explains how such systems are simulated.
+
+We start by looking more closely at why a Coulomb sum is hard, using
+the energy of an ionic crystal as the example. We then follow, briefly,
+how the field dealt with the problem: first by cutting the interaction
+off in careful ways, then by treating the region beyond the cutoff as a
+dielectric continuum, and finally by summing the interactions of the
+whole periodic system with the method of Ewald. The heart of the
+chapter is the idea behind the Ewald sum, built up from Fourier series,
+and the mesh methods, such as the particle mesh Ewald (PME) method,
+that make it fast enough for systems of millions of atoms. We do not
+derive the Ewald sum in full; the references in each section do that
+well. The goal is to understand what each part of the calculation does,
+which settings a simulation program asks for, what those settings
+mean, and how to choose them. Both molecular dynamics and Monte Carlo
+simulations of molecular systems rely on these methods, and we note
+where the two differ.
+
+## Why the Coulomb Interaction Needs Special Treatment {#sec-lr-why}
+
+### Sums That Depend on the Order of Their Terms {#sec-lr-conditional}
+
+Recall the argument of @sec-coulomb. Around any charge in a uniform
+fluid, the number of other charges in a thin shell at distance $r$
+grows as $r^2$, while each of their interactions with the central
+charge falls only as $r^{-1}$. If the charges did not cancel, the
+energy of each shell would grow in proportion to $r$, and the sum would
+diverge. Nature keeps charges balanced very precisely, and
+Feynman's estimate in the epigraph to this chapter shows why: an
+imbalance of only 1% between electrons and protons in two people at
+arm's length would push them apart with a force able to lift the
+whole Earth. The sum converges only because the shells are nearly
+neutral, and how nearly neutral each one is depends on where we draw
+it.
+
+A series that converges only because of such cancellation is called
+*conditionally convergent*. Its terms, taken by their absolute values,
+form a divergent series, and the value of the sum depends on the order
+in which the terms are added. The alternating harmonic series is the
+standard example,
+$$
+1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \cdots = \ln 2
+$$ {#eq-lr-alt-harmonic}
+which converges to $\ln 2$ when added in this order. Its terms
+$1/n$ alone form the harmonic series, which diverges. Rearranged, the
+same terms add up to a different number, and in fact a theorem of
+Riemann says that they can be rearranged to add up to any number at
+all.[^lr-riemann] This series is not just a mathematical curiosity. It
+is the energy of a line of alternating positive and negative ions, as
+we will now see.
+
+[^lr-riemann]: Take two positive terms for every negative one,
+    $1 + \frac{1}{3} - \frac{1}{2} + \frac{1}{5} + \frac{1}{7} -
+    \frac{1}{4} + \cdots$, and the sum is $\frac{3}{2} \ln 2$. Take one
+    positive term for every two negative ones, $1 - \frac{1}{2} -
+    \frac{1}{4} + \frac{1}{3} - \frac{1}{6} - \frac{1}{8} + \cdots$,
+    and the sum is $\frac{1}{2} \ln 2$. To see why, combine each
+    positive term with the negative term that follows it,
+    $\left(1 - \frac{1}{2}\right) - \frac{1}{4} +
+    \left(\frac{1}{3} - \frac{1}{6}\right) - \frac{1}{8} + \cdots =
+    \frac{1}{2} - \frac{1}{4} + \frac{1}{6} - \frac{1}{8} + \cdots$,
+    which is half of the original series,
+    $\frac{1}{2} \left(1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} +
+    \cdots\right) = \frac{1}{2} \ln 2$. Every term appears exactly
+    once in each arrangement. This can happen only because the positive
+    terms alone and the negative terms alone each add up to infinity,
+    so by choosing which to draw on, the partial sums can be steered
+    anywhere.
+
+### The Madelung Constant {#sec-lr-madelung}
+
+The cleanest place to see this problem in a physical system is the
+energy of an ionic crystal, which Madelung first computed
+[@madelung1918]. Consider a crystal of ions with charges $z_j e$, and
+let $a$ be the distance between nearest neighbors. The Coulomb energy
+of the crystal, per ion pair, is
+$$
+U = -M \, \frac{e^2}{4 \pi \epsilon_0 a}, \qquad
+M = -\sum_{j \neq 0} \frac{z_0 z_j \, a}{r_{0j}}
+$$ {#eq-lr-madelung}
+where the sum runs over every ion $j$ in the crystal except a chosen
+reference ion $0$, $r_{0j}$ is the distance between them, and we have
+used @eq-coulomb. The *Madelung constant* $M$ is a pure number that
+depends only on the geometry of the lattice. It is defined with a minus
+sign so that it is positive for a stable crystal, whose ions are, on
+the whole, closer to ions of opposite charge than to ions of the same
+charge.
+
+For a line of alternating charges $\pm 1$, spaced $a$ apart, the
+reference ion has two neighbors of opposite charge at distance $a$,
+two of the same charge at $2a$, and so on, so
+$M = 2 \left( 1 - \frac{1}{2} + \frac{1}{3} - \cdots \right)
+= 2 \ln 2 \approx 1.386$. Added in a different order, the same ions
+give a different energy. In this one-dimensional case the "natural"
+order, ion by ion outward from the reference ion, gives the right
+answer, because it is how the energy would change as the line were
+built up one neutral pair at a time.
+
+In three dimensions there is no single natural order. In the rock-salt
+structure of NaCl, the ions sit on a simple cubic lattice with spacing
+$a$, and the charge of the ion at lattice position $(i, j, k)$, in
+units of $a$, is $(-1)^{i+j+k}$. The Madelung constant is
+$M = 1.747565$, but how quickly we approach that number, and whether we
+approach it at all, depends on the shape of the region whose ions we
+add up as it grows.
+
+- **Growing spheres.** Add all ions within a distance $R$ of the
+  reference ion. This seems the most natural choice, since it is what
+  a spherical cutoff does. The sum never settles down. As $R$ grows it
+  swings back and forth by amounts that do not shrink, and it was
+  proved in 1985 that it has no limit at all [@borwein1985].
+- **Growing cubes.** Add all ions in a cube of $2n + 1$ ions on a side,
+  centered on the reference ion. This sum does approach $1.7476$, but
+  slowly, oscillating as it goes. At $n = 40$, a cube of more than half
+  a million ions, it is still off by almost 1%.
+- **Growing neutral cubes.** Use the same cubes, but give the ions on
+  each face of the cube half their charge, those on each edge a
+  quarter, and those at each corner an eighth. This is Evjen's method
+  [@evjen1932]. Each cube is then exactly neutral and, by symmetry, has
+  no dipole moment, and the sum converges to six digits by $n = 8$.
+
+The demonstration below adds up the Madelung constant in these three
+ways. Panel (b) shows a slice through the crystal at the height of the
+reference ion, with the ions included in the sum at the chosen size.
+
+:::: {.content-visible when-format="html"}
+```{ojs}
+//| echo: false
+// Shared demo controls (DECISIONS.md, decision 5n).
+import {demoPanel} from "/demo-controls.js"
+```
+
+```{ojs}
+//| echo: false
+viewof madSize = Inputs.range([1, 30], {value: 4, step: 1,
+  label: html`Size, <i>n</i> or <i>R</i>/<i>a</i>`})
+```
+
+```{ojs}
+//| echo: false
+viewof madShape = Inputs.radio(["Growing spheres", "Growing cubes",
+  "Growing neutral cubes"],
+  {value: "Growing spheres", label: "Shape shown in (b)"})
+```
+
+```{ojs}
+//| echo: false
+viewof madZoom = Inputs.toggle({label: "Zoom in near M", value: false})
+```
+
+```{ojs}
+//| echo: false
+// Partial sums of the NaCl Madelung constant, M = -sum z_0 z_j / r_0j,
+// with the reference ion (z_0 = +1) at the origin and distances in
+// units of the nearest-neighbor distance a. All three sums are built
+// in one pass over the lattice points within the largest cube.
+madSums = {
+  const nMax = 30;
+  const cube = new Float64Array(nMax + 1);
+  const evjen = new Float64Array(nMax + 1);
+  // Ions within the largest sphere, kept to be sorted by distance.
+  const sph = [];
+  for (let i = -nMax; i <= nMax; i++) {
+    for (let j = -nMax; j <= nMax; j++) {
+      for (let k = -nMax; k <= nMax; k++) {
+        if (i === 0 && j === 0 && k === 0) continue;
+        const r2 = i * i + j * j + k * k;
+        const r = Math.sqrt(r2);
+        // -z_0 z_j / r with z_0 = +1 and z_j = (-1)^(i+j+k).
+        const term = ((i + j + k) & 1 ? 1 : -1) / r;
+        // Shell of the cube on which this ion lies.
+        const ai = Math.abs(i), aj = Math.abs(j), ak = Math.abs(k);
+        const s = Math.max(ai, aj, ak);
+        cube[s] += term;
+        // Evjen weights, for the cube of size s: 1/2 for each
+        // coordinate on the surface of that cube.
+        const w = (ai === s ? 0.5 : 1) * (aj === s ? 0.5 : 1)
+          * (ak === s ? 0.5 : 1);
+        // The ion counts with weight w in cube s, and with full weight
+        // in every larger cube; record the difference as we go.
+        evjen[s] += w * term;
+        if (s < nMax) evjen[s + 1] += (1 - w) * term;
+        if (r2 <= nMax * nMax) sph.push([r2, term]);
+      }
+    }
+  }
+  // Running sums over the cube shells.
+  const cubeCurve = [], evjenCurve = [];
+  let c = 0, e = 0;
+  for (let s = 1; s <= nMax; s++) {
+    c += cube[s];
+    e += evjen[s];
+    cubeCurve.push({n: s, m: c});
+    evjenCurve.push({n: s, m: e});
+  }
+  // Running sum over spheres, recorded each time the radius passes a
+  // new distance, so the curve shows every jump.
+  sph.sort((p, q) => p[0] - q[0]);
+  const sphereCurve = [];
+  let t = 0;
+  for (let k = 0; k < sph.length; k++) {
+    t += sph[k][1];
+    if (k === sph.length - 1 || sph[k + 1][0] > sph[k][0]) {
+      sphereCurve.push({n: Math.sqrt(sph[k][0]), m: t});
+    }
+  }
+  // Sphere sum at radius R: the last recorded value at or below R.
+  const sphereAt = (R) => {
+    let m = 0;
+    for (const p of sphereCurve) { if (p.n <= R + 1e-9) m = p.m; }
+    return m;
+  };
+  return {cubeCurve, evjenCurve, sphereCurve, sphereAt};
+}
+```
+
+```{ojs}
+//| echo: false
+madPlots = {
+  const M = 1.747565, n = madSize;
+  const yDom = madZoom ? [1.4, 2.2] : [-8, 11];
+  const colors = {sphere: "#C0661A", cube: "#2C6AA8", evjen: "#3A8A4F"};
+  const sphereLine = madSums.sphereCurve.filter((d) => d.n >= 1);
+  const chart = Plot.plot({
+    width: 380, height: 320, marginLeft: 45,
+    x: {domain: [0, 30], label: "Size, n or R/a", grid: true},
+    y: {domain: yDom, label: "Partial sum for M", grid: true},
+    marks: [
+      Plot.ruleY([M], {stroke: "#888888", strokeDasharray: "5,4"}),
+      Plot.ruleX([n], {stroke: "#BBBBBB"}),
+      Plot.line(sphereLine, {x: "n", y: "m", stroke: colors.sphere,
+        strokeWidth: 1, curve: "step-after", clip: true}),
+      Plot.line(madSums.cubeCurve, {x: "n", y: "m",
+        stroke: colors.cube, strokeWidth: 2, clip: true}),
+      Plot.dot(madSums.cubeCurve, {x: "n", y: "m", fill: colors.cube,
+        r: 2.5, clip: true}),
+      Plot.line(madSums.evjenCurve, {x: "n", y: "m",
+        stroke: colors.evjen, strokeWidth: 2, clip: true}),
+      Plot.dot(madSums.evjenCurve, {x: "n", y: "m",
+        fill: colors.evjen, r: 2.5, clip: true}),
+    ],
+  });
+  // Slice through the crystal at k = 0, showing the ions in the sum.
+  const half = Math.min(Math.max(n + 2, 6), 32);
+  const pts = [];
+  for (let i = -half; i <= half; i++) {
+    for (let j = -half; j <= half; j++) {
+      const ai = Math.abs(i), aj = Math.abs(j);
+      let w;
+      if (madShape === "Growing spheres") {
+        w = i * i + j * j <= n * n ? 1 : 0;
+      } else if (madShape === "Growing cubes") {
+        w = Math.max(ai, aj) <= n ? 1 : 0;
+      } else {
+        w = Math.max(ai, aj) > n ? 0
+          : (ai === n ? 0.5 : 1) * (aj === n ? 0.5 : 1);
+      }
+      pts.push({i, j, w, plus: (i + j) % 2 === 0});
+    }
+  }
+  // Pixels per lattice spacing in the 280-pixel plotting area.
+  const px = 280 / (2 * half + 1);
+  const dotR = Math.max(1, 0.35 * px);
+  const slice = Plot.plot({
+    width: 320, height: 320, margin: 20,
+    x: {domain: [-half - 0.5, half + 0.5], axis: null},
+    y: {domain: [-half - 0.5, half + 0.5], axis: null},
+    marks: [
+      madShape === "Growing spheres"
+        ? Plot.dot([{x: 0, y: 0}], {x: "x", y: "y", fill: "none",
+            stroke: "#888888", r: n * px})
+        : Plot.rect([{x1: -n, x2: n, y1: -n, y2: n}], {x1: "x1",
+            x2: "x2", y1: "y1", y2: "y2", fill: "none",
+            stroke: "#888888"}),
+      Plot.dot(pts, {x: "i", y: "j", r: dotR,
+        fill: (d) => d.plus ? "#C0392B" : "#2C6AA8",
+        fillOpacity: (d) => d.w === 0 ? 0.12 : 0.25 + 0.75 * d.w}),
+      Plot.dot([{x: 0, y: 0}], {x: "x", y: "y", r: dotR + 1.5,
+        fill: "none", stroke: "black", strokeWidth: 1.5}),
+    ],
+  });
+  const fmt = (v) => v.toFixed(6);
+  const rows = [
+    ["Growing spheres, radius R = n a", madSums.sphereAt(n),
+      colors.sphere],
+    ["Growing cubes", madSums.cubeCurve[n - 1].m, colors.cube],
+    ["Growing neutral cubes (Evjen)", madSums.evjenCurve[n - 1].m,
+      colors.evjen],
+  ].map(([name, v, col]) => html`<tr>
+    <td><span style="color:${col}">■</span> ${name}</td>
+    <td style="text-align:right">${fmt(v)}</td></tr>`);
+  return html`<div style="display:flex; flex-wrap:wrap; gap:16px;
+    align-items:flex-start">${demoPanel("a", chart)}${demoPanel("b",
+    slice)}</div>
+    <table style="margin-top:6px">
+    <thead><tr><th>Sum at n = ${n}</th><th>Partial sum</th></tr></thead>
+    <tbody>${rows}<tr><td>Madelung constant</td>
+    <td style="text-align:right">${fmt(M)}</td></tr></tbody></table>`;
+}
+```
+
+::: {.demo-caption}
+Three ways of adding up the Madelung constant of NaCl. (a) The partial sum against the size of the region added: the radius $R$ of a sphere (orange), or the half-width $n$ of a cube of $2n + 1$ ions on a side (blue), with the ions on the surface of the cube given fractional charges so that it is neutral (green). The dashed line is $M = 1.747565$. Turn on *Zoom in* to see the two cube sums converge. (b) A slice through the crystal at the height of the reference ion (black outline), with Na$^+$ ions in red and Cl$^-$ ions in blue. Ions inside the region are drawn solid, those outside faint, and those with fractional charges in between.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+that adds up the Madelung constant of NaCl over growing spheres,
+growing cubes, and growing neutral cubes, and shows which ions each
+sum includes.
+:::
+::::
+
+::: {.callout-tip title="Question"}
+In the demonstration, step the size from 1 to 10 with the neutral
+cubes shown in panel (b), and watch the partial sums in panel (a).
+Then show the growing cubes and the growing spheres. What is the net
+charge of the region added in each case? Why do the sphere sums keep
+jumping, even at $R = 30a$, while the cube sums settle down?
+:::
+
+::: {.callout-note .answer collapse="true" title="Answer"}
+A neutral cube has no net charge and, by symmetry, no dipole moment,
+so ions outside it see it as nearly nothing. Each new shell changes
+the sum very little, and the sum converges quickly. A plain cube of
+$2n + 1$ ions on a side has a net charge of $\pm 1$, alternating in
+sign as $n$ grows, and its surface layer is not balanced either. The
+leftover charge sits at a distance of about $n a$ from the reference
+ion, so it changes the sum by an amount of order $1/n$, which shrinks
+slowly. That is why the cube sum oscillates and converges slowly. A
+sphere cuts through the lattice irregularly. The ions just inside its
+surface are not balanced by ions of the other charge, and their number
+grows as $R^2$ while their distance from the reference ion grows only
+as $R$. The leftover charge near the surface therefore changes the sum
+by amounts that do not shrink as $R$ grows, and the sum never settles.
+:::
+
+The lesson of the Madelung constant carries over directly to
+simulation. A Coulomb sum is decided by what happens at its boundary:
+the net charge and dipole moment of the region summed, and what lies
+beyond it. A spherical cutoff in a simulation is the growing-sphere sum
+stopped at $R = r_c$, except that in a liquid the charge inside the
+sphere also changes every time a molecule crosses its surface. In
+@sec-lr-ewald we will see that the Ewald sum, too, contains a term that
+depends on the shape of the infinite periodic system and on what
+surrounds it.
+
+### What Goes Wrong with a Simple Cutoff {#sec-lr-cutoff-problems}
+
+In a simulation, the obvious way to handle the Coulomb interaction is
+the one used for the Lennard-Jones potential in @sec-truncation: keep
+every pair closer than a cutoff $r_c$ and drop the rest. Early
+simulations of water and of biomolecules did exactly this, with cutoffs
+of 8 to 12 Å, because the computers of the time could not afford more.
+With cutoffs of this size, the neglected energy of a single charge is
+not small. Two unit charges 10 Å apart still interact with
+139 kJ/mol (@sec-coulomb). What saves a simple cutoff, when it is
+saved, is that molecules are nearly neutral and most of this energy
+cancels. The cancellation is incomplete, and studies that compared
+truncated and full Coulomb interactions found several kinds of error.
+
+- **Spurious structure.** Pair distribution functions of ions and of
+  polar molecules develop artificial peaks and dips near $r = r_c$,
+  where the interaction is switched off. In 1 M aqueous NaCl, the
+  ion-ion pair distribution functions show such artifacts even with a
+  cutoff of 16 Å [@auffinger1995].
+- **Wrong orientational order.** Dipoles inside the cutoff sphere
+  align differently than they would if the rest of the system were
+  present, so dielectric constants, which depend on these correlations,
+  are wrong.
+- **Wrong properties of interfaces and membranes.** Surface tensions
+  and the structure of lipid bilayers change with the cutoff
+  [@feller1996]. In simulations of a lipid bilayer, cutoffs of 18 to
+  25 Å gave an area per lipid 5 to 14% smaller than the full Coulomb
+  interaction did [@patra2003].
+- **Energy drift.** The energy jumps whenever a pair crosses $r_c$.
+  The jumps are large for charges, and in MD they make the total
+  energy drift (@sec-md-timestep). Shifting or smoothly switching off
+  the potential near $r_c$ removes the jumps, but it changes the
+  interaction inside the cutoff as well, and how much harm that does
+  depends on the details of the method [@steinbach1994].
+
+There are two ways out. One is to keep a cutoff but deal with the
+region beyond it in a physically sensible way, which is the subject of
+@sec-lr-cutoff-methods. The other is to sum the interactions of the
+entire periodic system, which is what the Ewald method does
+(@sec-lr-ewald). The second is the standard today, but the first has
+an interesting history and has seen a revival, so we take it first.
+
+## Cutoff-Based Methods {#sec-lr-cutoff-methods}
+
+The methods in this section keep a cutoff, so their cost grows only in
+proportion to the number of atoms, and each one deals with the problem
+at the boundary of the cutoff sphere in its own way. They also show how
+a field like ours develops. Each method was a response to the failures
+of the one before it, and each was worked out by different people over
+several decades. The methods in standard use today, including the
+Ewald methods of the next two sections, rest on the work of many
+people, a number of whom are still active, and the field is still
+changing.
+
+### Group Cutoffs {#sec-lr-group-cutoff}
+
+The first improvement was to stop cutting molecules apart. In a
+*group-based* (or *charge-group*) cutoff, each molecule is divided into
+small groups of atoms whose charges add up to zero, such as the three
+atoms of a water molecule or a C=O group with its partial charges. Two
+groups interact in full if their centers are closer than $r_c$, and
+not at all otherwise. Because each group is neutral, the interaction of
+two groups at large distance is that of two dipoles, which falls off
+as $r^{-3}$ instead of $r^{-1}$, and the cutoff sphere never holds a
+fraction of a group. The jumps in energy when a group crosses the
+cutoff are therefore much smaller than with an atom-based cutoff.
+
+Group cutoffs were the standard for biomolecular simulation for many
+years, and force fields such as GROMOS were built around them. They
+have two weaknesses. Ions cannot be made into neutral groups, so the
+problem is unchanged for them, and the dipole-dipole interactions that
+remain are still long ranged enough to affect orientational structure
+and dielectric properties. GROMACS, which was built around charge
+groups, dropped the scheme entirely in its 2020 version in favor of
+atom-based cutoffs combined with Ewald methods for the Coulomb
+interaction.
+
+### The Reaction Field {#sec-lr-reaction-field}
+
+A cutoff throws away everything beyond $r_c$. The reaction-field
+method instead replaces it with something simpler: a uniform
+dielectric continuum. The idea goes back to Onsager's theory of the
+dielectric constant of polar liquids [@onsager1936] and was brought
+into simulation by Barker and Watts for water [@barker1973]. Each
+molecule interacts explicitly with the molecules inside its cutoff
+sphere, and the region beyond is treated as a continuum with
+dielectric constant $\epsilon_\text{RF}$. The molecules inside the
+sphere polarize the continuum, and the polarized continuum acts back
+on them with a *reaction field*.
+
+The result can be written as a modified pair potential. For two
+charges closer than $r_c$,
+$$
+\mathcal{V}^\text{RF}_{ij}(r) = \frac{q_i q_j}{4 \pi \epsilon_0}
+\left( \frac{1}{r} + k_\text{RF} \, r^2 - c_\text{RF} \right), \qquad
+k_\text{RF} = \frac{\epsilon_\text{RF} - 1}
+{(2 \epsilon_\text{RF} + 1) \, r_c^3}
+$$ {#eq-lr-reaction-field}
+and zero beyond. The constant
+$c_\text{RF} = 1/r_c + k_\text{RF} r_c^2$ makes the potential zero at
+$r_c$, so the energy does not jump. The term $k_\text{RF} r^2$ is the
+reaction field. For a continuum that conducts,
+$\epsilon_\text{RF} \to \infty$, we get $k_\text{RF} = 1/(2 r_c^3)$,
+and then the force also goes to zero at $r_c$. This is the default
+in GROMACS (`epsilon-rf = 0`, which stands for infinity). GROMACS also
+allows $1/r$ to be divided by a relative dielectric constant, for
+models that screen the charges.
+
+The method makes three assumptions. The region beyond $r_c$ must be
+uniform, it must respond to the field in the way a dielectric does,
+and its dielectric constant must be known in advance. That last
+requirement is circular, since the dielectric constant is a property
+the simulation might be meant to predict. For water it matters little,
+because the factor $(\epsilon_\text{RF} - 1)/(2 \epsilon_\text{RF} + 1)$
+changes only from 0.490 to 0.5 as $\epsilon_\text{RF}$ goes from 78 to
+infinity. For a medium with a low dielectric constant it matters more.
+The assumption of a uniform continuum fails outright for interfaces,
+membranes, and other systems that are not the same in every direction,
+and the simple reaction field does not describe the screening by ions
+in a salt solution. A *generalized reaction field* adds that screening
+from Poisson-Boltzmann theory [@tironi1995].
+
+The reaction field is still used in some situations. Simulations with
+the GROMOS force fields often use it, and the recommended settings for
+the coarse-grained Martini model [@souza2021], which we meet in a later
+chapter, use a reaction field with a conducting continuum. Martini
+divides the Coulomb interaction by a relative dielectric constant of 15,
+which makes electrostatic interactions weak and short ranged enough that
+the approximation is reasonable and the gain in speed is worth having.
+
+### Wolf Summation and the Damped Shifted Force {#sec-lr-wolf-dsf}
+
+A different line of thought led to a revival of cutoff methods
+around 2000. Wolf and coworkers looked again at what goes wrong when
+the Coulomb interaction in an ionic solid or liquid is cut off
+[@wolf1999]. They found the same problem we saw with the Madelung
+constant: the sphere inside the cutoff is not neutral. In a dense
+system of charges, each charge is screened by the others, and if the
+net charge of the cutoff sphere is removed, the remaining interactions
+really are short ranged. They neutralized the sphere by placing a
+charge equal and opposite to its net charge on its surface. For a pair
+potential, that is the same as shifting the Coulomb potential so it is
+zero at $r_c$:
+$$
+\frac{q_i q_j}{4 \pi \epsilon_0} \left( \frac{1}{r} -
+\frac{1}{r_c} \right).
+$$ {#eq-lr-shifted-coulomb}
+The constant $-1/r_c$, summed over all the charges $q_j$ in the
+sphere, is the interaction of charge $q_i$ with the
+neutralizing charge on the surface. To make the sum converge faster
+with $r_c$, Wolf replaced $1/r$ by the *damped* potential
+$\operatorname{erfc}(\alpha r)/r$, where $\operatorname{erfc}$ is the
+complementary error function and $\alpha$ is a damping parameter. This
+function will reappear as the real-space part of the Ewald sum in
+@sec-lr-ewald, where we will see why it is a natural choice.
+
+The Wolf potential is continuous at $r_c$, but its force is not, which
+causes energy drift in MD. Fennell and Gezelter fixed this with the
+*damped shifted force* (DSF) potential, which subtracts a linear term
+so that both the potential and the force go smoothly to zero at $r_c$
+[@fennell2006]:
+$$
+\begin{aligned}
+\mathcal{V}^\text{DSF}_{ij}(r) = \frac{q_i q_j}{4 \pi \epsilon_0}
+\biggl[ & \frac{\operatorname{erfc}(\alpha r)}{r} -
+\frac{\operatorname{erfc}(\alpha r_c)}{r_c} \\
+& + \left( \frac{\operatorname{erfc}(\alpha r_c)}{r_c^2} +
+\frac{2 \alpha}{\sqrt{\pi}} \, \frac{e^{-\alpha^2 r_c^2}}{r_c}
+\right) (r - r_c) \biggr]
+\end{aligned}
+$$ {#eq-lr-dsf}
+for $r < r_c$, and zero beyond. The term in large parentheses is just
+minus the slope of the damped, shifted potential at $r_c$, so that the
+whole potential leaves the cutoff with zero slope. Fennell and
+Gezelter compared it with Ewald sums for water, molten and
+crystalline NaCl, and other systems, and found that with $\alpha \approx
+0.2$ Å$^{-1}$ and $r_c$ of about 12 Å it reproduces Ewald energies,
+forces, structure, and dynamics well. Damped shifted force is
+available in LAMMPS (`pair_style coul/dsf`), in Cassandra (`coul dsf`
+in the `# Charge_Style` section of the input file), and in OpenMD, the
+simulation program developed by Gezelter's group at Notre Dame.
+
+These methods are pairwise and use a cutoff, so their cost grows in
+proportion to the number of atoms, and they run well in parallel without
+the communication that Ewald methods need. Their accuracy relies on the
+screening of each charge by its neighbors, which works in dense, nearly
+neutral liquids and solids. Care is needed where screening is weak or
+where the long-range field itself is the point: low-density systems,
+interfaces with a large drop in electrostatic potential across them, and
+properties such as the dielectric constant that depend on correlations
+between dipoles far apart.
+
+Most simulations of charged and polar systems today use Ewald
+methods instead. They make no assumption about the medium beyond the
+cutoff, their accuracy can be tightened to any level, and most current
+force fields were parameterized with them, which matters because a
+force field should be used with the electrostatic method it was fitted
+with. We turn to them now.
+
+## The Ewald Sum {#sec-lr-ewald}
+
+In a simulation with periodic boundary conditions (@sec-pbc), the
+system is an infinite lattice of copies of the simulation box. For a
+cubic box of side $L$, the copies sit at the lattice vectors
+$\vect{n} L$, where $\vect{n}$ is any vector of three integers. The
+Coulomb energy of the box is the energy of its charges with each other
+and with all the copies of all the charges,
+$$
+\mathcal{V}^\text{C} = \frac{1}{2} \sum_{\vect{n}}{}' \sum_{i=1}^{N}
+\sum_{j=1}^{N} \frac{q_i q_j}{4 \pi \epsilon_0 \left| \vect{r}_{ij} +
+\vect{n} L \right|}
+$$ {#eq-lr-periodic-sum}
+where $N$ is the number of charges in the simulation box (the primary
+cell), $\vect{r}_{ij} = \vect{r}_i - \vect{r}_j$, and the prime on the
+first sum means that the term $i = j$ is left out for $\vect{n} = 0$,
+since a charge does not interact with itself. (A charge does interact
+with its own copies in the other boxes.) The factor of $\frac{1}{2}$
+corrects for counting each pair twice. This is the Madelung problem of
+@sec-lr-madelung, with the simulation box as the unit cell of the
+crystal, and it has the same difficulty: the sum is conditionally
+convergent.
+
+Ewald solved this problem in 1921, to compute the energies of ionic
+crystals [@ewald1921]. His method was taken up in simulations of
+molten salts around 1970 [@woodcock1971], and a careful analysis of
+what the sum means, including its dependence on what surrounds the
+infinite lattice, came a decade later [@deleeuw1980]. The idea is to
+split each Coulomb interaction into two parts, one that is short
+ranged and can be summed in real space with a cutoff, and one that is
+long ranged but smooth and can be summed in Fourier space. To see why
+smoothness is what matters in Fourier space, we start with Fourier
+series.
+
+### Fourier Series: Smooth Is Easy, Sharp Is Hard {#sec-lr-fourier}
+
+A function $f(x)$ that repeats with period $L$ can be written as a sum
+of waves whose wavelengths fit the period,
+$$
+\begin{aligned}
+f(x) &= \sum_{n = -\infty}^{\infty} \hat{f}_n \, e^{i k_n x}, \qquad
+k_n = \frac{2 \pi n}{L} \\
+\hat{f}_n &= \frac{1}{L} \int_0^L f(x) \, e^{-i k_n x} \, dx
+\end{aligned}
+$$ {#eq-lr-fourier-series}
+This is a *Fourier series*. The number $k_n$ is the *wave number* of
+the $n$th wave, $2\pi$ divided by its wavelength, and $\hat{f}_n$ is
+its *Fourier coefficient*, which says how much of that wave the
+function contains. The complex exponential puts a cosine and a sine
+into one term, $e^{i k x} = \cos kx + i \sin kx$. For a real function
+the coefficients of $n$ and $-n$ are complex conjugates, the
+imaginary parts cancel, and the sum is real. The coefficient
+$\hat{f}_0$ is the average of $f$ over one period.
+
+A function and its Fourier coefficients contain the same information, so
+a sum over $x$ can be replaced by a sum over $n$. The point of doing so
+is that some functions need only a few coefficients. A single cosine
+needs one pair, $n = \pm 1$. A square wave, which jumps between $+1$ and
+$-1$, needs many: its coefficients fall off only as $1/n$, because only
+the short waves can make a sharp corner. A periodic row of Gaussian
+peaks of width $\sigma$, one per period, each with unit area, has the
+coefficients
+$$
+\hat{f}_n = \frac{1}{L} \, e^{-k_n^2 \sigma^2 / 2}
+$$ {#eq-lr-gauss-fourier}
+which are themselves a Gaussian in $k$, of width $1/\sigma$. A wide,
+smooth peak needs only a few waves, while a narrow one needs many. In
+the limit $\sigma \to 0$ the peaks become delta functions (point charges
+in one dimension) and every coefficient is $1/L$. The sum over $n$ then
+does not converge at all. The basic concept to remember is that *sharp
+features in $x$ need many waves, and smooth ones need few*.
+
+The demonstration below rebuilds a square wave and two rows of Gaussian
+peaks, one wide and one narrow, from their Fourier series, keeping only
+the waves up to a chosen $|n|$.
+
+:::: {.content-visible when-format="html"}
+```{ojs}
+//| echo: false
+viewof fsKind = Inputs.radio(["Square wave",
+  "Wide Gaussians (σ = L/10)", "Narrow Gaussians (σ = L/40)"],
+  {value: "Square wave", label: "Function"})
+```
+
+```{ojs}
+//| echo: false
+viewof fsN = Inputs.range([1, 40], {value: 5, step: 1,
+  label: html`Waves kept, |<i>n</i>| ≤`})
+```
+
+```{ojs}
+//| echo: false
+// Partial Fourier sums over one period, x in units of L. The square
+// wave is +1 on (0, 1/2) and -1 on (1/2, 1); the Gaussians, of unit
+// area, are centered at x = 1/2, and f is shown multiplied by L.
+fsPlots = {
+  const sq = fsKind === "Square wave";
+  const sig = fsKind.startsWith("Wide") ? 0.1 : 0.025;
+  // Magnitude of the coefficient of wave n (times L for the peaks).
+  const coef = (n) => sq ? (n % 2 ? 2 / (Math.PI * n) : 0)
+    : Math.exp(-((2 * Math.PI * n * sig) ** 2) / 2);
+  const exact = (x) => sq ? (x < 0.5 ? 1 : -1)
+    : [-1, 0, 1].reduce((s, m) => s + Math.exp(-((x - 0.5 - m) ** 2)
+      / (2 * sig * sig)), 0) / (sig * Math.sqrt(2 * Math.PI));
+  const partial = (x) => {
+    let s = sq ? 0 : 1;
+    for (let n = 1; n <= fsN; n++) {
+      s += sq ? 2 * coef(n) * Math.sin(2 * Math.PI * n * x)
+        : 2 * coef(n) * Math.cos(2 * Math.PI * n * (x - 0.5));
+    }
+    return s;
+  };
+  const xs = d3.range(0, 1001).map((k) => k / 1000);
+  const yMax = sq ? 1.4 : 1.15 / (sig * Math.sqrt(2 * Math.PI));
+  const yMin = sq ? -1.4 : -0.25 * yMax;
+  const fn = Plot.plot({
+    width: 360, height: 280, marginLeft: 45,
+    x: {domain: [0, 1], label: "x / L", grid: true},
+    y: {domain: [yMin, yMax], label: sq ? "f(x)" : "L f(x)",
+      grid: true},
+    marks: [
+      Plot.ruleY([0]),
+      Plot.line(xs, {x: (x) => x, y: exact, stroke: "#888888",
+        strokeDasharray: "5,4"}),
+      Plot.line(xs, {x: (x) => x, y: partial, stroke: "#2C6AA8",
+        strokeWidth: 2, clip: true}),
+    ],
+  });
+  const ns = d3.range(1, 41).map((n) => ({n, c: coef(n),
+    kept: n <= fsN}));
+  const co = Plot.plot({
+    width: 360, height: 280, marginLeft: 50,
+    x: {domain: [0, 41], label: "n", grid: true},
+    y: {type: "log", domain: [1e-4, 1.5], label: sq ? "|f̂ₙ|"
+      : "L |f̂ₙ|", grid: true},
+    marks: [
+      Plot.dot(ns.filter((d) => d.c > 1e-4), {x: "n", y: "c", r: 3,
+        fill: (d) => d.kept ? "#2C6AA8" : "#BBBBBB"}),
+    ],
+  });
+  return html`<div style="display:flex; flex-wrap:wrap; gap:16px;
+    align-items:flex-start">${demoPanel("a", fn)}${demoPanel("b",
+    co)}</div>`;
+}
+```
+
+::: {.demo-caption}
+Fourier series of three periodic functions. (a) One period of the function (gray, dashed) and its Fourier series keeping only the waves with $|n|$ up to the chosen value (blue). (b) The sizes of the Fourier coefficients on a logarithmic scale; the coefficients kept are blue. The square wave's coefficients fall off as $1/n$ (the even ones are zero), and the Gaussians' fall off as a Gaussian in $n$, faster for the wide peaks than for the narrow ones.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+that rebuilds a square wave and rows of wide and narrow Gaussian
+peaks from their Fourier series, keeping a chosen number of waves,
+and plots the sizes of their Fourier coefficients.
+:::
+::::
+
+::: {.callout-tip title="Question"}
+In the demonstration, how many waves does each function need before
+the series is hard to tell apart from the function? For the square
+wave, watch the series just before and just after each jump as you add
+waves. Does the error there go away?
+:::
+
+::: {.callout-note .answer collapse="true" title="Answer"}
+The wide Gaussians are reproduced almost exactly by $|n| \le 5$, since
+their coefficients have fallen below $10^{-3}$ by $n = 6$. The narrow
+Gaussians need about four times as many waves, $|n| \le 20$ or so,
+because they are four times narrower. The square wave is never
+reproduced exactly. Its coefficients fall off only as $1/n$, and the
+series has trouble at the jumps. Just before the jump at $x = L/2$ the
+series rises above $+1$ to about 1.18, and just after it falls below
+$-1$ to about $-1.18$, an overshoot of about 9% of the size of the
+jump. Adding waves does not make this overshoot smaller. It only makes
+it narrower and moves it closer to the jump, so the series improves
+everywhere except right at the jump. Every Fourier series of a
+function with a jump behaves this way. The effect is called the Gibbs
+phenomenon, after J. Willard Gibbs (the Gibbs of the Gibbs free
+energy), who explained it in 1899. It is one more sign of how hard a
+sharp feature is to describe with waves.
+:::
+
+Fourier series are useful for electrostatics because of one more
+property. The electrostatic potential $\phi(\vect{r})$ produced by a
+charge density $\rho(\vect{r})$ obeys Poisson's equation,
+$\nabla^2 \phi = -\rho / \epsilon_0$. Each derivative of a wave
+$e^{i \vect{k} \cdot \vect{r}}$ just multiplies it by $i\vect{k}$, so
+in Fourier space Poisson's equation, a differential equation, becomes
+simple division:
+$$
+\hat{\phi}(\vect{k}) = \frac{\hat{\rho}(\vect{k})}{\epsilon_0 k^2}
+$$ {#eq-lr-poisson-k}
+where $k = |\vect{k}|$. For a periodic system in a cubic box, the wave
+vectors are $\vect{k} = 2 \pi \vect{n} / L$, the three-dimensional
+version of $k_n$ in @eq-lr-fourier-series. If the charge density is
+smooth, its coefficients $\hat{\rho}(\vect{k})$ fall off quickly with
+$k$, the factor $1/k^2$ makes the potential's fall off faster still,
+and a modest number of wave vectors gives the potential of the entire
+infinite lattice. If the charge density is made of point charges,
+which are delta functions, $\hat{\rho}(\vect{k})$ does not fall off at
+all, and we are no better off than in real space.
+
+### Splitting Each Charge in Two {#sec-lr-splitting}
+
+Ewald's idea is to make the point charges smooth, so that a Fourier
+series can handle them, without changing the answer.
+Around each point charge $q_i$, place a spherical Gaussian cloud of
+the opposite charge, $-q_i$, with charge density
+$$
+\rho_i(\vect{r}) = -q_i \left( \frac{\alpha}{\sqrt{\pi}} \right)^3
+e^{-\alpha^2 |\vect{r} - \vect{r}_i|^2}
+$$ {#eq-lr-gaussian-charge}
+and at the same time add back a cloud of charge $+q_i$ of the same
+shape (@fig-lr-ewald-split). Nothing has changed, since the two clouds
+cancel. But the charges can now be grouped in a new way.
+
+- **Each point charge with its opposite cloud** (panel b) is neutral
+  as seen from far away. Its potential is
+  $q_i \operatorname{erfc}(\alpha r) / (4 \pi \epsilon_0 r)$, which falls
+  off as $e^{-\alpha^2 r^2}$, so its interactions are short ranged and
+  can be summed in real space with a cutoff.
+- **The added clouds** (panel c) make a smooth charge density, whose
+  Fourier coefficients fall off as a Gaussian in $k$
+  (@eq-lr-gauss-fourier). Their potential is
+  $q_i \operatorname{erf}(\alpha r) / (4 \pi \epsilon_0 r)$, which is long
+  ranged, but it can be computed for the whole infinite lattice with a
+  modest number of wave vectors, using @eq-lr-poisson-k.
+
+Here $\operatorname{erf}$ is the error function and
+$\operatorname{erfc} = 1 - \operatorname{erf}$ is its complement. In
+terms of the pair potential, the split is just the identity
+$$
+\frac{1}{r} = \frac{\operatorname{erfc}(\alpha r)}{r} +
+\frac{\operatorname{erf}(\alpha r)}{r}
+$$ {#eq-lr-split}
+The first part is large at short range and dies off quickly; the
+second is smooth, finite at $r = 0$ (where it equals
+$2\alpha/\sqrt{\pi}$), and equal to $1/r$ at long range. The parameter
+$\alpha$, an inverse length, sets the width of the clouds, about
+$1/\alpha$, and so sets how the work is divided between the two
+sums. Large $\alpha$ means narrow clouds, a short-ranged real-space
+part, and many wave vectors; small $\alpha$ means the opposite.
+
+![The idea of the Ewald sum, drawn in one dimension. (a) A set of point charges, positive (orange, up) and negative (blue, down). (b) Each point charge surrounded by a Gaussian cloud of the opposite charge. Each charge and its cloud are neutral as seen from far away, so their interactions are short ranged and are summed in real space. (c) The same Gaussian clouds with the charges' own signs, which make a smooth charge density whose interactions are summed in Fourier space. Panels (b) and (c) add up to panel (a).](figures/ewald_split){#fig-lr-ewald-split width="95%" fig-alt="Three panels in a row, joined by an equals sign and a plus sign. Panel (a), labeled point charges, shows four vertical arrows on a horizontal line, alternating orange up and blue down. Panel (b), labeled screened charges, short ranged, summed in real space, shows the same arrows, each with a bell-shaped cloud of the opposite sign around its base: blue dips under the orange arrows and orange humps over the blue ones. Panel (c), labeled smooth clouds, summed in Fourier space, shows only the bell-shaped clouds, orange humps where the positive charges were and blue dips where the negative charges were."}
+
+### The Four Terms {#sec-lr-four-terms}
+
+Carrying the split through gives the Ewald energy as a sum of four
+terms,
+$$
+\mathcal{V}^\text{C} = \mathcal{V}^\text{real} +
+\mathcal{V}^\text{Fourier} + \mathcal{V}^\text{self} +
+\mathcal{V}^\text{intra}
+$$ {#eq-lr-ewald-total}
+the same four that the NIST reference calculation for SPC/E water
+reports (@sec-coulomb). We give the mathematical expression for each one
+and say what it does, without the derivation; details can be found in
+standard texts [@allentildesley1987; @frenkel-smit2023].
+
+The *real-space* term is the interaction of each point charge with the
+other point charges and their opposite clouds,
+$$
+\mathcal{V}^\text{real} = \frac{1}{2} \sum_{i} \sum_{j \neq i}
+\frac{q_i q_j}{4 \pi \epsilon_0} \,
+\frac{\operatorname{erfc}(\alpha r_{ij})}{r_{ij}}
+$$ {#eq-lr-ewald-real}
+where the sum covers pairs closer than a cutoff $r_c$, with the
+minimum image convention, and leaves out pairs within the same
+molecule that the force field excludes. In principle the sum runs over
+all the periodic copies, as in @eq-lr-periodic-sum, but $\alpha$ is
+chosen so that $\operatorname{erfc}(\alpha r)$ is negligible beyond
+$r_c$, and then only the nearest image of each pair contributes.
+
+The *Fourier* term is the energy of the smooth clouds of all the
+charges in the infinite lattice,
+$$
+\mathcal{V}^\text{Fourier} = \frac{1}{2 \epsilon_0 V}
+\sum_{\vect{k} \neq 0} \frac{e^{-k^2 / 4 \alpha^2}}{k^2}
+\left| S(\vect{k}) \right|^2, \qquad
+S(\vect{k}) = \sum_{j=1}^N q_j \, e^{i \vect{k} \cdot \vect{r}_j}
+$$ {#eq-lr-ewald-fourier}
+where $V = L^3$ and the sum runs over the wave vectors
+$\vect{k} = 2 \pi \vect{n}/L$ with $k$ up to some $k_\text{max}$. The
+factor $e^{-k^2/4\alpha^2}$ comes from the Gaussian shape of the
+clouds (@eq-lr-gauss-fourier) and is what makes the sum converge, and
+$1/k^2$ comes from Poisson's equation (@eq-lr-poisson-k). The *charge
+structure factor* $S(\vect{k})$ is the Fourier coefficient of the
+point charges in the box, apart from a factor of $V$. Computing it is
+most of the work, since it is a sum over all $N$ charges for every
+wave vector. The term $\vect{k} = 0$ is left out, for reasons we come
+to in @sec-lr-boundary.
+
+The *self* term removes a spurious interaction,
+$$
+\mathcal{V}^\text{self} = -\frac{\alpha}{\sqrt{\pi}}
+\sum_{i=1}^N \frac{q_i^2}{4 \pi \epsilon_0}
+$$ {#eq-lr-ewald-self}
+The Fourier term includes the interaction of each point charge with
+its own smooth cloud, which is not a real interaction. The potential
+of a Gaussian cloud at its own center is
+$2\alpha/\sqrt{\pi}$ in the units of @eq-lr-split, and subtracting the
+resulting energy for every charge gives @eq-lr-ewald-self. It depends
+only on the charges and on $\alpha$, not on the positions, so it
+contributes to the energy but not to the forces.
+
+The *intramolecular* term does the same for pairs of atoms in the same
+molecule whose Coulomb interaction the force field excludes, such as
+atoms joined by a bond or an angle (@sec-intramolecular):
+$$
+\mathcal{V}^\text{intra} = -\sum_{(i,j)\ \text{excluded}}
+\frac{q_i q_j}{4 \pi \epsilon_0} \,
+\frac{\operatorname{erf}(\alpha r_{ij})}{r_{ij}}
+$$ {#eq-lr-ewald-intra}
+These pairs are left out of the real-space sum, but the Fourier sum
+cannot leave anything out. It includes the smooth part of every pair,
+so that part is subtracted here. For a pair that is only scaled, such
+as a 1-4 pair with a factor of one half, the same idea subtracts the
+corresponding fraction.
+
+Forces follow by differentiating each term with respect to the
+positions. The real-space forces are pair forces, computed along with
+the Lennard-Jones forces. The Fourier forces need $S(\vect{k})$, which
+depends on every charge, so they are not pairwise. Differentiating
+with respect to the box dimensions gives the Coulomb contribution to
+the pressure, and more generally to the pressure tensor. It is needed
+often. Most simulations report the pressure as they run, the
+barostats of @sec-md-barostats use it at every step, and the
+fluctuations of the off-diagonal elements of the pressure tensor give
+the shear viscosity through a Green–Kubo relation, as we will see in
+the chapter on properties. Simulation programs compute the Ewald
+contributions to all of these, but it is worth knowing that they are
+there, since a pressure computed from the real-space forces alone is
+wrong.
+<!-- TODO (Ed, 2026-12-23): link to the Green-Kubo viscosity equation
+in the Properties chapter once it is written. -->
+
+### Choosing the Splitting Parameter {#sec-lr-alpha}
+
+The total in @eq-lr-ewald-total does not depend on $\alpha$, as long
+as both sums are converged. The parameter only moves work from one sum
+to the other. In practice the real-space cutoff is usually chosen
+first, often equal to the Lennard-Jones cutoff so the two can share a
+neighbor list, and then $\alpha$ and $k_\text{max}$ are chosen to give
+the accuracy wanted. Both sums have errors that fall off as Gaussians,
+the real-space sum as $e^{-\alpha^2 r_c^2}$ and the Fourier sum as
+$e^{-k_\text{max}^2 / 4 \alpha^2}$. Choosing $\alpha r_c =
+k_\text{max}/2\alpha = s$ makes them about equal, and the relative
+error is then roughly $e^{-s^2}$ [@kolafa1992]. For example, $s = 3$
+gives errors of order $10^{-4}$, and with $r_c = 10$ Å this means
+$\alpha = 0.3$ Å$^{-1}$. The NIST calculation for SPC/E water uses
+$\alpha = 5.6/L = 0.28$ Å$^{-1}$ for its 20 Å box with $r_c = 9$ Å
+and keeps wave vectors with $|\vect{n}|^2 < 27$.
+
+The demonstration below computes the Madelung constant of NaCl with
+the Ewald sum. The unit cell is a cube of side $2a$ holding four
+Na$^+$ and four Cl$^-$ ions, and the infinite crystal is its periodic
+lattice. Choose the real-space cutoff and the largest wave vector, and
+see how the result depends on $\alpha$.
+
+:::: {.content-visible when-format="html"}
+```{ojs}
+//| echo: false
+viewof ewRc = Inputs.range([1, 5], {value: 3, step: 0.25,
+  label: html`Real-space cutoff, <i>r</i><sub>c</sub>/<i>a</i>`})
+```
+
+```{ojs}
+//| echo: false
+viewof ewNmax = Inputs.range([1, 6], {value: 3, step: 1,
+  label: html`Largest wave vector, |<b>n</b>|<sub>max</sub>`})
+```
+
+```{ojs}
+//| echo: false
+// Ewald sum for the NaCl Madelung constant. Unit cell of side L = 2
+// (in units of the nearest-neighbor distance a) with 8 ions, charges
+// (-1)^(i+j+k); energies in units of e^2 / (4 pi eps0 a). The energy
+// of the cell is -4M, so each term is divided by -4 and reported as
+// its contribution to M.
+ewCurves = {
+  const L = 2, V = L ** 3, rc = ewRc, nmax = ewNmax;
+  // erfc from Abramowitz and Stegun 7.1.26 (error below 1.5e-7).
+  const erfc = (x) => {
+    const t = 1 / (1 + 0.3275911 * x);
+    const p = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741
+      + t * (-1.453152027 + t * 1.061405429))));
+    return p * Math.exp(-x * x);
+  };
+  const ions = [];
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++)
+    for (let k = 0; k < 2; k++) ions.push([i, j, k, (i + j + k) & 1
+      ? -1 : 1]);
+  // Real space: every pair distance within rc, including copies of an
+  // ion's own image (the term n = 0, i = j is skipped as r = 0).
+  const pairs = [];
+  const m = Math.ceil(rc / L) + 1;
+  for (const a of ions) for (const b of ions)
+    for (let nx = -m; nx <= m; nx++) for (let ny = -m; ny <= m; ny++)
+      for (let nz = -m; nz <= m; nz++) {
+        const r = Math.hypot(b[0] - a[0] + nx * L, b[1] - a[1] + ny * L,
+          b[2] - a[2] + nz * L);
+        if (r > 0 && r <= rc) pairs.push([r, a[3] * b[3]]);
+      }
+  // Fourier space: k^2 and |S(k)|^2 for every wave vector kept.
+  const waves = [];
+  for (let nx = -nmax; nx <= nmax; nx++)
+    for (let ny = -nmax; ny <= nmax; ny++)
+      for (let nz = -nmax; nz <= nmax; nz++) {
+        const n2 = nx * nx + ny * ny + nz * nz;
+        if (n2 === 0 || n2 > nmax * nmax) continue;
+        const kv = [nx, ny, nz].map((n) => 2 * Math.PI * n / L);
+        let re = 0, im = 0;
+        for (const a of ions) {
+          const ph = kv[0] * a[0] + kv[1] * a[1] + kv[2] * a[2];
+          re += a[3] * Math.cos(ph);
+          im += a[3] * Math.sin(ph);
+        }
+        waves.push([kv[0] ** 2 + kv[1] ** 2 + kv[2] ** 2,
+          re * re + im * im]);
+      }
+  const terms = (alpha) => {
+    let ur = 0, uf = 0;
+    for (const [r, qq] of pairs) ur += 0.5 * qq * erfc(alpha * r) / r;
+    for (const [k2, s2] of waves) {
+      uf += 2 * Math.PI / V * Math.exp(-k2 / (4 * alpha * alpha))
+        / k2 * s2;
+    }
+    const us = -8 * alpha / Math.sqrt(Math.PI);
+    return {alpha, real: -ur / 4, fourier: -uf / 4, self: -us / 4,
+      total: -(ur + uf + us) / 4};
+  };
+  const rows = d3.range(0, 121).map((k) => terms(0.25 + 3.75 * k / 120));
+  return {rows, nPairs: pairs.length, nWaves: waves.length};
+}
+```
+
+```{ojs}
+//| echo: false
+ewPlots = {
+  const M = 1.747565, rows = ewCurves.rows;
+  const total = Plot.plot({
+    width: 360, height: 300, marginLeft: 50,
+    x: {domain: [0.25, 4], label: "Splitting parameter, α a",
+      grid: true},
+    y: {domain: [1.6, 1.9], label: "Ewald result for M", grid: true},
+    marks: [
+      Plot.ruleY([M], {stroke: "#888888", strokeDasharray: "5,4"}),
+      Plot.line(rows, {x: "alpha", y: "total", stroke: "#2C6AA8",
+        strokeWidth: 2, clip: true}),
+    ],
+  });
+  const long = rows.flatMap((d) => [
+    {alpha: d.alpha, v: d.real, term: "Real space"},
+    {alpha: d.alpha, v: d.fourier, term: "Fourier"},
+    {alpha: d.alpha, v: d.self, term: "Self"}]);
+  const parts = Plot.plot({
+    width: 360, height: 300, marginLeft: 50,
+    x: {domain: [0.25, 4], label: "Splitting parameter, α a",
+      grid: true},
+    y: {domain: [-1, 4], label: "Contribution to M", grid: true},
+    color: {domain: ["Real space", "Fourier", "Self"],
+      range: ["#C0661A", "#3A8A4F", "#7A5BA6"], legend: true},
+    marks: [
+      Plot.ruleY([0]),
+      Plot.line(long, {x: "alpha", y: "v", stroke: "term",
+        strokeWidth: 2, clip: true}),
+    ],
+  });
+  // Range of alpha over which the result is within 1e-4 of M.
+  const good = rows.filter((d) => Math.abs(d.total - M) < 1e-4);
+  const range = good.length
+    ? html`The result is within 10<sup>−4</sup> of <i>M</i> for
+      α<i>a</i> from ${good[0].alpha.toFixed(2)} to
+      ${good[good.length - 1].alpha.toFixed(2)}.`
+    : html`No value of α gives <i>M</i> to within 10<sup>−4</sup>
+      with these settings.`;
+  return html`<div style="display:flex; flex-wrap:wrap; gap:16px;
+    align-items:flex-start">${demoPanel("a", total)}${demoPanel("b",
+    parts)}</div>
+    <div style="margin-top:6px">${range} The real-space sum has
+    ${ewCurves.nPairs} pair terms and the Fourier sum
+    ${ewCurves.nWaves} wave vectors.</div>`;
+}
+```
+
+::: {.demo-caption}
+The Ewald sum for the Madelung constant of NaCl, from a unit cell of eight ions. (a) The result against the splitting parameter $\alpha$, for the chosen real-space cutoff and largest wave vector; the dashed line is $M = 1.747565$. (b) The contributions of the real-space, Fourier, and self terms. Their sum is panel (a). There is no intramolecular term, since the ions are not bonded.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+that computes the Madelung constant of NaCl with the Ewald sum and
+shows how the result and its real-space, Fourier, and self terms
+depend on the splitting parameter, the real-space cutoff, and the
+number of wave vectors.
+:::
+::::
+
+::: {.callout-tip title="Question"}
+Start the demonstration at $r_c = 3a$ and $|\vect{n}|_\text{max} = 3$.
+Why is the result wrong at small $\alpha$, and why is it wrong at
+large $\alpha$? Now shrink the cutoff to $r_c = 1.5a$. What must you
+do to the number of wave vectors to get the right answer again, and
+where does the good range of $\alpha$ move?
+:::
+
+::: {.callout-note .answer collapse="true" title="Answer"}
+At small $\alpha$ the clouds are wide, $\operatorname{erfc}(\alpha r)$
+is still large at $r_c$, and the real-space sum is cut off before it
+has converged. At large $\alpha$ the clouds are narrow, their Fourier
+coefficients fall off slowly, and the wave vectors kept are not
+enough. In between, over a range of $\alpha$ around $1/a$, both sums
+are converged, and the result is $1.74757$, the Madelung constant,
+whatever the value of $\alpha$. In that range the three terms change a
+great deal but their sum does not. With $r_c = 1.5a$, the real-space
+sum needs a larger $\alpha$ to converge within the cutoff, and the
+Fourier sum then needs more wave vectors: with
+$|\vect{n}|_\text{max} = 6$ the right answer returns over a wide
+range of $\alpha a$ around 2.5. A shorter cutoff is paid for with more
+work in Fourier space.
+:::
+
+The demonstration also shows something about the Madelung problem of
+@sec-lr-madelung. The growing spheres never converged, but whenever
+both of its sums are converged, the Ewald sum gives $1.74757$, the
+same value as the neutral cubes. Ewald's method does not avoid the
+question of which order to add the terms; it answers it in a
+particular way, as the next section explains.
+
+How can we tell which settings are good without knowing the answer in
+advance? The error estimate above does it. With $r_c = 3a$ and
+$|\vect{n}|_\text{max} = 3$, the largest wave number is
+$k_\text{max} = 2\pi \times 3/(2a) = 9.4/a$. The real-space error
+$e^{-\alpha^2 r_c^2}$ falls to about $10^{-4}$ when $\alpha r_c
+\approx 3$, or $\alpha a \approx 1$, and gets smaller as $\alpha$
+grows. The Fourier error $e^{-k_\text{max}^2/4\alpha^2}$ falls to
+about $10^{-4}$ when $k_\text{max}/2\alpha \approx 3$, or $\alpha a
+\approx 1.6$, and gets smaller as $\alpha$ shrinks. These are the two
+ends of the range found in the demonstration, 0.97 to 1.63. The two
+errors are equal at $\alpha = (k_\text{max}/2 r_c)^{1/2} = 1.25/a$,
+where $s = 3.8$, and there the result is within $2 \times 10^{-7}$ of
+$M$.
+
+There are two lessons to take away from this. First, a poor choice of
+$\alpha$ does not show up in an obvious way. With the same cutoff and
+wave vectors, $\alpha a = 0.7$ gives $M = 1.7549$ and $\alpha a =
+2.0$ gives $M = 1.7507$. Both are within half a percent of the correct
+value, and either would look plausible if we did not know the answer.
+In a simulation the same mistake gives a small, systematic error in
+the energies, forces, and pressure, which no amount of averaging
+removes. Second, accuracy obtained by brute force is expensive. With
+$r_c = 5a$ and $|\vect{n}|_\text{max} = 6$ the result is right over a
+wide range of $\alpha$, to $10^{-12}$, but the sums have 4112 pair
+terms and 924 wave vectors, compared with 976 and 122 at $r_c = 3a$
+and $|\vect{n}|_\text{max} = 3$. That is four times the real-space
+work and nearly eight times the Fourier work, for an accuracy far
+beyond anything a force field can realistically capture. The point is
+that good settings are balanced settings. Decide on the accuracy
+needed, which fixes $s$, and then choose $\alpha$ and $k_\text{max}$
+for the cutoff so that both errors are about $e^{-s^2}$. What common
+programs ask for is described below, and in more detail in
+@sec-lr-settings.
+
+Simulation programs do the balancing for us, and it is better to let
+them than to set $\alpha$ by hand. They ask for a real-space cutoff
+and an accuracy, and from these they choose $\alpha$ and the number of
+wave vectors (or, for the mesh methods of @sec-lr-mesh, the grid).
+What the accuracy means differs from program to program:
+
+- In LAMMPS the cutoff is the Coulomb cutoff of the pair style, as in
+  `pair_style lj/cut/coul/long 10.0`, and the accuracy is the number
+  given to `kspace_style`, as in `kspace_style ewald 1.0e-5`. It is
+  the relative error in the forces, measured against the force
+  between two unit charges 1 Å apart. LAMMPS chooses $\alpha$ and the
+  wave vectors to meet it and writes the value of $\alpha$ and the
+  estimated errors to its log file.
+- In GROMACS the cutoff is `rcoulomb` and the accuracy is `ewald-rtol`
+  (default $10^{-5}$), the size of $\operatorname{erfc}(\alpha r_c)$
+  at the cutoff. It sets $\alpha$ alone. For $r_c = 1$ nm it gives
+  $\alpha = 3.1$ nm$^{-1}$, so $s \approx 3.1$. The grid is set by
+  separate options (@sec-lr-grid-settings), and making `ewald-rtol`
+  smaller without making the grid finer moves error from the
+  real-space sum into the Fourier part rather than removing it.
+- In Cassandra, the line `coul ewald` in the `# Charge_Style` section
+  gives the cutoff and the accuracy.
+
+So "$10^{-5}$" means different things in different programs, and the
+same number does not give the same accuracy. Other programs have
+equivalent settings, described in their documentation. In every case,
+it is worth reading what the program chose, which it reports in its
+log, and the program's documentation, to make sure the choices are
+sensible. Avoid the temptation to copy settings from another paper.
+Make sure you understand what you are doing and that the settings are
+appropriate for the calculations you are running. The long-range
+electrostatics are often a large part of the cost of a simulation, and
+a poor setting can waste a great deal of computer time and energy.
+
+How does the cost grow with the size of the system? With $r_c$ fixed,
+the real-space work grows in proportion to $N$. The number of wave
+vectors up to a given $k_\text{max}$ grows in proportion to the volume
+of the box, and so to $N$, and each one needs a sum over all $N$
+charges for $S(\vect{k})$, so the Fourier work grows as $N^2$. By
+letting $\alpha$ and $r_c$ change with $N$ to balance the two sums,
+the total cost can be brought down to $N^{3/2}$ [@perram1988]. That is
+much better than $N^2$, but still too slow for systems of a hundred
+thousand atoms or more, which is why the mesh methods of
+@sec-lr-mesh were developed.
+
+### The Boundary at Infinity {#sec-lr-boundary}
+
+We left out the term $\vect{k} = 0$ in @eq-lr-ewald-fourier. Its
+factor $1/k^2$ is infinite there, so it needs care, and the care
+connects back to the Madelung constant. The main message of
+@sec-lr-madelung was that a conditionally convergent sum depends on
+the shape of the region that is summed and on what lies beyond it.
+For the periodic system, the natural way to make the sum definite is
+to add up the copies of the box in a growing sphere, and to say what
+surrounds the sphere. If the sphere is surrounded by a medium of
+dielectric constant $\epsilon'$, the result is the Ewald sum plus a
+surface term [@deleeuw1980],
+$$
+\mathcal{V}^\text{surface} = \frac{\left| \vect{M} \right|^2}
+{2 \epsilon_0 (2 \epsilon' + 1) V}, \qquad
+\vect{M} = \sum_{i=1}^N q_i \vect{r}_i
+$$ {#eq-lr-surface}
+where $\vect{M}$ is the dipole moment of the simulation box. The term
+comes from the charge that the box's dipole moment, repeated in every
+copy, leaves on the surface of the sphere, and from the response of
+the medium beyond it.
+
+If the surrounding medium is a perfect conductor, $\epsilon' \to
+\infty$, the surface term vanishes, and the Ewald sum as written is
+the whole answer. This is called the *conducting* or *tin-foil*
+boundary condition, and it is what simulation programs use unless
+told otherwise. It is the natural choice for a liquid, whose
+surroundings in reality are more of the same liquid, which screens
+the box's dipole, and it avoids a practical problem: $\vect{M}$ jumps
+every time a charge leaves the box through one face and comes back
+through the other, so a surface term would make the energy jump too.
+The other common choice, a vacuum around the sphere ($\epsilon' = 1$),
+penalizes large dipole moments of the box and so suppresses the
+fluctuations of $\vect{M}$. That matters for the dielectric constant,
+which is computed from those fluctuations, as we will see in the
+chapter on properties. Since the NaCl unit cell in the demonstration
+above has no dipole moment, its result does not depend on the
+boundary condition.
+<!-- TODO (Ed, 2026-12-23): link to the dielectric-constant equation in
+the Properties chapter once it is written. -->
+
+The term $\vect{k} = 0$ causes a second, separate problem when the box
+is not neutral. Then $S(0) = \sum_j q_j \ne 0$, and the energy of an
+infinite lattice of charged boxes is infinite. Simulation programs
+avoid this by leaving out $\vect{k} = 0$ anyway, which amounts to
+adding a uniform background charge that makes the system neutral.
+That background contributes an energy
+$$
+\mathcal{V}^\text{background} = -\frac{Q^2}{8 \epsilon_0 V
+\alpha^2}, \qquad Q = \sum_{i=1}^N q_i
+$$ {#eq-lr-background}
+which programs generally add automatically so that the total does
+not depend on $\alpha$. The energy is finite, but the system now
+contains a charge that the model does not, spread through the solvent
+and the solute alike. For a charged protein or a single ion in water
+this is sometimes the best that can be done, and corrections for the
+resulting errors in free energies exist. For an inhomogeneous system,
+such as a membrane, the background can cause serious artifacts
+[@hub2014]. This is the reason for the advice in
+@sec-ff-charges: check that the total charge of the system is
+zero, and do not rely on the simulation program to notice.
+
+## Mesh Methods and Other Variants {#sec-lr-mesh}
+
+The Ewald sum of @sec-lr-ewald can be made as accurate as we like, but
+in the form given there it has three limits. It is slow for large
+systems, it assumes a box that is periodic in all three directions,
+and it applies only to the $1/r$ Coulomb interaction. This section
+describes how each limit has been removed, by mesh methods that make
+the Fourier sum fast, by corrections for slabs that are periodic in
+only two directions, and by Ewald sums for dispersion. It ends with
+the way Monte Carlo programs compute the Ewald energy when only one
+molecule moves at a time. These methods came from many people over
+several decades, in plasma physics and astrophysics as well as in
+chemistry, and they are still being improved.
+
+### Putting the Charges on a Grid {#sec-lr-grid}
+
+The slow step in the Ewald sum is the structure factor $S(\vect{k})$
+of @eq-lr-ewald-fourier, a sum over all $N$ charges for each of a
+number of wave vectors that itself grows with $N$. The mesh methods
+replace this step with a calculation on a regular grid of points that
+fills the box. They all follow the same four steps:
+
+1. Spread each charge over the grid points near it, so that the
+   charges are described by a charge density known only at the grid
+   points.
+2. Compute the Fourier coefficients of the grid charge density with
+   the fast Fourier transform (FFT).
+3. Multiply each coefficient by a factor $G(\vect{k})$, called the
+   *influence function*, to get the Fourier coefficients of the
+   potential, and transform back to get the potential at the grid
+   points.
+4. Interpolate the potential, or its gradient, from the grid back to
+   each charge to get the Fourier part of the energy and the forces.
+
+The influence function in step 3 does the work of Poisson's equation.
+For the Ewald sum it is the factor in @eq-lr-ewald-fourier,
+$$
+\hat{\phi}(\vect{k}) = G(\vect{k}) \, \hat{\rho}(\vect{k}),
+\qquad
+G(\vect{k}) = \frac{e^{-k^2/4\alpha^2}}{\epsilon_0 k^2}
+$$ {#eq-lr-influence}
+which is @eq-lr-poisson-k for the smooth Gaussian clouds, the
+$1/k^2$ from Poisson's equation and the exponential from the
+Gaussian shape of the clouds. The methods described below differ
+partly in the influence function they use.
+
+The FFT is what makes this fast. For a grid of $K$ points it takes a
+number of operations proportional to $K \ln K$, compared with $K^2$
+for a direct sum over the points. The grid spacing is held fixed as
+the box grows, so $K$ grows in proportion to $N$, and the cost of the
+Fourier part grows as $N \ln N$. The real-space sum is computed with a
+cutoff exactly as before, at a cost proportional to $N$. Because the
+Fourier part is now cheap, $\alpha$ can be made large enough that the
+real-space cutoff is short, often the same 9 to 12 Å used for the
+Lennard-Jones interactions.
+
+Why can a coarse grid describe a field produced by point charges? The
+answer is the lesson of @sec-lr-fourier. Spreading a charge over a few
+grid points changes its shape on the scale of the grid spacing, so the
+errors it introduces are in the short waves, those with wavelengths
+comparable to the spacing. The factor $e^{-k^2/4\alpha^2}$ has already
+made the short waves negligible, since the Fourier part describes only
+the smooth Gaussian clouds. The sharp, short-range part of each
+interaction is in the real-space sum, where no grid is involved. A
+grid spacing of about 1 Å is typical.
+
+The accuracy of the Fourier part depends on two settings. One is the
+grid spacing. The other is the number of grid points in each direction
+over which each charge is spread, called the *interpolation order* or
+*assignment order*. Spreading over more points makes the grid charge
+density smoother and the errors smaller, at a higher cost for each
+charge. Orders of 4 to 7 are typical, and @sec-lr-grid-settings says
+how to choose these settings for a requested accuracy.
+
+::: {.callout-tip title="Question"}
+You double the number of water molecules in a simulation, at the same
+density, and keep the cutoff, $\alpha$, and grid spacing the same.
+About how much longer does each step take with a mesh method? How much
+longer would it take with the Ewald sum of @sec-lr-ewald, if its
+settings were rebalanced for the larger box?
+:::
+
+::: {.callout-note .answer collapse="true" title="Answer"}
+The box volume doubles, so the number of grid points doubles. The FFT
+cost, proportional to $K \ln K$, rises by a little more than a factor
+of two, and the real-space work, the charge spreading, and the
+interpolation all double. Each step takes about twice as long. For the
+Ewald sum with its cost proportional to $N^{3/2}$, doubling $N$
+multiplies the cost by $2^{3/2} \approx 2.8$. The difference grows
+with the system size. Going from 1000 to 100000 molecules multiplies
+the mesh cost by somewhat more than 100 and the Ewald cost by 1000.
+:::
+
+### PPPM, PME, and Smooth PME {#sec-lr-pppm-pme}
+
+The first mesh method came from plasma physics and astrophysics, where
+the electrostatic or gravitational forces among very many particles
+had to be computed. Hockney and Eastwood's *particle–particle
+particle–mesh* method (PPPM, or P$^3$M) computes the short-range part
+of each interaction directly between particles and the smooth part on
+a mesh [@hockney1970; @hockney1988]. A distinctive feature of PPPM is
+its influence function. It is not the Ewald $G(\vect{k})$ of
+@eq-lr-influence but a modified version, worked out for the grid
+spacing and assignment order being used, that minimizes the error the
+grid introduces when charges are spread onto it and the forces are
+interpolated back. This is called the *optimal influence function*.
+
+Darden, York, and Pedersen arrived at the same structure from the
+Ewald sum itself in 1993. Their *particle mesh Ewald* (PME) method was
+designed for simulations of proteins and nucleic acids in water, and
+it used polynomial interpolation to spread the charges
+[@darden1993]. Two years later, Essmann and coworkers replaced the
+polynomials with B-splines, smooth functions whose derivatives are
+known exactly, in the *smooth particle mesh Ewald* (SPME) method
+[@essmann1995]. The forces in SPME are the exact derivatives of the
+approximate energy, which helps molecular dynamics conserve energy.
+When a program today says "PME," it almost always means SPME. It is
+the standard method in GROMACS, AMBER, NAMD, and OpenMM, while the
+standard method in LAMMPS is PPPM (`kspace_style pppm`).
+
+Deserno and Holm compared these methods carefully and showed that they
+are variants of one method [@deserno1998]. They differ in three
+choices: the function used to spread each charge onto the grid (step
+1), the influence function (step 3), and the way the forces are
+obtained from the grid (step 4), either by differentiating the
+potential in Fourier space or, as in SPME, by differentiating the
+smooth spreading functions in real space. With the optimal influence
+function, PPPM is somewhat more accurate than SPME for the same grid
+and assignment order. In practice, either method with sensible
+settings has errors much smaller than those of the force field, and
+the choice between them is usually made by the choice of simulation
+program.
+
+### Beyond the Fast Fourier Transform {#sec-lr-fmm}
+
+The FFT makes mesh methods fast on one processor, but on many
+processors it becomes the bottleneck. A three-dimensional FFT needs
+every processor to exchange data with every other, and as processors
+are added, this communication grows while each processor's share of
+the work shrinks. Programs work around the problem in several ways.
+GROMACS, for example, can give the Fourier part its own set of
+processes (the `-npme` option of `gmx mdrun`), so that fewer
+processes take part in each FFT, and on a GPU the whole calculation
+can be done on one device.
+
+Other methods avoid the FFT. The *fast multipole method* (FMM) of
+Greengard and Rokhlin divides the box into a hierarchy of cells and
+represents the charges in a distant cell by the cell's multipole
+moments, its total charge, dipole, quadrupole, and so on
+[@greengard1987]. Its cost grows only in proportion to $N$, and its
+communication is mostly between neighboring cells. The *multilevel
+summation method* (MSM) splits the Coulomb interaction into a
+sequence of smoother and smoother parts, each computed on a coarser
+grid than the one before [@skeel2002]. It is available in NAMD and in
+LAMMPS (`kspace_style msm`). Neither method needs the system to be
+periodic, which suits clusters, droplets, and other systems that are
+not. Both have more overhead than mesh Ewald methods, so for systems
+of ordinary size on ordinary hardware PME and PPPM remain faster than
+either, and they are the methods that most force fields have been used
+with. The newer methods pay off for very large systems on many
+processors.
+
+### Grid Spacing and Interpolation Order {#sec-lr-grid-settings}
+
+For a mesh method, the accuracy of the Fourier part depends on how
+fine the grid is compared with the width of the Gaussian clouds, which
+is about $1/\alpha$. What matters is therefore the product of $\alpha$
+and the grid spacing $h$, together with the interpolation order. A
+smaller $\alpha h$ or a higher order gives a smaller error than a
+larger $\alpha h$ or a lower order does. This has a useful
+consequence. In GROMACS, where `ewald-rtol` fixes $\alpha r_c$, making
+the cutoff and the grid spacing larger by the same factor keeps
+$\alpha h$, and so the accuracy, the same. It moves work from the
+Fourier part to the real-space part, without changing the answer.
+GROMACS uses this to balance the work between the processors that
+compute the two parts. When the real-space part runs on a GPU, or the
+Fourier part has processes of its own, GROMACS adjusts the cutoff and
+the grid spacing together during the first steps of a run to find the
+fastest combination. With the defaults, `ewald-rtol` of $10^{-5}$,
+`fourierspacing` of 0.12 nm, and `pme-order` of 4, a cutoff of 1 nm
+gives $\alpha h \approx 0.37$.
+
+The interpolation order sets how many grid points each charge is
+spread over, $p$ in each direction and $p^3$ in all. Order 4 spreads a
+charge over 64 points and order 6 over 216, so a higher order costs
+more for each charge, but it allows a coarser grid and so a smaller
+FFT. On many processors, where the FFT is the bottleneck, a higher
+order with a coarser grid can be the faster combination. LAMMPS
+chooses the grid from the requested accuracy, with order 5 by
+default. The order can be changed with `kspace_modify order`, and the
+grid can be set directly with `kspace_modify mesh`.
+
+The grid and the number of wave vectors are chosen once, at the start
+of a run, for the box size at that moment. If the box shrinks or grows
+a great deal during the run, as when a dilute starting configuration
+is compressed to liquid density, the settings no longer give the
+accuracy requested. Starting a new run from the compressed
+configuration lets the program choose again.
+
+### Slabs and Interfaces {#sec-lr-slab}
+
+Many systems of interest are periodic in only two directions, such as
+a liquid on a solid surface, an electrode in an electrolyte, or a thin
+film. We take the surface to be the $xy$ plane, so the system is
+periodic in $x$ and $y$ but not in $z$. Sometimes a model that is
+periodic in $z$ as well does no harm. A liquid slab with vapor on both
+sides, or a lipid bilayer with water on both sides, is often simulated
+this way, and the copies above and below are part of the model, which
+is then a stack of slabs. In other cases the model is meant to be a
+single slab, such as a crystal surface with molecules adsorbed on one
+side, and the copies in $z$ are an artifact to be removed.
+
+Ewald sums for systems periodic in two dimensions were worked out in
+the 1970s [@parry1975; @heyes1977], but their cost grows as $N^2$,
+and they are seldom used for large systems. The usual approach instead
+places the slab in a box that is elongated in $z$, with a gap of
+vacuum between the slab and its copies (@fig-lr-slab), and uses the
+ordinary three-dimensional Ewald sum or a mesh method. The copies are
+still there. If the slab has a dipole moment $M_z$ perpendicular to
+its surface, every copy has the same dipole moment, and the
+interaction of the slab with this stack of dipolar copies falls off
+only slowly, as $1/L_z$, as the gap is widened.
+
+![The slab geometry. A slab, periodic in $x$ and $y$, sits in a simulation box (solid outline) that is elongated in $z$, with a vacuum gap above and below it. A three-dimensional Ewald sum repeats the box in $z$ as well (dashed outlines), so the slab interacts with a stack of copies of itself. If the slab has a dipole moment $M_z$, so does every copy, and the correction of @eq-lr-slab removes the interaction of the slab's dipole with its copies.](figures/slab_geometry){#fig-lr-slab width="55%" fig-alt="A schematic of a simulation box drawn as a solid square, with an orange horizontal band across its middle labeled slab and the space above and below it labeled vacuum. The band extends beyond the box to the left and right, fading out, to show that the slab is periodic in x. Dashed squares directly above and below the box are labeled copy in z, and each contains the same orange band. A blue upward arrow labeled M z sits in the slab in the box, and the same arrow appears in each copy. A brace on the right marks the box height L z, a brace on the left marks the slab, and small axes at the lower left show x to the right and z up."}
+
+Yeh and Berkowitz showed that most of this interaction is removed by
+adding a simple correction to the energy [@yeh1999],
+$$
+\mathcal{V}^\text{slab} = \frac{M_z^2}{2 \epsilon_0 V}, \qquad
+M_z = \sum_{i=1}^N q_i z_i
+$$ {#eq-lr-slab}
+It has the same form as the surface term of @eq-lr-surface, and the
+same origin. The tin-foil Ewald sum leaves out a term that depends on
+how the infinite lattice is built up and what surrounds it. Building
+it up as a growing sphere gives @eq-lr-surface. Building it up layer
+by layer in the plane of the slab, with vacuum beyond, gives
+@eq-lr-slab, which is the energy that the tin-foil sum leaves out for
+an isolated slab. The correction adds a force on each charge,
+$-q_i M_z/(\epsilon_0 V)$ in the $z$ direction, and with it the
+vacuum gap can be modest. A box about three times as long in $z$ as
+the slab is thick is a common choice. In LAMMPS the correction and
+the extra length are requested with `kspace_modify slab 3.0`, for a
+box made non-periodic in $z$ (`boundary p p f`), and LAMMPS adds the
+vacuum for the Fourier part only. In GROMACS the box is built with
+the gap, and the correction is requested with `ewald-geometry = 3dc`.
+As always, check that the results do not change when the gap is made
+larger. The correction as given assumes the slab is neutral;
+extensions exist for slabs that are not.
+
+### Long-Range Dispersion {#sec-lr-dispersion}
+
+The dispersion energy falls off as $r^{-6}$, so its lattice sum
+converges absolutely, and a cutoff with a tail correction
+(@sec-tail-corrections) handles it well in a uniform fluid. The tail
+correction assumes that the fluid beyond the cutoff is uniform, with
+$g(r) = 1$. At an interface this is not true, since the density
+changes from liquid to vapor over a few molecular diameters, and the
+missing dispersion energy depends on where a molecule sits. Computed
+surface tensions are known to depend strongly on the cutoff for this
+reason, and properties of lipid bilayers are sensitive to it as well.
+
+The remedy is an Ewald sum for the $r^{-6}$ interaction, built on the
+same idea of splitting it into a short-range part summed in real space
+and a smooth part summed in Fourier space [@intveld2007]. Mesh
+versions are available in LAMMPS (`kspace_style pppm/disp` with a
+`pair_style` such as `lj/long/coul/long`) [@isele-holder2012] and in
+GROMACS, where it is called LJ-PME (`vdwtype = PME`)
+[@wennberg2013]. One complication is the combining rule. If the
+dispersion coefficients follow the geometric rule,
+$C_{6,ij} = (C_{6,i} C_{6,j})^{1/2}$, the Fourier part needs one
+structure factor, built from $C_{6,i}^{1/2}$ in place of $q_i$. The
+Lorentz–Berthelot rule (@sec-combining) does not factor this way,
+so programs either use several structure factors or apply the
+geometric rule in the Fourier part and correct for the difference in
+real space. Most force fields were fitted with a dispersion cutoff and
+a tail correction, so for a uniform liquid the extra cost of a
+dispersion Ewald sum buys little. For interfaces it can matter a
+great deal.
+
+### Ewald Sums in Monte Carlo {#sec-lr-ewald-mc}
+
+Molecular dynamics moves every atom at every step, so it needs the
+full Ewald energy and forces each time, and the mesh methods are the
+natural choice. A Monte Carlo simulation usually moves one molecule at
+a time (@sec-mc-technical) and needs only the change in energy that
+the move causes. For the real-space term this is easy, since only the
+pairs involving the moved molecule change. For the Fourier term, note
+that the structure factor in @eq-lr-ewald-fourier is a sum of one
+contribution from each charge. When molecule $m$ moves, only its own
+atoms' contributions change,
+$$
+\begin{aligned}
+\Delta S(\vect{k}) &= \sum_{a \in m} q_a \left(
+e^{i \vect{k} \cdot \vect{r}_a^\text{new}} -
+e^{i \vect{k} \cdot \vect{r}_a^\text{old}} \right) \\
+\Delta \mathcal{V}^\text{Fourier} &= \frac{1}{2 \epsilon_0 V}
+\sum_{\vect{k} \neq 0} \frac{e^{-k^2 / 4 \alpha^2}}{k^2}
+\left( \left| S(\vect{k}) + \Delta S(\vect{k}) \right|^2 -
+\left| S(\vect{k}) \right|^2 \right)
+\end{aligned}
+$$ {#eq-lr-ewald-mc}
+where the sum over $a$ covers the atoms of molecule $m$. A Monte Carlo
+program therefore stores $S(\vect{k})$ for every wave vector, as two
+lists, the cosine sums $\sum_j q_j \cos(\vect{k} \cdot \vect{r}_j)$
+and the sine sums $\sum_j q_j \sin(\vect{k} \cdot \vect{r}_j)$, which
+are its real and imaginary parts. The energy change of a move then
+costs a number of operations proportional to the number of wave
+vectors times the number of atoms in the molecule, independent of
+$N$. If the move is accepted, the stored lists are updated with
+$\Delta S(\vect{k})$; if it is rejected, they are left alone. This
+is fast, and it is how Monte Carlo programs such as Cassandra handle
+electrostatics.
+
+Mesh methods offer no such shortcut. Spreading one molecule's charges
+onto the grid is cheap, but the FFTs that follow involve the whole
+grid, so a mesh method costs about as much for one molecule's move as
+for a step that moves all of them. For this reason most Monte Carlo
+programs use the Ewald sum of @sec-lr-ewald rather than a mesh
+method. Moves that change every position, such as the volume changes
+of the $NPT$ and Gibbs ensembles, need the whole Ewald sum recomputed,
+but these moves are attempted far less often than single-molecule
+moves.
+
+## Choosing the Settings {#sec-lr-settings}
+
+A simulation of a system with charges needs a handful of decisions
+about the long-range interactions. Simulation programs have defaults
+for most of them, and the defaults are sensible for a typical liquid,
+but not every simulation is typical. This section gives the keywords
+that control these settings in LAMMPS and GROMACS, treats one case
+where the usual choice of cutoff is a poor one, and offers
+recommendations. It ends with a list of the decisions to be made.
+
+### Keywords in Two Programs {#sec-lr-keywords}
+
+@tbl-lr-keywords lists the keywords that control the long-range
+settings in LAMMPS and GROMACS. Other molecular dynamics programs,
+such as OpenMM, NAMD, AMBER, and OpenMD, have equivalent settings,
+which their documentation describes. In Cassandra, a Monte Carlo
+program, electrostatics are set by the line `coul ewald` in the
+`# Charge_Style` section, with a real-space cutoff and an accuracy,
+and there is no grid, since Cassandra uses the Ewald sum of
+@sec-lr-ewald (@sec-lr-ewald-mc).
+
+| Setting | LAMMPS | GROMACS |
+|:----------|:-------------------|:-------------------|
+| Method | `kspace_style pppm` or `ewald` | `coulombtype = PME` |
+| Cutoff | in `pair_style` | `rcoulomb` |
+| Accuracy | in `kspace_style` | `ewald-rtol` ($10^{-5}$) |
+| Grid | automatic, or `kspace_modify mesh` | `fourierspacing` (0.12 nm) |
+| Order | `kspace_modify order` (5) | `pme-order` (4) |
+| Slab | `kspace_modify slab` | `ewald-geometry = 3dc` |
+| Boundary | (tin-foil) | `epsilon-surface` (0, tin-foil) |
+| Dispersion | `pair_modify tail`, or `kspace_style pppm/disp` | `DispCorr`, or `vdwtype = PME` |
+
+: Keywords for the long-range settings in LAMMPS and GROMACS, with
+defaults in parentheses. Options are given as they appear in the input
+file, as in `pair_style lj/cut/coul/long 10.0` followed by
+`kspace_style pppm 1.0e-5` in LAMMPS. "Accuracy" means a different
+quantity in each program, as described in @sec-lr-alpha. Boundary is
+the boundary condition at infinity of @sec-lr-boundary.
+{#tbl-lr-keywords}
+
+### Boxes of Very Different Density {#sec-lr-two-boxes}
+
+The real-space cutoff is usually set equal to the Lennard-Jones
+cutoff, but nothing requires it, and in one common case a different
+choice is much better. In a Gibbs ensemble Monte Carlo simulation of
+vapor–liquid coexistence (@sec-gibbs-mc), one box holds the liquid and
+the other the vapor. For the vapor box to hold enough molecules for
+good statistics, it must be much larger than the liquid box, often
+several times as long on a side, and more than that at low
+temperatures. Suppose the liquid box uses a cutoff of 14 Å and the
+vapor box is 100 Å on a side. With the same cutoff in the vapor box,
+the real-space sum is cheap, but the Fourier sum is not. At a fixed
+accuracy, $\alpha$ is set by $r_c$, $k_\text{max}$ by $\alpha$, and
+the number of wave vectors up to $k_\text{max}$ grows as
+$(L/r_c)^3$. The vapor box would need about $(100/14)^3/8 \approx 45$
+times as many wave vectors as a box with $r_c = L/2$.
+
+The remedy is to use a much larger real-space cutoff in the vapor box,
+usually half its box length. Then $\alpha$ and $k_\text{max}$ are
+small, and only a few wave vectors are needed. The real-space sum over
+the whole box is also cheap, because the vapor holds few molecules and
+they are far apart. Since the Coulomb cutoff of an Ewald sum controls
+the cost at a fixed accuracy but not the answer, nothing is lost.
+Monte Carlo programs that simulate more than one box, such as
+Cassandra, let each box have its own cutoff and accuracy. The
+Lennard-Jones cutoff is different, since it is part of the force
+field. If it too is changed in the vapor box, a tail correction keeps
+the result from depending on it.
+
+### Recommendations {#sec-lr-recommendations}
+
+The following recommendations cover most simulations of liquids and
+solutions. They are a place to start, not a substitute for checking.
+
+- **Start from the force field.** Use the cutoff, the treatment of
+  dispersion, and the electrostatic method that the force field was
+  fitted with, and say so when you depart from them.
+- **Start from the program's defaults for the numerical settings**,
+  where it has them, but know what they are. An accuracy of $10^{-4}$
+  to $10^{-5}$, in the program's own measure, is adequate for most
+  molecular dynamics of liquids. Tighter
+  settings are worth their cost for tests of energy conservation and
+  for free energy calculations, where small systematic errors in the
+  energy accumulate.
+- **Test the accuracy.** Run a short simulation with the accuracy made
+  ten times tighter and compare the energy, the pressure, and any
+  property you care about. If the differences are smaller than the
+  statistical uncertainties, the original settings are good enough.
+- **Test the cost before a long campaign.** Before starting a large
+  set of simulations, run short tests with a few choices of method
+  (Ewald or PPPM in LAMMPS, for example), real-space cutoff, and grid,
+  all at the accuracy you have chosen, and time them. They give the
+  same answer to that accuracy, so keep the fastest. A few hours of
+  testing can save weeks of computer time. GROMACS does part of this
+  balancing itself. Change the Lennard-Jones cutoff only if the force
+  field allows it.
+- **Keep the box neutral**, and keep tin-foil boundary conditions
+  unless you have a reason to change them (@sec-lr-boundary).
+- **For slabs and interfaces**, decide whether the copies of the
+  system in $z$ are part of the model. If they are not, use a slab
+  correction and check that the results do not change when the gap is
+  made larger (@sec-lr-slab). Consider a dispersion Ewald sum
+  (@sec-lr-dispersion).
+- **Mind the precision.** Many programs compute forces in single
+  precision on GPUs, which limits the accuracy that can be reached.
+  Asking for more than single precision can deliver buys nothing.
+- **Report the settings** in full when you publish: the program and
+  its version, the method, the cutoff, the accuracy or $\alpha$, the
+  grid spacing and order or the number of wave vectors, the boundary
+  condition, any slab correction, and the treatment of dispersion.
+  Better still, make the input files themselves available, in a
+  public repository such as GitHub or an archive such as Zenodo that
+  gives them a permanent identifier, so that anyone can repeat the
+  calculation exactly. This is part of a broader practice of making
+  research data findable, accessible, interoperable, and reusable
+  (FAIR), which we return to later in the book.
+<!-- TODO (Ed, 2026-12-23): link to the section on reproducibility and
+FAIR data once it is written (placement not yet decided). -->
+
+::: {.callout-tip title="Question"}
+A paper reports that "long-range electrostatics were handled with
+PME." What else would you need to know to repeat its simulations?
+:::
+
+::: {.callout-note .answer collapse="true" title="Answer"}
+You would need the program and its version, since PME, PPPM, and their
+defaults differ between programs. You would also need the real-space
+cutoff; the accuracy and what it means in that program, or $\alpha$
+itself; the grid spacing and interpolation order; the boundary
+condition at infinity; any slab correction and the box length in $z$;
+and the treatment of the Lennard-Jones interactions, meaning the
+cutoff, whether the potential was shifted or switched, and whether a
+tail correction or a dispersion Ewald sum was used. The last of these
+is part of the force field, and it can change densities and
+vapor pressures noticeably. Without these details the simulation
+cannot be repeated exactly, and it may not be repeatable at all.
+:::
+
+### The Decisions in Brief {#sec-lr-decisions}
+
+We end with a summary of the decisions to be made. There are seven,
+and the earlier sections of this chapter have explained what each one
+means.
+
+1. **The method.** For charged and polar systems this is usually a
+   member of the Ewald family: PME or PPPM for molecular dynamics,
+   and the Ewald sum of @sec-lr-ewald for Monte Carlo
+   (@sec-lr-ewald-mc). Cutoff methods such as the reaction field and
+   damped shifted force (@sec-lr-cutoff-methods) are cheaper and run
+   well in parallel, and they are the right choice for a force field
+   that was fitted with them.
+2. **The real-space cutoff.** It is usually set equal to the
+   Lennard-Jones cutoff, and it can be no more than half the box
+   length (@sec-truncation). Once the accuracy is fixed, the Coulomb
+   cutoff of an Ewald method controls the cost, not the accuracy,
+   because $\alpha$ is adjusted to match it, and boxes of very
+   different density can use different cutoffs (@sec-lr-two-boxes).
+3. **The accuracy**, which sets $\alpha$, as described for each
+   program in @sec-lr-alpha.
+4. **The Fourier resolution**, which is the largest wave vector for
+   the Ewald sum and the grid spacing and interpolation order for a
+   mesh method (@sec-lr-grid-settings).
+5. **The boundary condition at infinity**, which is tin-foil unless
+   there is a reason to choose otherwise (@sec-lr-boundary).
+6. **The geometry**, which matters for slabs and interfaces
+   (@sec-lr-slab).
+7. **The treatment of dispersion**, which is a cutoff with or without
+   a tail correction, a cutoff with the potential or force smoothly
+   switched to zero, or a dispersion Ewald sum
+   (@sec-lr-dispersion).
+
+Decisions 1 and 7, and the Lennard-Jones cutoff that decision 2 is
+usually tied to, need more care than the others. In principle they are
+numerical choices too: if two treatments of dispersion gave the same
+energies and forces, it would not matter which one was used. In
+practice they often do not. A short cutoff, a shifted or switched
+potential, or a tail correction applied at an interface changes the
+energies and forces enough to matter, and the parameters of a force
+field were fitted with one treatment and absorb its errors
+(@sec-ff-more). Unless you have checked that a different treatment
+gives the same results for the properties you care about, use the one
+the force field was fitted with. The remaining decisions are purely
+numerical, and the right choice gives the same answer as an exact
+calculation, to the accuracy needed, at the lowest cost.
+
+## Summary {#sec-lr-summary}
+
+The Coulomb interaction falls off so slowly that the energy of a
+periodic system of charges is a conditionally convergent sum, whose
+value depends on the order in which its terms are added
+(@sec-lr-why). A simple cutoff therefore does not just lose a small
+tail, as it does for the Lennard-Jones potential. It can distort the
+energy, the forces, and the structure of the system. The response of
+the field has developed over a century, through the work of many
+people. Cutoff methods, from group cutoffs and the reaction field to
+the Wolf and damped shifted force potentials, make the truncation
+gentle and rely on the screening of each charge by its neighbors.
+They work well in dense, nearly neutral liquids and solids, at a cost
+that grows only in proportion to the number of atoms
+(@sec-lr-cutoff-methods).
+
+The Ewald sum makes no assumption about screening. It surrounds each
+charge with an opposite Gaussian cloud, sums the resulting
+short-range interactions in real space, and adds back the smooth
+clouds in Fourier space, where smooth functions need only a few waves
+(@sec-lr-ewald). The splitting parameter $\alpha$ moves work between
+the two sums without changing the answer, and the accuracy, roughly
+$e^{-s^2}$, can be made as tight as needed. The result is the sum over
+a growing sphere of copies surrounded by a conductor, and other
+surroundings add a surface term that depends on the box's dipole
+moment. Mesh methods, PPPM and PME, put the smooth part on a grid and
+use the fast Fourier transform, which brings the cost down to
+$N \ln N$ and makes Ewald methods the standard for large systems.
+Variants of the same ideas handle slabs that are periodic in only two
+directions, long-range dispersion, and the single-molecule moves of
+Monte Carlo (@sec-lr-mesh).
+
+In practice, the programs choose $\alpha$ and the grid, given a
+real-space cutoff and an accuracy, but what the accuracy means differs
+from program to program. Good settings balance the real-space and
+Fourier errors at an accuracy suited to the force field and the
+property of interest, and they are tested, not copied
+(@sec-lr-settings). The methods of this chapter are used throughout
+the rest of the book. The next chapter, on molecular dynamics
+(@sec-molecular-dynamics), uses them to compute the forces at every
+step, the Monte Carlo chapters (@sec-monte-carlo) use the Ewald sum
+one molecule at a time, and the chapter on properties returns to the
+boundary condition at infinity, which affects the dielectric constant,
+and to the Ewald contribution to the pressure tensor, from which the
+viscosity is computed.

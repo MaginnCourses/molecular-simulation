@@ -1,0 +1,18 @@
+# Notation {.unnumbered}
+
+*This page is a placeholder. It should stay in sync with the book's math
+macros, authored in `_macros.tex` (LaTeX, for the PDF) and mirrored by
+hand in `_mathjax-macros.html` (MathJax's JS config syntax, for the HTML
+build) - see `DECISIONS.md`, decision 4d, including its 2026-09-25
+correction. As symbols are added, update both files and add a matching
+row here.*
+
+| Symbol | Macro | Meaning |
+|---|---|---|
+| $\vect{r}$ | `\vect{r}` | Vector (bold upright) |
+| $\tens{P}$ | `\tens{P}` | Matrix or tensor (bold upright) |
+| $\avg{A}$, $\avg[NVT]{A}$ | `\avg{A}`, `\avg[NVT]{A}` | Ensemble average, with the ensemble as an optional subscript |
+| $\red{T}$ | `\red{T}` | Reduced Lennard-Jones quantity |
+| $\beta$ | | $\beta \equiv 1/(k_\text{B} T)$. Both $\beta$ and $k_\text{B} T$ are used; stay consistent within one derivation. |
+| $N_\text{trials}$, $U^\text{ex}$ | `N_\text{trials}` | Word or abbreviation labels in subscripts and superscripts are upright (decision 4n); variables and indices stay italic. |
+| $P^\text{acc}_{m \rightarrow n}$ | `P^\text{acc}_{m \rightarrow n}` | Probability of accepting a Monte Carlo move from state $m$ to state $n$ |

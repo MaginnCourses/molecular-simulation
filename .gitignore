@@ -1,0 +1,20 @@
+# pixi
+.pixi/
+*.egg-info/
+
+# Quarto build output
+/.quarto/
+/_book/
+/_site/
+/_freeze/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+**/*.quarto_ipynb

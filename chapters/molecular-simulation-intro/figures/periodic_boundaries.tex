@@ -1,0 +1,79 @@
+% fig-periodic-boundaries: periodic boundary conditions in two dimensions.
+% Replaces the 2022 figures periodic_move.jpeg and periodic_box.jpeg.
+% (a) The central box (solid) and its eight images (dashed). Every
+%     molecule has a copy at the same place in every image; the orange
+%     molecule is crossing the right face, and its copy from the left
+%     image enters through the left face at the same moment.
+% (b) Molecule 1 (blue) and molecule 2 (orange) with all its images. The
+%     closest image of 2, the minimum image, lies in the left image box,
+%     inside the cutoff circle of radius r_c < L/2; molecule 2 itself, in
+%     the central box, is farther away (dashed line).
+% Positions are in units of the box length L.
+% Build: bash scripts/build_figures.sh chapters/molecular-simulation-intro/figures/periodic_boundaries.tex
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  x=2.0cm, y=2.0cm,
+  central/.style={line width=1.2pt, draw=black!80, fill=micro!45},
+  image/.style={line width=0.6pt, draw=black!45, dashed},
+  mol/.style={circle, inner sep=0pt, minimum size=0.28cm,
+              line width=0.7pt, fill=micro, draw=microedge},
+  hot/.style={mol, fill=macro, draw=macroedge},
+  ghost/.style={opacity=0.45},
+  move/.style={-{Stealth[length=4pt,width=4pt]}, line width=0.9pt,
+               macroedge},
+  panel/.style={font=\bfseries},
+]
+  % ---------------- (a) Images and a molecule crossing a face -------------
+  \begin{scope}
+    \foreach \i in {-1,0,1} \foreach \j in {-1,0,1}
+      \draw[image] (\i,\j) rectangle ++(1,1);
+    \draw[central] (0,0) rectangle (1,1);
+    \foreach \i in {-1,0,1} \foreach \j in {-1,0,1} {
+      \ifnum\i=0 \ifnum\j=0 \def\op{1}\else\def\op{0.45}\fi
+      \else \def\op{0.45}\fi
+      \begin{scope}[shift={(\i,\j)}, opacity=\op]
+        \node[mol] at (0.25,0.72) {};
+        \node[mol] at (0.52,0.30) {};
+        \node[mol] at (0.70,0.80) {};
+        \node[mol] at (0.30,0.25) {};
+        % The orange molecule, moving to the right
+        \node[hot] (h) at (0.97,0.50) {};
+        \draw[move] (h.east) -- ++(0.17,0);
+      \end{scope}
+    }
+    \node[font=\small, macroedge, anchor=south, fill=white, inner sep=1pt] at (1.03,0.58) {leaves};
+    \node[font=\small, macroedge, anchor=south, fill=white, inner sep=1pt] at (-0.03,0.58) {enters};
+    \node[panel, anchor=south west] at (-1,2.05) {(a)};
+  \end{scope}
+
+  % ---------------- (b) Minimum image and cutoff --------------------------
+  \begin{scope}[xshift=7.6cm]
+    \foreach \i in {-1,0,1} \foreach \j in {-1,0,1}
+      \draw[image] (\i,\j) rectangle ++(1,1);
+    \draw[central] (0,0) rectangle (1,1);
+    % Cutoff circle around molecule 1
+    \coordinate (one) at (0.30,0.50);
+    \fill[microedge, opacity=0.08] (one) circle (0.47);
+    \draw[microedge, line width=0.8pt] (one) circle (0.47);
+    \draw[guide] (one) -- ++(-115:0.47)
+      node[pos=0.6, below right=-1pt, font=\small, text=black] {$r_c$};
+    % Molecule 2 and its eight images
+    \foreach \i in {-1,0,1} \foreach \j in {-1,0,1}
+      \node[hot, opacity=0.45] at ({\i+0.90},{\j+0.60}) {};
+    \node[hot] (two) at (0.90,0.60) {};
+    \node[hot] (twomin) at (-0.10,0.60) {};
+    % Direct separation (dashed) and minimum-image separation (solid)
+    \draw[guide] (one) -- (two);
+    \draw[pointer, line width=1.0pt, black!85] (one) -- (twomin);
+    \node[mol] at (one) {};
+    \node[font=\small, above=1pt] at (one) {1};
+    \node[font=\small, above=1pt] at (two) {2};
+    \node[font=\small, align=center, anchor=south] (lab) at (-0.55,0.82)
+      {minimum\\[-2pt] image of 2};
+    \draw[pointer] (lab.south) to[bend right=20] (twomin.north west);
+    \node[panel, anchor=south west] at (-1,2.05) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

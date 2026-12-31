@@ -1,0 +1,16 @@
+% Figure 2.12 (fig-ising-composite): snapshots of a 24 x 24 two-dimensional
+% Ising lattice at three temperatures above T_c = 2.269 J/k_B (black = spin
+% up). Clusters of like spins grow as T approaches T_c. Replaces the 1997
+% hand-drawn conceptual figure. The spins come from a Metropolis simulation:
+% run ising_composite.py first, which writes ising_composite_spins.tikz.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}
+  \input{ising_composite_spins.tikz}
+  \draw[axis] (0,-1.0) -- (12.2,-1.0);
+  \node[below, font=\small] at (6.1,-1.05)
+    {as $T$ approaches $T_c$, the correlation length increases};
+\end{tikzpicture}
+\end{document}

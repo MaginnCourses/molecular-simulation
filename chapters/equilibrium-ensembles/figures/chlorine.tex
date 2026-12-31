@@ -1,0 +1,51 @@
+% Figure 4.7 (fig-chlorine): degrees of freedom of a linear diatomic
+% molecule, using the same conventions as Fig 3.1 (fig-gen-coords).
+% Atom 1 is placed by its Cartesian position r_1. The orientation of the
+% bond is set by two Eulerian angles, Psi_1 (rotation about a fixed
+% vertical axis through atom 1) and Psi_2 (tilt of the bond from that
+% axis). The bond length l places atom 2. Redrawn in TikZ from the 2022
+% xfig figure (chlorine.jpeg). Arc coordinates from a short Python
+% calculation (oblique projection; the x axis points toward the reader).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\newcommand{\vect}[1]{\mathbf{#1}}  % bold upright, as in the book
+\begin{document}
+\begin{tikzpicture}[x={(-0.55cm,-0.5cm)}, y={(1cm,0cm)}, z={(0cm,1cm)},
+  lab/.style={font=\small},
+  rot/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.8pt,
+    macroedge, dashed},
+  ang/.style={line width=0.8pt, macroedge}]
+  \newcommand{\ball}[2]{% #1 = coordinate, #2 = radius in cm
+    \foreach \k/\c in {0/microedge!55!black, 2/microedge!90!black,
+        4/microedge!88!white, 6/microedge!64!white, 8/microedge!40!white}
+      \fill[\c] ([xshift={(-0.042*\k*#2)*1cm}, yshift={(0.048*\k*#2)*1cm}]#1)
+        circle[radius={(#2*(1-0.085*\k))*1cm}];}
+  % Axes
+  \coordinate (O) at (0,0,0);
+  \draw[axis] (O) -- (3.4,0,0);
+  \draw[axis] (O) -- (0,5.6,0);
+  \draw[axis] (O) -- (0,0,5.2);
+  % Atom 1 (A), atom 2 (B), the vertical reference axis through atom 1,
+  % Psi_1 (rotation about that axis), and Psi_2 (tilt of the bond from it)
+  \coordinate (A) at (0.600,1.750,2.700);
+  \coordinate (B) at (-1.568,3.002,3.712);
+  \draw[pointer, line width=0.8pt, black!80] (O) -- (A);
+  \draw[guide] (A) -- ++(0,0,2.1);
+  \draw[ang, -{Stealth[length=4pt,width=3.5pt]}] (0.600,1.750,3.550) -- (0.536,1.787,3.547) -- (0.472,1.824,3.537) -- (0.410,1.860,3.521) -- (0.348,1.895,3.499) -- (0.289,1.930,3.470) -- (0.232,1.962,3.436) -- (0.178,1.994,3.396) -- (0.127,2.023,3.351) -- (0.080,2.051,3.301) -- (0.036,2.076,3.247) -- (-0.003,2.098,3.188) -- (-0.037,2.118,3.125) -- (-0.067,2.135,3.059);
+  \node[lab, text=macroedge] at (0.043,2.072,3.653) {$\Psi_2$};
+  \draw[rot] (0.446,1.327,4.350) -- (0.375,1.360,4.350) -- (0.311,1.405,4.350) -- (0.255,1.461,4.350) -- (0.210,1.525,4.350) -- (0.177,1.596,4.350) -- (0.157,1.672,4.350) -- (0.150,1.750,4.350) -- (0.157,1.828,4.350) -- (0.177,1.904,4.350) -- (0.210,1.975,4.350) -- (0.255,2.039,4.350) -- (0.311,2.095,4.350) -- (0.375,2.140,4.350) -- (0.446,2.173,4.350) -- (0.522,2.193,4.350) -- (0.600,2.200,4.350) -- (0.678,2.193,4.350) -- (0.754,2.173,4.350) -- (0.825,2.140,4.350) -- (0.889,2.095,4.350) -- (0.945,2.039,4.350) -- (0.990,1.975,4.350) -- (1.023,1.904,4.350) -- (1.043,1.828,4.350) -- (1.050,1.750,4.350) -- (1.043,1.672,4.350) -- (1.023,1.596,4.350) -- (0.990,1.525,4.350) -- (0.945,1.461,4.350) -- (0.889,1.405,4.350) -- (0.825,1.360,4.350) -- (0.754,1.327,4.350);
+  \node[lab, text=macroedge, left=2pt] at (0.600,1.300,4.350) {$\Psi_1$};
+  % Bond and atoms
+  \draw[line width=2.8pt, black!75] (A) -- (B);
+  \ball{A}{0.26}
+  \ball{B}{0.26}
+  \node[font=\scriptsize\bfseries, text=white] at (A) {1};
+  \node[font=\scriptsize\bfseries, text=white] at (B) {2};
+  % Labels
+  \node[lab, left=1pt] at ($(O)!0.5!(A)$) {$\vect{r}_1$};
+  \draw[pointer] ([xshift=1.3cm, yshift=-1.0cm]$(A)!0.6!(B)$) node[lab, right]
+    {bond length, $\ell$} to[bend right=25]
+    ([xshift=0.05cm, yshift=-0.12cm]$(A)!0.6!(B)$);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,57 @@
+% Figure (fig-ideal-gas-cells): counting positions in a dilute gas.
+% (a) The volume V cut into cells of volume Delta V; one molecule can go in
+% any of V/Delta V cells. (b) N labeled molecules placed independently give
+% (V/Delta V)^N arrangements; for identical molecules divide by N!.
+% After the diagram on slides 26-30 of Ed's 2022 lecture 3.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  grid/.style={line width=0.4pt, black!35},
+  box/.style={line width=1.2pt, black!85},
+  mol/.style={circle, fill=microedge, inner sep=0pt, minimum size=11pt,
+              font=\scriptsize\bfseries, text=white},
+  choice/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.6pt,
+                 macroedge, dashed},
+  info/.style={font=\small, align=center}]
+
+  \def\c{0.5}   % cell edge
+  \def\nx{8} \def\ny{6}
+
+  % One panel's empty cavity at horizontal offset #1
+  \newcommand{\cavity}[1]{%
+    \fill[micro!45] (#1,0) rectangle ++(\nx*\c,\ny*\c);
+    \draw[grid, xshift=#1 cm] (0,0) grid[step=\c] (\nx*\c,\ny*\c);
+    \draw[box] (#1,0) rectangle ++(\nx*\c,\ny*\c);}
+
+  % ---- (a) one molecule ----
+  \cavity{0}
+  % One cell picked out and labeled
+  \fill[macro] (1.0,0.5) rectangle ++(\c,\c);
+  \draw[line width=0.8pt, macroedge] (1.0,0.5) rectangle ++(\c,\c);
+  \draw[pointer] (0.6,-0.45) node[below, font=\small] {one cell, $\Delta V$}
+    -- (1.15,0.48);
+  % The molecule, outside, and some of the cells it could occupy
+  \node[mol] (m) at (5.1,1.5) {};
+  \foreach \x/\y in {3.75/2.75, 2.75/1.75, 1.25/0.75, 3.25/0.25}
+    \draw[choice, shorten <=1pt] (m) -- (\x,\y);
+  \node[font=\small, align=center] at (5.1,1.0) {molecule};
+  \node[info, anchor=north] at (2,-1.05)
+    {one molecule: $V/\Delta V$ choices};
+  \node[font=\small\bfseries] at (-0.35,3.25) {(a)};
+  \node[font=\small] at (2,3.3) {volume $V$};
+
+  % ---- (b) N molecules ----
+  \cavity{6.9}
+  \foreach \i/\x/\y in {1/0.75/2.25, 2/2.75/2.75, 3/1.75/0.75, 4/3.25/1.25,
+                        5/0.25/0.25}
+    \node[mol] at (6.9+\x,\y) {\i};
+  \node[font=\small] at (6.9+2.75,1.75) {$\cdots$};
+  \node[font=\small] at (6.9+2,3.3) {$N$ molecules};
+  \node[info, anchor=north] at (6.9+2,-0.35)
+    {$N$ labeled molecules: $(V/\Delta V)^N$\\[3pt]
+     $N$ identical molecules: $(V/\Delta V)^N / N!$};
+  \node[font=\small\bfseries] at (6.9-0.35,3.25) {(b)};
+\end{tikzpicture}
+\end{document}

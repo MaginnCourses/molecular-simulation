@@ -1,0 +1,2104 @@
+# Elementary Concepts in Mechanics and Phase Space {#sec-mechanics}
+
+> The highest object at which the natural sciences are constrained to
+> aim, but which they will never reach, is the determination of the
+> forces which are present in nature, and of the state of matter at any
+> given moment---in one word, the reduction of all the phenomena of
+> nature to mechanics.\
+> *--- Gustav Robert Kirchhoff*
+
+## Generalized Coordinates {#sec-gen-coords}
+
+Consider a system with a large number of degrees of freedom, for example, $N$
+molecules of a monatomic fluid in a 3-D volume. In the *quantum
+mechanical* description, the state of the system is described by the
+wave function $\Psi(\vect{q}, t)$, a function of the configuration of
+all the nuclei and electrons, $\vect{q}$, and of time, $t$. $\Psi$ itself is
+not observable, but $|\Psi|^2$ gives the probability density of finding
+the system in configuration $\vect{q}$ at time $t$. In principle, we can solve for this wave function
+through the Schrödinger equation, subject to the appropriate boundary
+conditions. Solving for $\Psi$ then gives expectation values for any
+mechanical property. This is the subject of a course on quantum
+mechanics, and so will not be discussed in detail here. However, we will
+refer to quantum mechanics from time to time, as it is somewhat easier
+to derive statistical mechanical formalisms by invoking concepts from
+quantum mechanics.
+
+In *classical mechanics*, the state of the system is described by the
+set of generalized coordinates, $\vect{q}^N$, which represents the
+position of all the atoms, and the set of generalized momenta of the
+atoms, $\vect{p}^N$. We know from the uncertainty principle that we
+cannot know both the position and momentum of a particle exactly. A
+useful test of whether this matters is the *thermal de Broglie
+wavelength*
+$$
+\Lambda = \frac{h}{\sqrt{2 \pi m k_\text{B} T}}
+$$ {#eq-de-broglie}
+where $h$ is Planck's constant and $k_\text{B}$ is Boltzmann's constant.
+$\Lambda$ is roughly the distance over which quantum effects blur the
+position of a molecule of mass $m$ at temperature $T$. When $\Lambda$ is
+small compared with the distance between molecules, we can treat
+position and momentum as known simultaneously and use classical
+mechanics. For liquid argon near its triple point, $\Lambda \approx
+0.03$ nm, while neighboring atoms are about 0.36 nm apart, so the
+classical description is excellent. Light molecules at low temperature
+are the exception. For liquid hydrogen at 20 K, $\Lambda \approx 0.27$
+nm, about the same as the spacing between molecules, and quantum effects
+are important in determining macroscopic behavior. The diffusion of
+hydrogen, especially at lower temperatures, is a good example. We will
+meet $\Lambda$ again when we derive the partition function of a fluid
+(@eq-thermal-wave).
+
+By way of example, a system could be
+described using Cartesian position vectors, $$
+\vect{q}^N = \vect{r}^N
+$$ {#eq-q-cartesian} where $\vect{r}^N$ represents the $3N$ Cartesian
+components of position and the momenta could be given by
+$$
+\vect{p}^N = (m_1 \vect{v}_1, m_2 \vect{v}_2, \ldots, m_N \vect{v}_N)
+$$ {#eq-p-cartesian} where $m_i$ and $\vect{v}_i$ are the mass and
+velocity of atom $i$. Variables other than Cartesian coordinates can also
+be used. For example, @fig-gen-coords shows a commonly used set of
+generalized coordinates for a linear molecule made up of four "beads".
+This can be thought of as a crude representation of *n*-butane.
+
+![Generalized coordinates for a four-bead chain, a crude model of *n*-butane. Bead 1 is placed by its Cartesian position $\vect{r}_1$. The Eulerian angles $\Psi_1$ and $\Psi_2$ orient bond 1–2, and $\Psi_3$ is a rotation about that bond. The bond lengths $\ell_1$, $\ell_2$, $\ell_3$, the bond angles $\theta_1$, $\theta_2$, and the torsion angle $\phi_1$ about bond 2–3 place the remaining beads.](figures/generalized){#fig-gen-coords fig-alt="Four numbered blue spheres joined by three bonds in a zigzag chain. An arrow labeled r1 runs from an origin O to sphere 1. A dashed vertical axis rises from sphere 1, with a dashed rotation arrow Psi1 around it and an arc Psi2 from the axis down to bond 1-2. A dashed rotation arrow Psi3 circles bond 1-2. The bonds are labeled l1, l2 and l3, arcs mark the bond angles theta1 at sphere 2 and theta2 at sphere 3, and a dashed rotation arrow phi1 circles bond 2-3." width="85%"}
+
+Using generalized coordinates, we locate the position of the first atom
+at Cartesian position $\vect{r}_1$. Rather than specify $\vect{r}_2$ for
+atom 2, however, we can equivalently place it by defining two *Eulerian
+angles*, $\Psi_1$ and $\Psi_2$, and a bond length, $\ell_1$. $\Psi_1$
+can range between $0$ and $2 \pi$, while the limits on $\Psi_2$ are
+between $0$ and $\pi$. Similarly, atom 3 could be located with a
+Cartesian vector $\vect{r}_3$, but we can also locate it by specifying: a
+third Eulerian angle, $\Psi_3$, which defines the rotation about the
+axis of the bond between atoms 1 and 2; a bond length $\ell_2$; and a
+*bond angle*, $\theta_1$. Atom 4 is placed by defining a *torsion (or
+dihedral) angle*, $\phi_1$, bond length $\ell_3$ and bond angle
+$\theta_2$. Subsequent atoms $i$ can be defined with $\phi_{i-3}$,
+$\theta_{i-2}$ and $\ell_{i-1}$. The complete set of generalized
+coordinates is specified by the vector $\vect{q}^N$ $$
+\vect{q}^N = (\vect{q}_1, \vect{q}_2, \ldots, \vect{q}_N)
+$$ {#eq-qN} where $\vect{q}_1 = \vect{r}_1$, $\vect{q}_2 = (\Psi_1,
+\Psi_2, \ell_1)$, etc. We will denote the coordinates of the atoms in
+the most general sense as $\vect{q}^N$.
+
+::: {.callout-tip title="Question"}
+How many generalized coordinates are needed to describe the four-bead
+chain in @fig-gen-coords? How does this compare with the number of
+Cartesian coordinates? What happens for a chain of $N$ beads?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+Twelve. There are three Cartesian components of $\vect{r}_1$, three
+Eulerian angles ($\Psi_1$, $\Psi_2$, $\Psi_3$), three bond lengths
+($\ell_1$, $\ell_2$, $\ell_3$), two bond angles ($\theta_1$,
+$\theta_2$), and one torsion angle ($\phi_1$), for a total of
+$3 + 3 + 3 + 2 + 1 = 12$. This is exactly the $3N = 12$ Cartesian
+coordinates of four atoms. A chain of $N$ beads has $N - 1$ bonds,
+$N - 2$ bond angles, and $N - 3$ torsions, so the count is
+$3 + 3 + (N - 1) + (N - 2) + (N - 3) = 3N$. Changing coordinates changes
+how we describe a configuration, not how many numbers it takes. The
+first six coordinates place and orient the molecule as a whole, and the
+remaining $3N - 6$ describe its internal shape.
+:::
+
+Before going on, you may rightly ask why we would go to all this trouble
+to define a generalized coordinate system when it is easier to think in
+Cartesian space. The answer is simple: we know things like bond lengths
+and bond angles from spectroscopy measurements. More important for us,
+the force fields used in molecular simulation are written in these
+coordinates. Bond-stretching, bond-bending, and torsion energies depend
+directly on $\ell$, $\theta$, and $\phi$. When we later develop
+models for the molecular geometry of these systems
+(@sec-intramolecular), we want to be able
+to refer to these generalized coordinates. These are the natural degrees
+of freedom of interest to us; knowing the relative Cartesian coordinates
+of adjacent atoms in a molecule isn't as useful as knowing the bond
+lengths, angles, etc.
+
+::: {.callout-note title="Generalized coordinates in practice: the Z-matrix"}
+The scheme in @fig-gen-coords is the same one quantum chemistry programs
+use to read in a molecular geometry, where it is called a *Z-matrix*.
+The atoms are listed one per line, and each atom is placed relative to
+atoms listed before it: by its distance to one of them, its bond angle
+with two of them, and its torsion angle with three of them. For the
+four-bead chain the Z-matrix is
+$$
+\begin{array}{lllllll}
+1 & & & & & & \\
+2 & 1 & \ell_1 & & & & \\
+3 & 2 & \ell_2 & 1 & \theta_1 & & \\
+4 & 3 & \ell_3 & 2 & \theta_2 & 1 & \phi_1
+\end{array}
+$$
+The third line, for example, says that atom 3 is a distance $\ell_2$
+from atom 2, and that the angle 3–2–1 is $\theta_1$. Notice that the
+Z-matrix contains only the $3N - 6$ internal coordinates. The six
+coordinates that place and orient the molecule as a whole ($\vect{r}_1$
+and the three Eulerian angles) are left out, because they do not change
+the energy of an isolated molecule. Building a structure this way is
+also how many Monte Carlo methods for chain molecules work. When we
+discuss configurational-bias Monte Carlo, we will grow a chain one bead
+at a time, choosing a bond length, a bond angle, and a torsion angle
+for each new bead relative to the beads already in place.
+
+The Z-matrix is only one convention. When we turn to the practical
+matters of running real simulations, we will meet many file formats for
+storing the coordinates and momenta of molecules. They differ in their
+details, but all of them are built on the ideas in this section.
+:::
+
+The classical state of the system is therefore specified by its position
+in configuration space, $\vect{q}^N$ (@eq-qN), and in momentum space,
+$$
+\vect{p}^N = (\vect{p}_1, \vect{p}_2, \ldots, \vect{p}_N)
+$$ {#eq-pN}
+
+We now define the *state vector* or *system point* or *representative
+point* as $$
+\vect{x}^N \equiv (\vect{q}^N, \vect{p}^N) = (\vect{q}_1, \vect{q}_2, \ldots, \vect{q}_N; \vect{p}_1, \vect{p}_2, \ldots, \vect{p}_N)
+$$ {#eq-state-vector} The $6N$-dimensional set from which $\vect{x}^N$ takes a
+value is called the *phase space* of the system. The phase space is an
+important concept, and is given the special symbol $\Gamma$. A
+point in $\Gamma$ represents a microstate of the entire system.
+
+::: {.callout-important title="Key point"}
+If $\vect{x}^N$ is known at one time, *it is completely determined for
+any other time (past and future)* through the classical equations of
+motion.
+:::
+
+We can illustrate this, as in @fig-phase-traj.
+
+![Schematic representation of the movement of the system point $\vect{x}^N(t)$ in a $6N$-dimensional phase space from time $t_{1}$ to a later time $t_{2}$. Only 4 of the $6N$ axes spanning phase space are shown. The dotted parts of the trajectory are its past and future, both fixed by $\vect{x}^N$ at any one time. (After Reichl, *A Modern Course in Statistical Physics* [@reichl2016].)](figures/phase_space_trajectory){#fig-phase-traj fig-alt="Four axes radiating from a common origin, labeled q 1,1, q 3,N, p 1,1 and p 3,N. Two orange dots, x N at t1 and x N at t2, each have a gray position arrow from the origin. A solid blue curve labeled trajectory runs from the t1 point to the t2 point, with an arrowhead showing the direction of time, and continues as a dotted line before t1 and after t2." width="70%"}
+
+As time goes by, the state vector moves in $6N$-dimensional phase space,
+tracing a trajectory on it. The trajectory is a one-dimensional line,
+with each point corresponding to an instant in time. We can describe
+this using classical mechanics.
+
+Phase space is easiest to picture for a single particle moving in one
+dimension. Its state is then a point $(x, p)$, and phase space is a
+plane with just two axes. As the particle moves back and forth in a
+potential well, its state point goes around a closed curve in this
+plane, the same curve over and over.
+
+:::: {.content-visible when-format="html"}
+In the demo below, a particle of unit mass moves in either a harmonic
+well, $\mathcal{V}(x) = x^2$, or a double well,
+$\mathcal{V}(x) = (x^2 - 1)^2$, which has a barrier of height 1 at
+$x = 0$. It starts at rest at the left edge of the region its energy
+allows. Click *Start* to set it moving, and watch the three views of
+the same motion: the particle rolling
+in the potential, its state point moving in phase space, and its
+position as a function of time. In the double well, raise the energy
+from below the barrier to above it. Below the barrier, the particle is
+trapped in the left well and its curve in phase space circles only that
+well. Above it, the particle crosses back and forth, and the curve
+encloses both wells. Notice also that the curve never crosses itself.
+We will see why in @sec-trajectories.
+
+```{ojs}
+//| echo: false
+viewof phasePot = Inputs.radio(["Harmonic well", "Double well"],
+  {value: "Double well", label: "Potential"})
+```
+
+```{ojs}
+//| echo: false
+viewof phaseE = Inputs.range([0.1, 2], {
+  value: 0.6, step: 0.01, label: "Energy, E"})
+```
+
+```{ojs}
+//| echo: false
+// Shared demo controls for every demo on this page: a Start / Pause /
+// Resume button, so each demo waits until the reader starts it
+// (DECISIONS.md, decision 5n).
+import {startButton, pauseTick, demoPanel} from "/demo-controls.js"
+```
+
+```{ojs}
+//| echo: false
+viewof phaseRun = startButton()
+```
+
+```{ojs}
+//| echo: false
+// The potential, its force, and the starting point: at rest at the left
+// turning point, where V(x) = E.
+phaseModel = phasePot === "Harmonic well"
+  ? {V: (x) => x * x, F: (x) => -2 * x, x0: -Math.sqrt(phaseE)}
+  : {V: (x) => (x * x - 1) ** 2, F: (x) => -4 * x * (x * x - 1),
+     x0: -Math.sqrt(1 + Math.sqrt(phaseE))}
+```
+
+```{ojs}
+//| echo: false
+// Integrate Newton's equations with the velocity Verlet algorithm (the
+// subject of the molecular dynamics chapter), with m = 1 so that p = v.
+// The time step is small enough that the energy stays constant to
+// plotting accuracy. Every 10th step is stored for the plots.
+phaseTraj = {
+  const {F, x0} = phaseModel;
+  const dt = 0.002, nSteps = 10000, every = 10;
+  let x = x0, p = 0, f = F(x);
+  const rows = [{t: 0, x, p}];
+  for (let k = 1; k <= nSteps; k++) {
+    p += 0.5 * dt * f;
+    x += dt * p;
+    f = F(x);
+    p += 0.5 * dt * f;
+    if (k % every === 0) rows.push({t: k * dt, x, p});
+  }
+  return rows;
+}
+```
+
+```{ojs}
+//| echo: false
+// Animation clock: the index of the stored point to show. It reads the
+// Start button's current value through its view, so pausing doesn't
+// restart the motion from the beginning. Until the reader clicks Start,
+// the particle waits at its starting point.
+phaseFrame = {
+  phaseTraj; // restart when the trajectory changes
+  const run = viewof phaseRun;
+  let i = 0;
+  yield i;
+  while (true) {
+    if (run.value) {
+      i = (i + 1) % phaseTraj.length;
+      yield i;
+    } else {
+      // While paused, check back every 0.1 s instead of redrawing the
+      // plots on every animation frame.
+      await pauseTick();
+    }
+  }
+}
+```
+
+```{ojs}
+//| echo: false
+phasePlots = {
+  const {V} = phaseModel;
+  const now = phaseTraj[phaseFrame];
+  const xs = d3.range(-1.8, 1.8001, 0.01);
+  const potential = Plot.plot({
+    width: 300, height: 260,
+    x: {domain: [-1.8, 1.8], label: "Position, x"},
+    y: {domain: [0, 2.5], label: "Energy", grid: true},
+    clip: true,
+    marks: [
+      Plot.line(xs, {x: (x) => x, y: (x) => V(x), stroke: "#444444",
+                     strokeWidth: 1.5}),
+      Plot.ruleY([phaseE], {stroke: "#C0661A", strokeDasharray: "5,4"}),
+      Plot.text([phaseE], {x: 1.75, y: (e) => e, text: () => "E",
+                           dy: -8, textAnchor: "end", fill: "#C0661A"}),
+      Plot.dot([now], {x: "x", y: (d) => V(d.x), r: 6, fill: "#2C6AA8"}),
+    ],
+  });
+  const phase = Plot.plot({
+    width: 300, height: 260,
+    x: {domain: [-1.8, 1.8], label: "Position, x"},
+    y: {domain: [-2.2, 2.2], label: "Momentum, p", grid: true},
+    marks: [
+      Plot.ruleX([0], {stroke: "#cccccc"}),
+      Plot.ruleY([0], {stroke: "#cccccc"}),
+      Plot.line(phaseTraj, {x: "x", y: "p", stroke: "#2C6AA8",
+                            strokeOpacity: 0.35, strokeWidth: 1.5}),
+      Plot.dot([now], {x: "x", y: "p", r: 6, fill: "#2C6AA8"}),
+    ],
+  });
+  const time = Plot.plot({
+    width: 620, height: 180,
+    x: {label: "Time, t", grid: true},
+    y: {domain: [-1.8, 1.8], label: "Position, x", grid: true},
+    marks: [
+      Plot.line(phaseTraj, {x: "t", y: "x", stroke: "#2C6AA8",
+                            strokeWidth: 1.5}),
+      Plot.ruleX([now.t], {stroke: "#C0661A"}),
+    ],
+  });
+  return html`<div style="display: flex; flex-wrap: wrap; gap: 1rem;">${demoPanel("a", potential)}${demoPanel("b", phase)}</div>${demoPanel("c", time)}`;
+}
+```
+
+::: {.demo-caption}
+One particle in one dimension. (a) The particle (blue) in the potential, with its energy $E$ as the dashed line; it can only go where $\mathcal{V}(x) \le E$. (b) Its state point in phase space, with the full trajectory traced in light blue. (c) Its position against time, with the current time marked in orange.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+of phase space for a particle in a harmonic well or a double well. You
+can change its energy and watch its state point trace a closed curve in
+the $(x, p)$ plane, around one well when the energy is below the
+barrier and around both when it is above.
+:::
+::::
+
+## Review of Classical Mechanics
+
+### Newtonian Mechanics
+
+Newton's equations of motion are commonly written as $$
+\frac{d \vect{p}} {d t} \equiv \dot{\vect{p}} = \vect{F}
+$$ {#eq-newton1} where the dot above the momentum vector refers to a
+time derivative, and where $\vect{F}$ is the force vector. This simply
+states that the rate of change of momentum equals the applied force. If
+mass is independent of time, then we obtain $$
+\frac{d \vect{p}}{d t} = m \frac{d {\vect{v}}}{d t} =
+m \ddot{\vect{r}} = m\vect{a}
+$$ {#eq-newton2} where the two dots now represent the second derivative
+with respect to time and the acceleration vector ${\vect{a}}$ has been defined.
+
+If $\vect{F} = \vect{F}(x, y, z)$, @eq-newton2 is a set of second-order
+differential equations in $(x, y, z)$ whose solution, given initial
+conditions, gives $(x, y, z)$ as a function of time. @eq-newton2 is an
+*equation of motion*. Recall that you used Newton's classical equations
+of motion to solve elementary physics problems, like computing ballistic
+trajectories, etc. If we think of a system with many interacting
+particles, the equations become much more difficult to solve, but in
+principle, they can be solved by direct application of the equations of
+motion. Solving them numerically for many interacting molecules is
+exactly what *molecular dynamics* does, as we will see later in the
+course.
+
+In the Newtonian formulation, the total energy of the system is made up
+of the *potential energy*, $\mathcal{V}$, and *kinetic energy*, $K$. The
+kinetic energy depends on the masses and velocities of the particles,
+$$
+K = \sum_{i=1}^N \frac{m_i |\vect{v}_i|^2}{2}
+$$ {#eq-kinetic-energy} For *conservative* (non-dissipative) systems,
+the potential energy depends only on the particle positions,
+$\mathcal{V} = \mathcal{V}(\vect{q}^N)$. Thus the total energy, which is
+given the symbol $H$ for reasons that will become apparent momentarily,
+is $$
+H(\vect{q}^N, \vect{p}^N) = K + \mathcal{V}
+$$ {#eq-total-energy} where we have written $K$ in terms of the momenta,
+$K = \sum_i |\vect{p}_i|^2 / 2 m_i$.
+
+In a conservative system, the force on each particle $i$ is the negative
+gradient of the potential energy with respect to that particle's
+position, $$
+\vect{F}_i = - \nabla_{\vect{r}_i} \mathcal{V}
+$$ {#eq-force-gradient} This holds whatever the form of $\mathcal{V}$,
+not just for potentials made up of pair interactions.
+
+The standard Newtonian equations are fine in Cartesian coordinates but
+become unwieldy in other coordinate systems. This is important, as we
+have said we would like to use generalized coordinate systems to
+describe molecules. An example of the problem with the Newtonian
+formulation is sketched out in the following example.
+
+::: {.callout-note title="Example: Computing Planetary Orbits"}
+The gravitational potential and force between two objects of mass $M$
+and $m$ are given by $$
+\mathcal{V} = - \frac{M m G}{r}
+$$ $$
+\vect{F} = - \nabla_{\vect{r}} \mathcal{V} = - \frac{M m G \vect{r}}{r^3}
+$$ where $\vect{r}$ is the vector from $M$ to $m$. If $M \gg m$, the
+large mass stays essentially fixed,[^reduced-mass] and we can write
+@eq-newton2 for the little mass as $$
+m \ddot{\vect{r}} = - \frac{M m G \vect{r}}{r^3}
+$$ The motion stays in a plane (the orbit's plane), so we only need two
+coordinates. In Cartesian coordinates, the $x$ and $y$ components of
+this equation are $$
+\ddot{x} = - \frac{M G x}{r^3}, \qquad \ddot{y} = - \frac{M G y}{r^3}
+$$ with $r^2 = x^2 + y^2$. It is easiest to solve this problem by
+changing coordinate systems. We use polar coordinates, where $$
+x = r \cos\theta, \qquad y = r \sin\theta
+$$ After some manipulation, we arrive at the final form of the equations
+in polar coordinates, one for the radial direction and one for the
+angle, $$
+m \ddot{r} = m r \dot{\theta}^2 - \frac{M m G}{r^2}
+$$ $$
+\frac{d}{dt}\left(m r^2 \dot{\theta}\right) = 0
+$$ We see that in polar coordinates, a second force term arises in the
+radial equation that we call the centrifugal force. The angular equation
+looks nothing like $m \ddot{\theta} = F_\theta$ either. Instead, it says
+that the angular momentum $m r^2 \dot{\theta}$ is conserved. This is
+annoying, however, because the form of the equations of motion depends
+on what coordinate system we use! That is, the equations of motion in
+polar coordinates do not look like the equations of motion in Cartesian
+coordinates. There must be a better way!
+:::
+
+[^reduced-mass]: Strictly, both bodies orbit their common center of
+    mass. The exact two-body problem gives the same equation of motion
+    for the separation $\vect{r}$, with $m$ replaced by the *reduced
+    mass* $\mu = m M / (m + M)$. When $M \gg m$, $\mu \approx m$.
+
+:::: {.content-visible when-format="html"}
+A computer has no trouble with the Cartesian equations. In the demo
+below, the planet starts a distance 1 from the sun, moving sideways,
+and the Cartesian equations are integrated step by step, just as in
+molecular dynamics. Units are chosen so that $GM = 1$, which makes the
+speed of a circular orbit equal to 1. Click *Start*, then change the
+starting speed and watch the orbit change from a circle to an ellipse and, above
+$\sqrt{2} \approx 1.41$, to an escape. Each bound orbit is shown for one
+full period, and the plots rescale to fit it, so watch the numbers on the
+axes. Just below escape the ellipse becomes very long and the period
+very large. Notice that the planet crawls around the far end of a long
+ellipse and whips quickly past the sun. This is Kepler's second law,
+and it is the conservation of angular momentum at work. As the planet
+moves, its kinetic
+and potential energies trade back and forth, but their sum $H$ and the
+angular momentum stay constant. The difficulty with other coordinate
+systems lies in writing down the equations, not in solving them.
+
+```{ojs}
+//| echo: false
+viewof orbitV0 = Inputs.range([0.5, 1.6], {
+  value: 1.2, step: 0.01, label: "Starting speed, v₀"})
+```
+
+```{ojs}
+//| echo: false
+viewof orbitRun = startButton()
+```
+
+```{ojs}
+//| echo: false
+// Integrate the Cartesian equations of motion, with G M = 1 and m = 1,
+// using velocity Verlet (as in the phase-space demo above). The planet
+// starts at (1, 0) moving in +y with speed v0. A bound orbit is run for
+// one period, 2 pi a^(3/2) with a = -1 / (2 E), so that it closes (capped
+// at t = 1000 near escape); an escaping planet is run to t = 100. The
+// time step is smaller for v0 < 1, where the planet swoops close to the
+// sun. About 3000 points are stored for the plots.
+orbitTraj = {
+  const E = 0.5 * orbitV0 * orbitV0 - 1;
+  const tMax = E < 0 ? Math.min(2 * Math.PI * (-1 / (2 * E)) ** 1.5, 1000)
+                     : 100;
+  const dt = orbitV0 < 1 ? 0.0005 : 0.002;
+  const nSteps = Math.ceil(tMax / dt);
+  const every = Math.max(1, Math.round(nSteps / 3000));
+  const accel = (x, y) => {
+    const r3 = Math.hypot(x, y) ** 3;
+    return [-x / r3, -y / r3];
+  };
+  let x = 1, y = 0, vx = 0, vy = orbitV0;
+  let [ax, ay] = accel(x, y);
+  const store = (t) => {
+    const r = Math.hypot(x, y);
+    const K = 0.5 * (vx * vx + vy * vy), V = -1 / r;
+    return {t, x, y, r, K, V, H: K + V, L: x * vy - y * vx};
+  };
+  const rows = [store(0)];
+  for (let k = 1; k <= nSteps; k++) {
+    vx += 0.5 * dt * ax;  vy += 0.5 * dt * ay;
+    x += dt * vx;         y += dt * vy;
+    [ax, ay] = accel(x, y);
+    vx += 0.5 * dt * ax;  vy += 0.5 * dt * ay;
+    if (k % every === 0 || k === nSteps) rows.push(store(k * dt));
+  }
+  return rows;
+}
+```
+
+```{ojs}
+//| echo: false
+// Animation clock, as in the phase-space demo above.
+orbitFrame = {
+  orbitTraj; // restart when the trajectory changes
+  const run = viewof orbitRun;
+  let i = 0;
+  yield i;
+  while (true) {
+    if (run.value) {
+      i = (i + 1) % orbitTraj.length;
+      yield i;
+    } else {
+      await pauseTick();
+    }
+  }
+}
+```
+
+```{ojs}
+//| echo: false
+orbitPlots = {
+  const now = orbitTraj[orbitFrame];
+  const past = orbitTraj.slice(0, orbitFrame + 1);
+  // Square window around the whole path and the sun, so that x and y
+  // have the same scale and the orbit's shape isn't distorted.
+  const xs = orbitTraj.map((d) => d.x).concat([0]);
+  const ys = orbitTraj.map((d) => d.y).concat([0]);
+  const [x0, x1] = d3.extent(xs), [y0, y1] = d3.extent(ys);
+  const half = 0.55 * Math.max(x1 - x0, y1 - y0);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const orbit = Plot.plot({
+    width: 300, height: 300,
+    x: {domain: [cx - half, cx + half], label: "x"},
+    y: {domain: [cy - half, cy + half], label: "y", grid: true},
+    clip: true,
+    marks: [
+      Plot.line(orbitTraj, {x: "x", y: "y", stroke: "#2C6AA8",
+                            strokeOpacity: 0.25, strokeWidth: 1.5}),
+      Plot.line(past, {x: "x", y: "y", stroke: "#2C6AA8",
+                       strokeWidth: 1.5}),
+      Plot.dot([{x: 0, y: 0}], {x: "x", y: "y", r: 7, fill: "#C0661A"}),
+      Plot.dot([now], {x: "x", y: "y", r: 5, fill: "#2C6AA8"}),
+    ],
+  });
+  const energy = Plot.plot({
+    width: 300, height: 300,
+    x: {label: "Time, t", grid: true},
+    y: {label: "Energy", grid: true},
+    color: {domain: ["K", "𝒱", "H = K + 𝒱"],
+            range: ["#2C6AA8", "#6A4C93", "#C0661A"], legend: true},
+    marks: [
+      Plot.line(orbitTraj, {x: "t", y: "K", stroke: () => "K"}),
+      Plot.line(orbitTraj, {x: "t", y: "V", stroke: () => "𝒱"}),
+      Plot.line(orbitTraj, {x: "t", y: "H", stroke: () => "H = K + 𝒱",
+                            strokeWidth: 2}),
+      Plot.ruleX([now.t], {stroke: "#999999"}),
+    ],
+  });
+  const radius = Plot.plot({
+    width: 300, height: 180,
+    x: {label: "Time, t", grid: true},
+    y: {domain: [0, 1.1 * d3.max(orbitTraj, (d) => d.r)],
+        label: "Distance, r", grid: true},
+    marks: [
+      Plot.line(orbitTraj, {x: "t", y: "r", stroke: "#2C6AA8"}),
+      Plot.ruleX([now.t], {stroke: "#999999"}),
+    ],
+  });
+  const angmom = Plot.plot({
+    width: 300, height: 180,
+    x: {label: "Time, t", grid: true},
+    y: {domain: [0, 2], label: "Angular momentum", grid: true},
+    marks: [
+      Plot.line(orbitTraj, {x: "t", y: "L", stroke: "#C0661A",
+                            strokeWidth: 2}),
+      Plot.ruleX([now.t], {stroke: "#999999"}),
+    ],
+  });
+  return html`<div style="display: flex; flex-wrap: wrap; gap: 1rem;">${demoPanel("a", orbit)}${demoPanel("b", energy)}</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 1rem;">${demoPanel("c", radius)}${demoPanel("d", angmom)}</div>`;
+}
+```
+
+::: {.demo-caption}
+A planet (blue) orbiting a fixed sun (orange), from the Cartesian equations of motion. (a) The orbit, with the full path in light blue. (b) The kinetic energy $K$, the potential energy $\mathcal{V}$, and the total energy $H$. (c) The distance from the sun. (d) The angular momentum, $m r^2 \dot{\theta}$. The vertical gray line marks the current time.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+that integrates the Cartesian equations of motion for a planet orbiting
+the sun. You can change the planet's starting speed and watch the orbit
+change from a circle to an ellipse to an escape, while the total energy
+and the angular momentum stay constant.
+:::
+::::
+
+We'd like equations of motion whose *form* does not depend on the choice
+of coordinates, so that we can use whatever coordinates suit the problem
+without rederiving the equations. It turns out that there are two
+popular formulations of the equations of motion that have this
+property. We refer to these formulations as *Lagrangian* mechanics and
+*Hamiltonian* mechanics.
+
+### Lagrangian Mechanics
+
+Let's consider a single particle; generalizing to many particles just
+adds a sum over particles. Let $K$ be the kinetic energy of the system.
+In Cartesian coordinates
+$$
+K(\dot{x},\dot{y},\dot{z}) = \frac{m}{2} [\dot{x}^2 + \dot{y}^2 + \dot{z}^2]
+$$ Let $\mathcal{V}$ be the potential energy of the system,
+which is assumed to depend only on position,
+$\mathcal{V} = \mathcal{V}(x,y,z)$. For a conservative system
+$$
+F_x = -\frac{\partial \mathcal{V}}{\partial x}
+$$ so that $$
+m \ddot{x} = -\frac{\partial \mathcal{V}}{\partial x}
+$$ or generally $$
+m \ddot{\vect{r}} = -\nabla_{\vect{r}} \mathcal{V}
+$$ Now let's introduce a function $L$ called the
+*Lagrangian* $$
+L(x,y,z,\dot{x},\dot{y},\dot{z}) \equiv K(\dot{x},\dot{y},\dot{z}) - \mathcal{V}(x,y,z)
+$$ {#eq-lagrangian} We then can write $$
+\frac{\partial L}{\partial \dot{x}} = \frac{\partial K}{\partial \dot{x}} =
+m\dot{x}
+$$ {#eq-lagrange-momentum} $$
+\frac{\partial L}{\partial x} = -\frac{\partial \mathcal{V}}{\partial x} =
+F_x
+$$ Newton's equations of motion then become
+$$
+\frac{d}{d t} \left( \frac{\partial L}{\partial \dot{x}}\right) =
+\frac{\partial L}{\partial x}
+$$ Similar expressions hold for the other Cartesian
+directions so that in general $$
+\frac{d}{ d t} (\nabla_{\dot{\vect{r}}} L) = \nabla_{\vect{r}} L
+$$ {#eq-lagrange-eom} The advantage of the Lagrangian formulation is
+that its *form* does not depend on the coordinate system. If $(x, y, z)$
+are transformed to any generalized coordinates $(q_1, q_2, q_3)$, the
+equations of motion are still[^lagrange-conditions] $$
+\frac{d}{ d t} \left( \frac{\partial L}{\partial \dot{q}_j} \right) =
+\frac{\partial L}{\partial q_j}, \qquad j=1,2,3
+$$ {#eq-lagrange} with $L$ now written in terms of the $q_j$ and
+$\dot{q}_j$.[^stationary-action]
+
+[^lagrange-conditions]: This assumes, as we have throughout, that the
+    forces come from a potential (the system is conservative). If there
+    are constraints, they must depend only on the positions, as a fixed
+    bond length does.
+
+[^stationary-action]: Lagrange's equations can also be derived from
+    *Hamilton's principle*, which states that the actual path of a
+    system makes the time integral of $L$, called the *action*,
+    stationary. Because that statement makes no reference to any
+    coordinate system, neither do the equations that follow from it. See
+    Goldstein, *Classical Mechanics*, Chapter 2 [@goldstein2008].
+
+@eq-lagrange-momentum shows that in Cartesian coordinates,
+$\partial L / \partial \dot{x}$ is just the momentum. In general
+coordinates, we define the *generalized momentum* conjugate to $q_j$ in
+the same way, $$
+p_j \equiv \frac{\partial L}{\partial \dot{q}_j}
+$$ {#eq-gen-momentum} @eq-lagrange then reads
+$\dot{p}_j = \partial L / \partial q_j$. If $L$ does not depend on some
+coordinate $q_j$, that coordinate is called *cyclic*, and its conjugate
+momentum is conserved: $\dot{p}_j = 0$.
+
+::: {.callout-note title="Example: Planetary Orbits Revisited"}
+Let's return to the planet orbiting a fixed sun, now using the
+Lagrangian. In polar coordinates the planet's velocity has a radial
+component $\dot{r}$ and an angular component $r \dot{\theta}$, so
+$$
+L = \frac{m}{2}\left(\dot{r}^2 + r^2 \dot{\theta}^2\right) + \frac{M m G}{r}
+$$ Applying @eq-lagrange with $q = r$, $$
+\frac{d}{dt}\left(m \dot{r}\right) = m r \dot{\theta}^2 - \frac{M m G}{r^2}
+$$ which is the radial equation we found before, centrifugal term
+included. With $q = \theta$, $$
+\frac{d}{dt}\left(m r^2 \dot{\theta}\right) = \frac{\partial L}{\partial \theta} = 0
+$$ which is the angular equation. Both follow in one line each, with no
+transforming of accelerations from one coordinate system to another.
+This is the better way we were looking for. Notice also that $\theta$
+is a cyclic coordinate, since $L$ does not depend on it. Its conjugate
+momentum, $p_\theta = m r^2 \dot{\theta}$, is the angular momentum, and
+it is conserved, just as the orbit demo showed.
+:::
+
+Notice that @eq-lagrange comprises three second-order differential
+equations. To solve them, we must specify initial velocities
+$(\dot{q}_1(0), \dot{q}_2(0), \dot{q}_3(0))$ and initial positions
+$(q_1(0), q_2(0), q_3(0))$. Given these initial conditions and
+@eq-lagrange, all future and past trajectories can be determined. Note
+that for $N$ particles, there are $3N$ Lagrange equations and $6N$
+initial conditions. These $6N$ numbers are exactly what is needed to fix
+a point in phase space, which is why knowing $\vect{x}^N$
+(@eq-state-vector) at one time fixes the trajectory for all time, as
+stated in @sec-gen-coords.
+
+### Hamiltonian Mechanics {#sec-hamiltonian}
+
+Now that we have equations of motion that are independent of coordinate
+system, why go on? For statistical mechanics, the Hamiltonian form is
+more convenient. It replaces the $3N$ second-order Lagrange equations
+with $6N$ first-order equations, one for each coordinate of phase space,
+so it describes the motion directly as the movement of the point
+$\vect{x}^N$ through phase space. Its central quantity, the Hamiltonian,
+also turns out to be the total energy.
+
+The Hamiltonian uses the generalized momenta of @eq-gen-momentum in
+place of the velocities. For one particle, it is defined as
+$$
+H(q_1, q_2, q_3, p_1, p_2, p_3) = \sum_{j=1}^{3} p_j \dot{q}_j - L
+$$ {#eq-hamiltonian-def}
+where each velocity $\dot{q}_j$ is written in terms of the momenta by
+solving @eq-gen-momentum for it. $H$ is a function of coordinates and
+*momenta*, whereas $L$ is a function of coordinates and *velocities*.
+
+To see what $H$ means physically, suppose that $K$ is quadratic in the
+generalized velocities,
+$K = \sum_{j} a_j(q_1, q_2, q_3) \, \dot{q}_j^2$, as it is in Cartesian
+or polar coordinates.[^k-quadratic] Since $\mathcal{V}$ depends only on
+positions, $p_j = \partial K / \partial \dot{q}_j = 2 a_j \dot{q}_j$.
+Then $\sum_j p_j \dot{q}_j = 2K$, and
+$$
+H = 2K - (K - \mathcal{V}) = K + \mathcal{V}
+$$ {#eq-hamiltonian}
+The Hamiltonian is the total energy of @eq-total-energy.
+
+Hamilton's equations follow from how $H$ changes when the coordinates
+and momenta change. Taking the differential of @eq-hamiltonian-def,
+$$
+dH = \sum_j \left( \dot{q}_j \, dp_j + p_j \, d\dot{q}_j
+  - \frac{\partial L}{\partial q_j} \, dq_j
+  - \frac{\partial L}{\partial \dot{q}_j} \, d\dot{q}_j \right)
+$$
+The second and fourth terms cancel by @eq-gen-momentum, and Lagrange's
+equation gives $\partial L / \partial q_j = \dot{p}_j$. What remains is
+$dH = \sum_j (\dot{q}_j \, dp_j - \dot{p}_j \, dq_j)$. Comparing this
+with
+$dH = \sum_j (\partial H / \partial p_j \, dp_j + \partial H / \partial q_j \, dq_j)$
+gives
+$$
+\dot{q}_j = \frac{\partial H}{\partial p_j}
+$$ {#eq-qdot}
+$$
+\dot{p}_j = -\frac{\partial H}{\partial q_j}
+$$ {#eq-pdot}
+These are *Hamilton's equations of motion*. For $N$ particles there are
+$6N$ of them, all first order, and solving them takes $3N$ initial
+positions and $3N$ initial momenta, that is, one point in phase space.
+As a check, for one particle with $H = p^2/2m + \mathcal{V}(x)$, they
+give $\dot{x} = p/m$ and $\dot{p} = -\partial \mathcal{V} / \partial x = F_x$.
+This is Newton's equation, split into two first-order equations.
+
+Hamilton's equations also show directly that energy is conserved. If $H$
+does not depend explicitly on time, then along a trajectory
+$$
+\frac{dH}{dt} = \sum_j \left( \frac{\partial H}{\partial q_j} \dot{q}_j
+  + \frac{\partial H}{\partial p_j} \dot{p}_j \right)
+  = \sum_j \left( -\dot{p}_j \dot{q}_j + \dot{q}_j \dot{p}_j \right) = 0
+$$
+so $H(\vect{x}^N) = E$ stays constant, and the trajectory stays on the
+surface of constant energy we will meet in @sec-trajectories.
+
+Two more properties of Hamiltonian mechanics matter for statistical
+mechanics. The first concerns the volume of phase space. Suppose we
+change coordinates from $(q_1, q_2, \ldots)$ to
+$(q'_1, q'_2, \ldots)$ and define the new momenta from @eq-gen-momentum,
+$p'_j = \partial L / \partial \dot{q}'_j$. Then the element of volume in
+phase space is unchanged,
+$$
+dq_1 \, dq_2 \cdots dp_1 \, dp_2 \cdots
+  = dq'_1 \, dq'_2 \cdots dp'_1 \, dp'_2 \cdots
+$$
+That is, the Jacobian of the transformation
+$(q, p) \rightarrow (q', p')$ is one. Roughly, momenta transform
+opposite to coordinates: a change of variables that stretches a
+coordinate compresses its conjugate momentum by the same factor. This
+is why probability densities and integrals in phase space can be
+written without worrying about which coordinates we used.[^config-jacobian]
+
+The second is time reversibility. Suppose that at some instant we
+reverse every momentum, $\vect{p}^N \rightarrow -\vect{p}^N$, and leave
+the coordinates alone. Because $K$ is quadratic in the momenta, $H$ is
+unchanged, and Hamilton's equations then carry the system back along
+the path it came by, like a film run backward. So knowing $\vect{x}^N$
+at one time determines it at all earlier times as well as all later
+ones [@goldstein2008].
+
+::: {.callout-tip title="Question"}
+Show that Hamilton's equations keep the same form when $t \rightarrow -t$
+and $\vect{p}^N \rightarrow -\vect{p}^N$. If you filmed the molecules in
+a glass of water and ran the film backward, would the motion you saw
+break the laws of mechanics?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+Let $t' = -t$ and $p'_j = -p_j$, with the coordinates unchanged. Because
+$H$ depends on the momenta only through $K$, which is quadratic,
+$H(q, p') = H(q, p)$, and so
+$\partial H / \partial p'_j = -\partial H / \partial p_j$. Then
+$$
+\frac{dq_j}{dt'} = -\frac{dq_j}{dt} = -\frac{\partial H}{\partial p_j}
+  = \frac{\partial H}{\partial p'_j}, \qquad
+\frac{dp'_j}{dt'} = \frac{dp_j}{dt} = -\frac{\partial H}{\partial q_j}
+$$
+which are Hamilton's equations again, in the new variables. So no, the
+backward film breaks no law of mechanics. Every collision in it obeys
+the same equations as in the forward film, and the backward film is a
+perfectly valid solution. Yet some backward films look absurd. A drop
+of ink spreading through the water, run backward, shows the ink
+gathering itself back into a drop, which we never see. Why not is the
+subject of @sec-ergodicity-mixing.
+:::
+
+[^k-quadratic]: The same result holds when $K$ has cross terms such as
+    $\dot{q}_1 \dot{q}_2$, as long as every term is quadratic in the
+    velocities. Such a function satisfies
+    $\sum_j \dot{q}_j \, \partial K / \partial \dot{q}_j = 2K$ (Euler's
+    theorem for homogeneous functions).
+
+[^config-jacobian]: A Jacobian does reappear if we integrate out the
+    momenta and work in configuration space alone. This matters when we
+    simulate flexible molecules in internal coordinates, and we will
+    return to it then.
+
+## Trajectories in Phase Space {#sec-trajectories}
+
+For a conservative system, the Hamiltonian is the total energy, and it
+stays constant. A system with energy $E$ is therefore confined to the
+points in phase space where
+$$
+H(\vect{q}^N, \vect{p}^N) = E
+$$ {#eq-energy-surface}
+This one equation removes one of the $6N$ dimensions, so the allowed
+points form a $(6N-1)$-dimensional *constant-energy hypersurface*. For
+the particle in the demo of @sec-gen-coords, phase space is a plane,
+and the "surface" is the closed curve its state point travels around.
+
+Hamilton's equations tell us more than this. Written for all $3N$
+coordinates and momenta at once, @eq-qdot and @eq-pdot give the rate of
+change of every component of the state point,
+$$
+\dot{\vect{x}}^N = \left( \dot{\vect{q}}^N, \dot{\vect{p}}^N \right)
+  = \left( \frac{\partial H}{\partial \vect{p}^N},
+  -\frac{\partial H}{\partial \vect{q}^N} \right)
+$$ {#eq-phase-velocity}
+The right-hand side contains only derivatives of $H(\vect{q}^N,
+\vect{p}^N)$, so it depends only on where the system is in phase space,
+not on the time or on how the system got there. So at every point
+$\vect{x}^N$, @eq-phase-velocity fixes a single velocity
+$\dot{\vect{x}}^N$, the direction and speed at which the state point
+moves. Phase space is like
+a flowing fluid with a velocity at every point, and a trajectory is the
+path of one particle of that fluid. Two consequences follow.
+
+1.  **Distinct trajectories never cross.** Suppose two systems with the
+    same Hamiltonian, A and B, were at the same point at some time
+    $t_2$. From that point, Hamilton's equations give just one path,
+    forward or backward in time. So A and B would have had the same
+    state at every earlier time, and would have it at every later time.
+    They would be the same trajectory. Two systems that start at
+    different points, $\vect{x}^N_A(t_1) \neq \vect{x}^N_B(t_1)$, can
+    therefore never meet.
+
+2.  **A trajectory never crosses itself, but it can close into a
+    loop.** Suppose a trajectory returns at time $t_2$ to a point it
+    visited at an earlier time $t_1$. From that point there is only one
+    path forward, the one it took the first time. So the motion repeats
+    exactly, with period $t_2 - t_1$, and the trajectory is a closed
+    loop (@fig-ergodic-crossing, right). The left side of the figure
+    can't happen. There, two branches of the trajectory pass through
+    the same point in different directions, but Hamilton's equations
+    allow only one velocity at each point.
+
+![Phase space trajectory that crosses itself (left, unallowed) and a trajectory that forms a loop (right, allowed)](figures/ergodic_crossing){#fig-ergodic-crossing fig-alt="Two panels, each with q on the horizontal axis and p on the vertical axis. The left panel, titled impossible, shows a blue curve with direction arrows that passes through an orange dot, loops around, and passes through the same dot again in a different direction; the dot is labeled x N of t1 equals x N of t2. The right panel, titled possible, shows a smooth closed blue loop with an arrow showing clockwise motion." width="85%"}
+
+Closed loops are periodic motions, like the oscillations in the demo.
+In one dimension, every bounded trajectory is a loop, because the
+constant-energy curve is itself the loop. With more degrees of freedom,
+a trajectory has room to wind around the constant-energy surface
+without ever closing. Whether it eventually comes close to every point
+on that surface is the question of ergodicity, which we take up in
+@sec-ergodicity-mixing.
+
+::: {.callout-tip title="Question"}
+In the double-well demo of @sec-gen-coords, set the energy to
+$E = 1.00$. The curve in phase space looks like a figure eight that
+crosses itself at $x = 0$, $p = 0$. Does this contradict what we just
+showed?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+No. At $x = 0$, $p = 0$, the particle sits balanced on top of the
+barrier. Both $\partial H / \partial p$ and $\partial H / \partial x$
+are zero there, so Hamilton's equations give it zero velocity. That
+point is a trajectory of its own, one that never moves. A particle with
+exactly $E = 1$ approaches it more and more slowly and never reaches it
+in finite time, so the two lobes of the figure eight never actually
+meet. In the demo, the numerical integration has small errors, so the
+particle eventually drifts over the top or back down. The closer $E$ is
+to 1, the longer it lingers near the top.
+:::
+
+## Probability Density and the Liouville Equation {#sec-liouville}
+
+As we saw in @sec-micro-macro, measured macroscopic quantities such as
+pressure, temperature, and density arise from molecular interaction and
+motion. We can't observe the molecular motion directly, only its
+averaged effect on what we measure. In addition, we can't detect
+differences between systems existing in different microstates (distinct
+state vectors) but satisfying the same macroscopic conditions, such as
+volume and energy. That is to say, a system under certain macroscopic
+conditions is not a single state. It is consistent with an enormous
+number of microstates (in classical mechanics, infinitely many). If the
+energy is fixed, these all lie on the constant-energy surface of
+@eq-energy-surface. In other words, when we have a material under
+certain conditions, it consists of a *collection* of systems, identical
+in composition and macroscopic conditions, but existing in different
+microstates. Such a collection of systems was termed an **ensemble** by
+J. W. Gibbs. We'll say more about ensembles in @sec-ensembles, but
+for now, all we'll say is that an ensemble corresponds to a large number
+of state points $\vect{x}^N = (\vect{q}^N, \vect{p}^N)$ in phase space.
+
+
+### Probability Density
+
+At any given time, we can describe an ensemble by a probability density
+$\rho(\vect{x}^N,t)$ of phase space, defined by $$
+\rho(\vect{x}^N,t) \: d \vect{x}^N \equiv \rho(\vect{q}^N,\vect{p}^N,t) \: d\vect{q}^N d\vect{p}^N
+$$ {#eq-rho-def} where $d\vect{q}^N d\vect{p}^N$ is shorthand for the
+product of all $6N$ differentials, $$
+d\vect{q}^N d\vect{p}^N = d\vect{q}_1 \cdots d\vect{q}_N \, d\vect{p}_1 \cdots d\vect{p}_N
+$$ Physically, @eq-rho-def is the probability that the state point
+lies in the small volume $d\vect{x}^N$ around $\vect{x}^N$ at time $t$,
+just as $\rho(x) \, dx$ in @eq-prob-density is the probability that a
+single variable lies between $x$ and $x + dx$. Note that an ensemble is *completely specified* by
+$\rho(\vect{x}^N,t)$.
+
+Ensemble probability densities have the same properties as the
+probability density $\rho(x)$ of a single continuous variable in
+@sec-continuous-distributions, with integrals over $6N$ dimensions in
+place of one. The two items below correspond to @eq-density-norm and
+@eq-prob-interval.
+
+1.  Probability densities are normalized, $$
+\int_\Gamma \rho(\vect{x}^N,t) d \vect{x}^N = \int_\Gamma \rho(\vect{q}^N,\vect{p}^N,t) d\vect{q}^N d \vect{p}^N = 1
+$$ {#eq-rho-norm} where the integral takes place over all of phase
+    space, $\Gamma$.
+
+2.  The probability of finding the state point in a region $R$ of
+    $\Gamma$-space at time $t$ is
+
+    $$
+P(R,t) = \int_R \rho(\vect{q}^N, \vect{p}^N, t) d\vect{q}^N d
+    \vect{p}^N
+$$ That is, to find $P(R,t)$, we integrate the probability
+    density over $R$.
+
+Now, we wish to see how the probability density evolves. The result will
+be an important equation called the Liouville equation. This equation is
+a conservation equation for probability. Therefore, we will use a
+derivation that is probably most familiar to engineers, who have derived
+general conservation equations in the study of fluid mechanics. Many
+alternative derivations are possible.
+
+### Evolution of the Probability Density
+
+As time evolves, the state points constituting the ensemble move along
+trajectories. We can think of the state points as particles or fluid
+elements, moving in $6N$-dimensional phase space instead of
+three-dimensional space. The question we wish to answer
+is: How does the probability density evolve with time? To answer this,
+we need to derive the "continuity" equation for
+$\rho(\vect{x}^N,t)$ using a fluid mechanics approach.
+
+Let $V$ be an arbitrary $6N$-dimensional closed domain in phase space,
+$S$ be its $(6N-1)$-dimensional "surface", $\dot{\vect{x}}^N$ be the
+$6N$-dimensional phase-space velocity given by Hamilton's equations in
+@eq-phase-velocity, and let
+$\vect{n}(\vect{q}^N,\vect{p}^N)$ be the outward unit normal to $S$ at $(\vect{q}^N,\vect{p}^N)$
+(see @fig-liouville).
+
+![Flow of state points through a region $V$ with surface $S$.](figures/liouville){#fig-liouville fig-alt="Axes q1 across and p1 up. Gray streamlines with arrows flow from left to right through a light blue region labeled volume V, whose blue boundary is labeled surface S. At a point on the upper right of the boundary, an orange arrow labeled n points outward, perpendicular to the surface, and a blue arrow labeled x-dot N points along the streamline." width="70%"}
+
+Continuity requires that state points are neither created nor destroyed,
+so the net number of state points leaving $V$ through $S$ per unit time equals the
+rate of decrease of state points in volume $V$. $$
+\oint_S \vect{n} \cdot \dot{\vect{x}}^N \rho(\vect{x}^N,t) dS  = 
+- \frac{\partial}{\partial t} \int_V \rho(\vect{x}^N,t) d \vect{x}^N
+$$ {#eq-continuity}
+
+We can use the divergence theorem to convert the surface integral into a
+volume integral. Define the operator
+$$\nabla_{\vect{x}^N} \equiv \left( \frac{\partial}{\partial \vect{q}_1},\cdots,
+\frac{\partial}{\partial \vect{q}_N},\frac{\partial}{\partial \vect{p}_1},\cdots, \frac{\partial}{\partial \vect{p}_N} \right)$$ Then
+continuity becomes $$
+\int_V \left [ \nabla_{\vect{x}^N} \cdot (\rho(\vect{x}^N,t) \dot{\vect{x}}^N) + 
+\frac{\partial}{\partial t} \: \rho(\vect{x}^N,t) \right ] d \vect{x}^N = 0
+$$ {#eq-continuity-2} The domain $V$ is arbitrary, so the integral can
+be zero for every choice of $V$ only if the integrand itself is zero,
+$$
+\nabla_{\vect{x}^N} \cdot (\rho(\vect{x}^N,t) \dot{\vect{x}}^N) +
+\frac{\partial \rho(\vect{x}^N,t)}{\partial t} = 0
+$$ {#eq-continuity-local}
+
+Now look at the velocity field itself. Using Hamilton's equations,
+@eq-phase-velocity, its divergence is
+$$
+\nabla_{\vect{x}^N} \cdot \dot{\vect{x}}^N = \sum_{i=1}^N \left(
+\frac{\partial}{\partial \vect{q}_i} \cdot \frac{\partial H}{\partial \vect{p}_i} -
+\frac{\partial}{\partial \vect{p}_i} \cdot \frac{\partial H}{\partial \vect{q}_i}
+\right) = 0
+$$ {#eq-incompressible} The two terms cancel because a mixed second
+derivative of $H$ doesn't depend on the order of differentiation.
+@eq-incompressible is entirely analogous to the
+incompressibility condition in fluid mechanics,
+$\nabla \cdot \vect{v} = 0$. It shows that the collection of state points
+in an ensemble flows as an *incompressible fluid* as a result of
+Hamilton's equations of motion.
+
+:::: {.content-visible when-format="html"}
+The demo below shows this flow for the one-dimensional particle of
+@sec-gen-coords, with $H = p^2/2 + \mathcal{V}(x)$. The gray arrows show
+the direction of the phase-space velocity, $(\dot{x}, \dot{p})$, at
+points on the plane. The blue patch is a small ensemble, a set of state
+points that starts as a disk, and each point in it moves according to
+Hamilton's equations. Click *Start* to set the points moving. In the harmonic well, every point takes the same
+time to go around, so the patch is squeezed into an ellipse and then
+restored to a disk, over and over. In the double well, points with different
+energies take different times to go around, so the patch is drawn out into a long, thin
+arm. Its shape changes a great deal, but the readout shows that its area
+stays the same. If you place the patch across the dashed curve, which
+separates motion within one well from motion over the barrier, it splits
+in two and stretches so quickly that the demo soon can't follow its
+edge. Finally, turn on friction, which adds a force $-\gamma p$. The
+equations of motion are then no longer Hamilton's equations, the
+divergence of the phase-space velocity is $-\gamma$ instead of zero, and
+the patch shrinks as its points settle toward the bottom of the well.
+
+```{ojs}
+//| echo: false
+viewof flowPot = Inputs.radio(["Harmonic well", "Double well"],
+  {value: "Double well", label: "Potential"})
+```
+
+```{ojs}
+//| echo: false
+viewof flowX0 = Inputs.range([-1.6, 1.6], {
+  value: -1, step: 0.05, label: "Patch center, x"})
+```
+
+```{ojs}
+//| echo: false
+viewof flowP0 = Inputs.range([-2, 2], {
+  value: 0.8, step: 0.05, label: "Patch center, p"})
+```
+
+```{ojs}
+//| echo: false
+viewof flowR = Inputs.range([0.05, 0.4], {
+  value: 0.25, step: 0.01, label: "Patch radius"})
+```
+
+```{ojs}
+//| echo: false
+viewof flowFriction = Inputs.toggle({label: "Add friction", value: false})
+```
+
+```{ojs}
+//| echo: false
+viewof flowRun = startButton()
+```
+
+```{ojs}
+//| echo: false
+// Force from the potential (unit mass), and the friction coefficient.
+flowModel = ({
+  F: flowPot === "Harmonic well"
+    ? (x) => -2 * x
+    : (x) => -4 * x * (x * x - 1),
+  gamma: flowFriction ? 0.1 : 0,
+})
+```
+
+```{ojs}
+//| echo: false
+// The patch is stored as the points on its edge. Every point is moved with
+// the velocity Verlet algorithm, which (like Hamilton's equations
+// themselves) preserves area. Friction multiplies p by exp(-gamma dt/2)
+// before and after each step, which shrinks the area by exp(-gamma dt).
+// As the edge stretches, a new point is added halfway between any two
+// neighbors that drift too far apart, so the outline stays smooth.
+flowState = {
+  const {F, gamma} = flowModel;
+  const dt = 0.01, stepsPerFrame = 3, tMax = 40;
+  const maxGap = 0.03, maxPoints = 20000;
+  const damp = Math.exp(-0.5 * gamma * dt);
+  // Area of the closed polygon by the shoelace formula.
+  const area = (x, p) => {
+    let s = 0;
+    for (let i = 0, n = x.length; i < n; i++) {
+      const j = (i + 1) % n;
+      s += x[i] * p[j] - x[j] * p[i];
+    }
+    return 0.5 * Math.abs(s);
+  };
+  let x = [], p = [];
+  for (let k = 0; k < 400; k++) {
+    const th = 2 * Math.PI * k / 400;
+    x.push(flowX0 + flowR * Math.cos(th));
+    p.push(flowP0 + flowR * Math.sin(th));
+  }
+  const area0 = area(x, p);
+  let t = 0, tooThin = false;
+  const run = viewof flowRun;
+  yield {t, x, p, ratio: 1, tooThin};
+  while (t < tMax - 1e-9) {
+    if (!run.value) {
+      // While paused, check back every 0.1 s.
+      await pauseTick();
+      continue;
+    }
+    for (let s = 0; s < stepsPerFrame; s++) {
+      for (let i = 0; i < x.length; i++) {
+        let pi = p[i] * damp;
+        pi += 0.5 * dt * F(x[i]);
+        const xi = x[i] + dt * pi;
+        pi += 0.5 * dt * F(xi);
+        x[i] = xi;
+        p[i] = pi * damp;
+      }
+      t += dt;
+    }
+    // Refine the edge where neighboring points have spread apart.
+    const nx = [], np = [];
+    for (let i = 0, n = x.length; i < n; i++) {
+      const j = (i + 1) % n;
+      nx.push(x[i]);
+      np.push(p[i]);
+      if (Math.hypot(x[j] - x[i], p[j] - p[i]) > maxGap) {
+        if (nx.length + (n - i) < maxPoints) {
+          nx.push(0.5 * (x[i] + x[j]));
+          np.push(0.5 * (p[i] + p[j]));
+        } else {
+          tooThin = true;
+        }
+      }
+    }
+    x = nx;
+    p = np;
+    yield {t, x, p, ratio: area(x, p) / area0, tooThin};
+  }
+}
+```
+
+```{ojs}
+//| echo: false
+flowPlot = {
+  const {F, gamma} = flowModel;
+  const width = 640, height = 440;
+  const margin = {left: 50, right: 20, top: 20, bottom: 40};
+  const xDom = [-2, 2], pDom = [-2.4, 2.4];
+  // Arrows point along the phase-space velocity. Plot's rotate is in
+  // screen degrees, clockwise from up, so convert the velocity to pixels.
+  const sx = (width - margin.left - margin.right) / (xDom[1] - xDom[0]);
+  const sp = (height - margin.top - margin.bottom) / (pDom[1] - pDom[0]);
+  const arrows = [];
+  for (let x = -1.9; x < 1.95; x += 0.2) {
+    for (let p = -2.25; p < 2.3; p += 0.25) {
+      const vx = p, vp = F(x) - gamma * p;
+      if (Math.hypot(vx, vp) < 1e-6) continue;
+      arrows.push({x, p,
+        rotate: Math.atan2(vx * sx, vp * sp) * 180 / Math.PI});
+    }
+  }
+  // Separatrix of the double well, the curve with E = 1.
+  const sep = [];
+  if (flowPot === "Double well") {
+    const xs = d3.range(-Math.SQRT2, Math.SQRT2 + 1e-9, Math.SQRT2 / 200);
+    for (const x of xs) {
+      sep.push({x, p: Math.sqrt(Math.max(0, 2 * (1 - (x * x - 1) ** 2)))});
+    }
+    for (const x of xs.slice().reverse()) {
+      sep.push({x, p: -Math.sqrt(Math.max(0, 2 * (1 - (x * x - 1) ** 2)))});
+    }
+  }
+  const {t, x, p, ratio, tooThin} = flowState;
+  const edge = x.map((xi, i) => ({x: xi, p: p[i]}));
+  edge.push(edge[0]);
+  const start = d3.range(0, 2 * Math.PI + 0.01, 0.05).map((th) => ({
+    x: flowX0 + flowR * Math.cos(th), p: flowP0 + flowR * Math.sin(th)}));
+  const plot = Plot.plot({
+    width, height,
+    marginLeft: margin.left, marginRight: margin.right,
+    marginTop: margin.top, marginBottom: margin.bottom,
+    x: {domain: xDom, label: "Position, x"},
+    y: {domain: pDom, label: "Momentum, p", grid: true},
+    clip: true,
+    marks: [
+      Plot.vector(arrows, {x: "x", y: "p", rotate: "rotate", length: 10,
+                           stroke: "#bbbbbb"}),
+      Plot.line(sep, {x: "x", y: "p", stroke: "#888888",
+                      strokeDasharray: "5,4"}),
+      Plot.line(start, {x: "x", y: "p", stroke: "#C0661A",
+                        strokeDasharray: "3,3"}),
+      Plot.line(edge, {x: "x", y: "p", stroke: "#2C6AA8", strokeWidth: 1,
+                       fill: "#2C6AA8", fillOpacity: 0.35}),
+    ],
+  });
+  let readout = `t = ${t.toFixed(1)}, area of patch / starting area = ${ratio.toFixed(3)}`;
+  if (gamma > 0) readout += ` (with friction, exp(−γt) = ${Math.exp(-gamma * t).toFixed(3)})`;
+  const warn = tooThin
+    ? html`<div style="color: #C0661A;">The patch has stretched too thin for the demo to follow its edge, so the area is no longer accurate.</div>`
+    : "";
+  return html`<div><div>${readout}</div>${warn}${plot}</div>`;
+}
+```
+
+::: {.demo-caption}
+Hamiltonian flow in the phase plane of one particle. Gray arrows: the direction of motion of a state point at each place. Blue: a patch of state points, moving under Hamilton's equations. Dashed orange: the patch's starting shape. Dashed gray (double well only): the curve with $E = 1$, which separates motion within one well from motion over the barrier.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+of Hamiltonian flow for a particle in a harmonic well or a double well.
+A small patch of state points moves through the phase plane. It
+stretches and folds, but its area stays the same. With friction turned
+on, the motion is no longer Hamiltonian and the patch shrinks.
+:::
+::::
+
+Now return to @eq-continuity-local. Expanding its divergence with the
+product rule gives
+$\nabla_{\vect{x}^N} \cdot (\rho \dot{\vect{x}}^N) = \rho \, \nabla_{\vect{x}^N} \cdot \dot{\vect{x}}^N + \dot{\vect{x}}^N \cdot \nabla_{\vect{x}^N} \rho$.
+By @eq-incompressible the first term is zero, which leaves $$
+\dot{\vect{x}}^N \cdot \nabla_{\vect{x}^N} \rho + \frac{\partial \rho }{\partial
+t} = 0
+$$ {#eq-continuity-3} Again, this is analogous to the continuity equation for
+an incompressible fluid,
+$$\vect{v} \cdot \nabla \rho + \frac{\partial \rho}{\partial t} = 0$$ It
+is common to use the substantial or total time derivative
+$$\frac{D}{D t} \equiv \frac{\partial}{\partial t} + \dot{\vect{x}}^N \cdot
+\nabla_{\vect{x}^N}$$ so that continuity becomes $$
+\frac{D \rho}{D t} = 0
+$$ {#eq-continuity-4}
+
+Let's pause for a moment and look at what these equations say
+physically. Written as
+$\partial \rho / \partial t = -\dot{\vect{x}}^N \cdot \nabla_{\vect{x}^N} \rho$,
+@eq-continuity-3 says that at a fixed point in phase space, the
+probability density changes only because the flow carries in state
+points from regions of different density. @eq-continuity-4 says that if
+we move along with a state point, the density of state points around it
+never changes. This result is known as *Liouville's theorem*, often
+stated in the equivalent form that the flow conserves volume in phase
+space. It is what the demo above shows. The patch always contains the
+same state points and its area never changes, so the density of points
+inside it stays the same, however much the patch is stretched and
+folded.
+
+Given this, we can use Hamilton's equations, @eq-phase-velocity, in
+@eq-continuity-3 to obtain $$
+\frac{\partial \rho}{\partial t} + \sum_{i=1}^N \left (
+\frac{\partial H}{\partial \vect{p}_i} \cdot \frac{\partial}{\partial \vect{q}_i} - 
+\frac{\partial H}{\partial \vect{q}_i} \cdot \frac{\partial}{\partial \vect{p}_i} \right) \rho = 0
+$$ {#eq-liouville} @eq-liouville is the *Liouville* equation, and is arguably
+the most fundamental equation in statistical mechanics. That is because
+given an ensemble with a specified Hamiltonian, the Liouville equation
+completely specifies the evolution of the probability density of the
+ensemble in phase space. It is often written more compactly as $$
+\frac{\partial \rho}{\partial t} + \hat{H} \rho = 0
+$$ or $$
+i \: \frac{\partial \rho}{\partial t} = \hat{L} \rho
+$$ where $\hat{H}$ is the sum of operators acting on $\rho$ in
+@eq-liouville and $\hat{L} = -i \hat{H}$. $\hat{H}$ is the Poisson
+bracket operator,[^poisson] and $\hat{L}$ is the Liouville operator, a
+Hermitian operator.[^hermitian]
+
+[^poisson]: For two functions $A$ and $B$ of the phase-space
+    coordinates, the *Poisson bracket* is
+    $\{A, B\} = \sum_{i=1}^N \left( \partial A / \partial \vect{q}_i \cdot \partial B / \partial \vect{p}_i - \partial A / \partial \vect{p}_i \cdot \partial B / \partial \vect{q}_i \right)$.
+    Comparing with @eq-liouville, $\hat{H} \rho = \{\rho, H\}$, so the
+    Liouville equation can also be written
+    $\partial \rho / \partial t = \{H, \rho\}$.
+
+[^hermitian]: Hermitian with respect to the inner product
+    $(f, g) = \int_\Gamma f^* g \, d\vect{x}^N$, for functions that
+    vanish at the edges of phase space. Hermitian operators have real
+    eigenvalues, which is why the factor $i$ is included in $\hat{L}$.
+
+The Liouville equation provides a time-reversible description of the
+evolution of a classical dynamical system. If we reverse the direction
+of time and every momentum at once ($t \rightarrow -t$,
+$\vect{p}^N \rightarrow -\vect{p}^N$), the Liouville operator changes
+sign along with $\partial / \partial t$, and the equation keeps its
+form. This is the same symmetry we found for Hamilton's equations in the
+time-reversal question of @sec-hamiltonian.
+
+This raises a puzzle. If the Liouville equation is time reversible, how
+does a system decay irreversibly to an equilibrium probability
+distribution? Run backward, the spreading drop of ink in that question
+would gather itself back together, and nothing in the Liouville equation
+forbids it. The problem of obtaining an irreversible decay from the
+Liouville equation is one of the central problems of statistical
+physics, and it is the subject of the next section.
+
+## Ergodicity and Mixing in Phase Space {#sec-ergodicity-mixing}
+
+The previous section ended with a puzzle. This section takes it up,
+together with a second question that is crucial for molecular
+simulation. Both questions are about how state points move over the
+constant-energy surface, so we begin there.
+
+We restrict our attention to an isolated, conservative system, whose
+energy $E$ stays constant. As we saw in @sec-trajectories, its state
+point is confined to the constant-energy hypersurface of
+@eq-energy-surface. The "area" of this hypersurface is
+$$
+\Sigma(E) = \int_\Gamma \delta(H(\vect{x}^N) - E) \: d\vect{x}^N
+$$ {#eq-hyper-area} where $\delta(H(\vect{x}^N) - E)$ is a Dirac delta
+function that selects the points on the surface. It turns the
+$6N$-dimensional integral over phase space into a $(6N-1)$-dimensional
+integral over the surface.[^sigma-area]
+
+The first question is the one that makes molecular dynamics possible. A
+molecular dynamics simulation follows one system along one trajectory
+and averages a property over time. Statistical mechanics instead
+defines a property as an average over an ensemble, taken at one instant
+over all the state points on the energy surface. When are the two
+averages the same? This is the question of *ergodicity*.
+
+The second question is the puzzle from the end of @sec-liouville. A
+fundamental assumption of equilibrium thermodynamics, and one well
+supported by experience, is that an isolated system prepared in any
+initial state evolves to equilibrium, where its macroscopic properties
+no longer change with time. For an ensemble of such systems, we
+therefore expect $\rho(\vect{x}^N,t)$ to decay to an *equilibrium
+probability density*, $\rho^\text{eq}(\vect{x}^N)$. Because $\rho$
+evolves according to the Liouville equation (@eq-liouville),
+$\rho^\text{eq}$ must be a stationary (time-independent) solution of
+it. Such a $\rho^\text{eq}$ describes an *equilibrium ensemble* under
+the given external constraints.
+
+As an example, consider gas molecules injected into one corner of an
+initially empty, rigid container (@fig-decay). The molecules collide
+elastically with the walls, and they interact *with each other*. If the
+walls are insulated, the system is isolated. Every system in an
+ensemble of such containers starts with its molecules near the corner,
+so the initial density $\rho(\vect{x}^N,0)$ is concentrated in a small
+region of phase space.
+
+![An isolated system of $N$ interacting particles in a container decays to equilibrium](figures/decay){#fig-decay fig-alt="Two rectangular boxes, joined by an arrow labeled time, whose walls are labeled perfectly reflecting. In the left box, labeled initial state, eight molecules drawn as blue circles with velocity arrows are bunched in the lower-left corner. In the right box, labeled final state, the same number of molecules are spread across the box with velocity arrows in different directions." width="85%"}
+
+As time goes on, we expect collisions to spread the molecules through
+the whole container and to give them a distribution of velocities.
+Experience says that $\rho(\vect{x}^N,t)$ decays to
+$\rho^\text{eq}(\vect{x}^N)$, spread evenly over the energy surface.
+Yet nothing in the Liouville equation suggests an irreversible decay.
+If we took the final state on the right of @fig-decay, reversed every
+momentum, and integrated the equations of motion with perfect accuracy,
+the molecules would retrace their paths and gather back in the corner.
+Experience tells us that this "never"[^almost-never] happens.
+
+:::: {.content-visible when-format="html"}
+The demo below runs this experiment with 64 disks that repel each other
+when they touch, in a box with reflecting walls. (The demo is a type of molecular dynamics simulation, which we will discuss in great detail later.) The disks start packed
+in the shaded corner with random velocities. Click *Start* when you are
+ready, and watch the fraction of disks in the corner fall to the value
+for an even spread. Then click *Reverse all momenta*. The program uses a form of the Verlet algorithm
+(the subject of the molecular dynamics chapter) that stores positions as
+integers, so it is exactly reversible, with no rounding error at all
+[@levesque1993].
+The disks retrace their paths and gather back in the corner, as the
+equations of motion say they must. Now start over, choose a nudge, and
+reverse again. The nudge moves one disk (orange) by a tiny distance at
+the moment of reversal. If you reverse at about $t = 10$, even a nudge
+of $10^{-6}$ disk diameters hardly matters. If you wait until about
+$t = 40$, a nudge of $10^{-9}$ is enough to keep the disks from finding
+their way back. The longer you wait, the smaller the nudge it takes.
+This extreme sensitivity to small errors is the instability behind
+*mixing*.
+
+```{ojs}
+//| echo: false
+viewof decayNudge = Inputs.radio(
+  new Map([["none", 0], ["10⁻⁹", 1e-9], ["10⁻⁶", 1e-6], ["10⁻³", 1e-3]]),
+  {value: 0, label: "Nudge when reversing (disk diameters)"})
+```
+
+```{ojs}
+//| echo: false
+// Start / Pause / Resume. The demo waits, paused, until the reader clicks
+// Start. The simulation reads its value through the view, so clicking it
+// never restarts the simulation.
+viewof decayRun = startButton()
+```
+
+```{ojs}
+//| echo: false
+viewof decayReverse = Inputs.button("Reverse all momenta")
+```
+
+```{ojs}
+//| echo: false
+viewof decayReset = Inputs.button("Start over")
+```
+
+```{ojs}
+//| echo: false
+// A fluid of N disks (diameter 1, mass 1) that repel each other on contact
+// through the WCA potential (a Lennard-Jones potential cut off at its
+// minimum), in a box whose walls repel the disks the same way.
+//
+// Positions are stored as integers on a grid of 1e-9 disk diameters, and
+// moved with the integer form of the Verlet algorithm (Levesque and
+// Verlet, 1993):
+//   X(t + dt) = 2 X(t) - X(t - dt) + round(F(t) dt^2 / grid)
+// Every operation on X is exact integer arithmetic, so the algorithm is
+// exactly reversible. Swapping X(t) and X(t - dt) reverses every momentum,
+// and the disks then retrace their past positions bit for bit.
+function decayMakeSim(seed) {
+  const Lx = 30, Ly = 20, N = 64, S = 1e9, dt = 0.005;
+  const rc2 = Math.pow(2, 1 / 3);  // squared cutoff, at the potential minimum
+  // Small seeded random-number generator, so every start is the same.
+  let a = seed >>> 0;
+  const rand = () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const gauss = () =>
+    Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+  // Start on an 8 x 8 square lattice in the lower-left corner, with
+  // Gaussian velocities (unit variance per component).
+  const X = new Float64Array(N), Y = new Float64Array(N);
+  const Xp = new Float64Array(N), Yp = new Float64Array(N);
+  for (let k = 0; k < N; k++) {
+    X[k] = Math.round((1.2 + 1.12 * (k % 8)) * S);
+    Y[k] = Math.round((1.2 + 1.12 * Math.floor(k / 8)) * S);
+    Xp[k] = X[k] - Math.round(gauss() * dt * S);
+    Yp[k] = Y[k] - Math.round(gauss() * dt * S);
+  }
+  const fx = new Float64Array(N), fy = new Float64Array(N);
+  // WCA force divided by distance, as a function of squared distance.
+  const fOverR = (r2) => {
+    const ir2 = 1 / r2, ir6 = ir2 * ir2 * ir2;
+    return 24 * ir6 * (2 * ir6 - 1) * ir2;
+  };
+  function forces() {
+    fx.fill(0);
+    fy.fill(0);
+    for (let i = 0; i < N; i++) {
+      const xi = X[i] / S, yi = Y[i] / S;
+      for (let j = i + 1; j < N; j++) {
+        const dx = xi - X[j] / S, dy = yi - Y[j] / S;
+        const r2 = dx * dx + dy * dy;
+        if (r2 < rc2) {
+          const f = fOverR(r2);
+          fx[i] += f * dx; fy[i] += f * dy;
+          fx[j] -= f * dx; fy[j] -= f * dy;
+        }
+      }
+      // Walls: distance to each wall, and the direction pointing inward.
+      for (const [d, sx, sy] of [[xi, 1, 0], [Lx - xi, -1, 0],
+                                 [yi, 0, 1], [Ly - yi, 0, -1]]) {
+        if (d * d < rc2) {
+          const f = fOverR(d * d) * d;
+          fx[i] += sx * f;
+          fy[i] += sy * f;
+        }
+      }
+    }
+  }
+  function step() {
+    forces();
+    const c = dt * dt * S;
+    for (let i = 0; i < N; i++) {
+      const xn = 2 * X[i] - Xp[i] + Math.round(fx[i] * c);
+      const yn = 2 * Y[i] - Yp[i] + Math.round(fy[i] * c);
+      Xp[i] = X[i]; Yp[i] = Y[i];
+      X[i] = xn; Y[i] = yn;
+    }
+  }
+  // Reverse every momentum, then move disk 0 sideways by `nudge`.
+  function reverse(nudge) {
+    for (let i = 0; i < N; i++) {
+      let t = X[i]; X[i] = Xp[i]; Xp[i] = t;
+      t = Y[i]; Y[i] = Yp[i]; Yp[i] = t;
+    }
+    const d = Math.round(nudge * S);
+    X[0] += d;
+    Xp[0] += d;
+  }
+  // Fraction of disks in the 10 x 10 starting corner.
+  function cornerFraction() {
+    let n = 0;
+    for (let i = 0; i < N; i++) if (X[i] < 10 * S && Y[i] < 10 * S) n++;
+    return n / N;
+  }
+  return {N, Lx, Ly, S, dt, X, Y, step, reverse, cornerFraction};
+}
+```
+
+```{ojs}
+//| echo: false
+// Run the simulation, a few steps per animation frame. The Start, Reverse,
+// and nudge inputs are read through their views, so clicking them acts on
+// the running simulation instead of restarting it; Start over restarts it,
+// back in the initial state and paused.
+decayState = {
+  decayReset;
+  const sim = decayMakeSim(12345);
+  const stepsPerFrame = 8, tMax = 200;
+  const reverseButton = viewof decayReverse, nudgeInput = viewof decayNudge;
+  const run = viewof decayRun;
+  run.stop();  // every start, including Start over, waits for the reader
+  let clicks = reverseButton.value, nSteps = 0;
+  const history = [{t: 0, f: sim.cornerFraction()}], reversals = [];
+  const snapshot = () => ({
+    t: nSteps * sim.dt, history, reversals, Lx: sim.Lx, Ly: sim.Ly,
+    disks: Array.from(sim.X, (x, i) =>
+      ({x: x / sim.S, y: sim.Y[i] / sim.S, nudged: i === 0}))});
+  yield snapshot();
+  while (nSteps * sim.dt < tMax) {
+    if (reverseButton.value !== clicks) {
+      clicks = reverseButton.value;
+      sim.reverse(nudgeInput.value);
+      reversals.push({t: nSteps * sim.dt});
+    }
+    if (!run.value) {
+      // Paused: show any reversal at once, then check back every 0.1 s.
+      if (reversals.length && reversals[reversals.length - 1].shown !== true) {
+        reversals[reversals.length - 1].shown = true;
+        yield snapshot();
+      }
+      await pauseTick();
+      continue;
+    }
+    for (let s = 0; s < stepsPerFrame; s++) sim.step();
+    nSteps += stepsPerFrame;
+    history.push({t: nSteps * sim.dt, f: sim.cornerFraction()});
+    yield snapshot();
+  }
+}
+```
+
+```{ojs}
+//| echo: false
+decayPlots = {
+  const {t, history, reversals, Lx, Ly, disks} = decayState;
+  const px = 20;  // pixels per disk diameter
+  const box = Plot.plot({
+    width: Lx * px + 2, height: Ly * px + 2,
+    margin: 1, x: {domain: [0, Lx], axis: null},
+    y: {domain: [0, Ly], axis: null},
+    marks: [
+      Plot.rect([{x1: 0, x2: 10, y1: 0, y2: 10}],
+                {x1: "x1", x2: "x2", y1: "y1", y2: "y2",
+                 fill: "#C0661A", fillOpacity: 0.08}),
+      Plot.frame({stroke: "#333333", strokeWidth: 2}),
+      Plot.dot(disks, {x: "x", y: "y", r: 0.5 * px,
+                       fill: (d) => d.nudged ? "#FBE5D0" : "#DCE9F5",
+                       stroke: (d) => d.nudged ? "#C0661A" : "#2C6AA8",
+                       strokeWidth: 1.2}),
+    ],
+  });
+  // Fraction of the area open to disk centers that lies in the corner:
+  // the value for an even spread. Disk centers stay about 0.56 from a wall.
+  const w = 0.56;
+  const even = (10 - w) * (10 - w) / ((Lx - 2 * w) * (Ly - 2 * w));
+  const chart = Plot.plot({
+    width: 620, height: 200,
+    x: {domain: [0, Math.max(40, t)], label: "Time, t", grid: true},
+    y: {domain: [0, 1.05], label: "Fraction in corner", grid: true},
+    marks: [
+      Plot.ruleY([even], {stroke: "#888888", strokeDasharray: "5,4"}),
+      Plot.text([even], {x: Math.max(40, t), y: (d) => d, dy: -7,
+                         textAnchor: "end", fill: "#888888",
+                         text: () => "even spread"}),
+      Plot.ruleX(reversals, {x: "t", stroke: "#C0661A"}),
+      Plot.line(history, {x: "t", y: "f", stroke: "#2C6AA8",
+                          strokeWidth: 1.5}),
+    ],
+  });
+  return html`${demoPanel("a", box)}${demoPanel("b", chart)}`;
+}
+```
+
+::: {.demo-caption}
+A fluid released in one corner of a box. (a) The disks, with the starting corner shaded and the disk that gets nudged in orange. (b) The fraction of disks in the starting corner against time, with each reversal of the momenta marked by an orange line. The dashed line is the fraction for an even spread.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+of this experiment. A fluid of 64 disks spreads out from one corner of a
+box. Reversing every momentum sends the disks back into the corner
+exactly, but if one disk is moved by a tiny amount at the moment of
+reversal, they no longer find their way back, and the longer the fluid has
+run, the smaller the change needed.
+:::
+::::
+
+Where, then, does the irreversible decay come from? Not from any new
+physics added to classical mechanics. It comes from the kind of motion
+that Hamiltonian dynamics produces in a system of many interacting
+particles. That motion is so unstable that nearby state points quickly
+separate, and an ensemble that starts in a compact region is drawn out
+over the whole energy surface. This property is called *mixing*.
+Exactly which systems mix, and why, is a deep problem at the boundary of
+statistical mechanics, chaos theory, and nonlinear dynamics, and we will
+only touch on it here.
+
+We take up ergodicity first, in @sec-ergodic-flow, because it is the
+property a simulation relies on. We will then see that ergodicity alone
+does not guarantee the decay to equilibrium, and that the stronger
+property of mixing (@sec-mixing-flow) is what resolves the puzzle.
+
+[^sigma-area]: Strictly, $\Sigma(E)$ is not the geometric area of the
+    surface. The delta function weights each piece of the surface by
+    $1 / |\nabla_{\vect{x}^N} H|$, so regions where the state point
+    moves slowly count for more. This weighting is the one that the
+    flow leaves unchanged, which is why "area" is in quotation marks.
+
+### Ergodic Flow {#sec-ergodic-flow}
+
+We start with the two averages. Let $f(\vect{x}^N)$ be any function of
+the state point, such as the kinetic energy. Its *phase average*, or
+ensemble average, over the surface of energy $E$ is
+$$
+\langle f \rangle_{NVE}
+  = \frac{1}{\Sigma(E)} \int_{\Gamma} \delta(H(\vect{x}^N) - E) f(\vect{x}^N) \: d\vect{x}^N
+  = \frac{\int_{\Gamma} \delta(H(\vect{x}^N) - E) f(\vect{x}^N) \: d\vect{x}^N}
+         {\int_\Gamma \delta(H(\vect{x}^N) - E) \: d\vect{x}^N}
+$$ {#eq-ens-avgf} where the subscript $NVE$ means that the number of
+particles, the volume, and the energy are all fixed. The delta function
+restricts the integral to the energy surface, and every point on the
+surface is counted with the same weight. This is the average over the
+*microcanonical ensemble*, which we will meet again in @sec-ensembles.
+
+The *time average* of $f$ instead follows one system along its
+trajectory,
+$$
+\langle f \rangle_t = \lim_{\tau \rightarrow \infty} \frac{1}{\tau}
+  \int_{t_0}^{t_0 + \tau} f(\vect{x}^N(t)) \: dt
+$$ {#eq-time-avg} This is what a molecular dynamics simulation
+computes, from a long but finite trajectory.
+
+The flow on the energy surface is *ergodic* if almost every trajectory
+passes arbitrarily close to every point on the surface, given enough
+time. "Almost every" means that the exceptions form a set of measure
+zero, such as isolated periodic orbits, which take up no area of the
+surface.
+
+The two averages, @eq-ens-avgf and @eq-time-avg, are connected by the
+*ergodic theorem*, proved by Birkhoff in 1931 [@birkhoff1931].
+Because Hamiltonian flow preserves the measure on the energy surface
+(Liouville's theorem, @sec-liouville), the time average
+@eq-time-avg exists for almost every starting point. If the flow is
+also ergodic, the theorem says more. For every integrable function $f$,
+the time average is then the same for almost every starting point, and
+it equals the phase average,
+$$
+\langle f \rangle_t = \langle f \rangle_{NVE}
+$$ {#eq-ergodic}
+
+In physical terms, there are two ways to compute an average.
+
+1.  Ride along a single trajectory, and average over the regions of
+    phase space it passes through ($\langle f \rangle_t$). This is what
+    molecular dynamics does.
+
+2.  Take a snapshot, at one instant, of many systems spread over the
+    energy surface, and average over all of them
+    ($\langle f \rangle_{NVE}$). This is the average that statistical
+    mechanics works with, and it is also what a Monte Carlo simulation
+    computes. Monte Carlo generates states one after another, but their
+    order has no physical meaning. Each state is drawn from the
+    ensemble's probability density, so Monte Carlo averages are
+    ensemble averages, not time averages. (Monte Carlo has its own
+    version of the ergodicity question, which we take up in the Monte
+    Carlo chapters.)
+
+For an ergodic system, the two give the same answer. The *ergodic
+hypothesis* is the assumption that the systems we simulate are ergodic,
+so that either average may be used. Unlike the theorem, it is an
+assumption about particular systems, and it can be proved for only a
+few of them.
+
+@fig-ergodic-surface shows schematic trajectories on a two-dimensional
+constant-energy surface. Some of the lines wander across the surface
+without ever crossing, while others form closed loops, the two kinds of
+trajectory we found in @sec-trajectories.
+
+![Schematic of trajectories on a two-dimensional constant-energy surface. The trajectories never cross, and some close into loops, so the flow is not ergodic. If it were, almost all of the lines would be pieces of a single trajectory that never closes. (After Allen and Tildesley [@allentildesley1987].)](figures/ergodic_surface){#fig-ergodic-surface fig-alt="Axes q across and p up. Many blue curves with arrowheads wind from left to right across the plane without crossing. In four places they bend around small sets of nested closed loops, each loop with an arrowhead showing its direction of circulation." width="70%"}
+
+Is this system ergodic? No. A trajectory that starts on one of the
+closed loops goes around that loop forever and never comes near the rest
+of the surface, so its time average describes only the loop. Here the
+nested loops fill a region of the surface with nonzero area, so they are
+not a set of measure zero. If the system were ergodic, almost all of the
+lines in the figure would be pieces of a single trajectory, one that
+winds over the whole surface without ever closing on itself.
+
+A related result is Poincaré's recurrence theorem. Because the flow
+preserves volume and the energy surface is bounded, almost every
+trajectory eventually returns arbitrarily close to where it started.
+This does not make the trajectory a closed loop, because it never
+returns exactly. The time it takes, the *Poincaré recurrence time*,
+grows roughly as $e^N$ for a system of $N$ particles. For a macroscopic
+system, with $N \approx 10^{23}$, this is unimaginably longer than the
+age of the universe, about $10^{10}$ years. For any practical purpose,
+the gas in @fig-decay never returns to its corner.
+
+Motion that is not ergodic is easy to find. In @fig-reflecting, a
+single particle moves inside a three-dimensional box with perfectly
+reflecting walls. It interacts with nothing except the walls, and its
+momentum $\vect{p}$ is perpendicular to one pair of them, so it bounces
+straight back and forth between those two walls along a single line.
+
+![A motion that is not ergodic. A particle moving perpendicular to one pair of perfectly reflecting walls bounces back and forth along a single line (dashed) forever.](figures/reflecting){#fig-reflecting fig-alt="A rectangular box whose walls are labeled perfectly reflecting. A blue particle with a momentum arrow labeled p pointing right sits on a dashed horizontal line across the middle of the box, with arrowheads at both ends of the line." width="60%"}
+
+The particle's energy, $E = p^2/2m$, never changes. The energy surface
+for this particle contains every position in the box and every direction
+of a momentum with magnitude $\sqrt{2mE}$. Yet the particle visits only
+the points on its line, moving in only two directions, $\pm \vect{p}$.
+Its time average describes that line, not the box, so the motion is not
+ergodic. An ensemble of such particles, all starting with the same
+momentum $\vect{p}$, does no better. Its probability density is a
+periodic function of time and never settles to a stationary,
+equilibrium density.
+
+A more revealing example comes from Haile [@haile2010]. A hard disk
+moves inside a circular cavity. Between collisions it moves in a
+straight line. When it hits the wall, the component of its velocity
+normal to the wall is reversed and the tangential component is
+unchanged. @fig-disk-cavity compares two cavities, with the disk
+starting from the same position and velocity in each.
+
+![One hard disk in a circular cavity, after Haile [@haile2010]. Each panel shows the path of the disk's center, which stays half a diameter away from the wall, starting from the position and direction drawn. Top: a smooth wall. However long the disk moves, its path never enters an inner circle, so the motion is not ergodic. Bottom: a wall made of fixed disks of the same diameter. The path soon covers the whole cavity.](figures/disk_cavity){#fig-disk-cavity fig-alt="Four panels in two rows. Top row, a smooth circular wall: after 8 collisions the path of the disk's center is a star of straight chords; after 300 collisions the chords fill a ring but leave an empty circle in the middle. Bottom row, a wall made of 24 gray fixed disks: after 8 collisions the path is a few irregular straight segments; after 300 collisions the segments cover the whole interior with no hole. A light blue disk with a short arrow marks the starting position and direction in each panel." width="85%"}
+
+In the top row, the wall is a smooth circle. Every collision pushes the
+disk along a radius, so the wall exerts no torque about the center, and
+the disk's angular momentum about the center never changes. The disk
+also keeps the same speed, so every straight segment of its path passes
+at the same distance from the center. Every segment is tangent to the
+same inner circle, and the disk's center never enters it. After a few
+collisions, the path looks like a star (top left). After many, it fills
+a ring but leaves a hole in the middle (top right), however long we
+wait. The motion is *quasi-periodic*, and it is not ergodic. A small
+change in the starting point changes the size of the hole slightly, but
+the hole never goes away.
+
+In the bottom row, the wall is made of fixed disks with the same
+diameter as the moving one. The rule at each collision is the same, but
+the bumps are convex, and the direction in which a disk leaves a bump
+depends sensitively on exactly where it strikes. Two paths that start
+almost together soon go entirely different ways. Within a few hundred
+collisions the path covers the whole cavity (bottom right). This
+suggests, though it does not prove, that the motion is ergodic.
+Instabilities of this kind, which become stronger and more common when
+many particles interact, are what keep real systems from getting stuck
+in quasi-periodic motion like that in the smooth cavity.
+
+:::: {.content-visible when-format="html"}
+The demo below lets you watch both cavities. In *One disk* mode, the
+disk leaves its path behind it. Click *Start*, and compare how the path
+grows with the smooth wall and with the wall of fixed disks. Raise the
+speed to see the long-time behavior. In *Cloud* mode, 400 disks start
+very close together, all moving in almost the same direction. We will
+come back to this mode in @sec-mixing-flow.
+
+```{ojs}
+//| echo: false
+viewof cavityWall = Inputs.radio(["Smooth wall", "Wall of fixed disks"],
+  {value: "Smooth wall", label: "Wall"})
+```
+
+```{ojs}
+//| echo: false
+viewof cavityMode = Inputs.radio(["One disk", "Cloud"],
+  {value: "One disk", label: "Mode"})
+```
+
+```{ojs}
+//| echo: false
+viewof cavitySpeed = Inputs.range([1, 50], {
+  value: 5, step: 1, label: "Speed"})
+```
+
+```{ojs}
+//| echo: false
+viewof cavityRun = startButton()
+```
+
+```{ojs}
+//| echo: false
+viewof cavityReset = Inputs.button("Start over")
+```
+
+```{ojs}
+//| echo: false
+// One hard disk of diameter 1, unit speed, in a circular cavity. Same
+// algorithm as the script that draws the static figure (disk_cavity.py):
+// the disk moves in a straight line to its next collision, found exactly,
+// and the normal component of its velocity is reversed there.
+cavityModel = {
+  const nWall = 24;
+  // Wall disks of diameter 1 that just touch their neighbors.
+  const rWall = 1 / (2 * Math.sin(Math.PI / nWall));
+  const wall = d3.range(nWall).map((k) => [
+    rWall * Math.cos(2 * Math.PI * k / nWall),
+    rWall * Math.sin(2 * Math.PI * k / nWall)]);
+  const rSmooth = rWall - 0.9;  // farthest the center gets from the middle
+  const smooth = cavityWall === "Smooth wall";
+  // Time to the next collision from (x, y) moving with unit velocity
+  // (vx, vy), and the unit normal there.
+  const nextHit = smooth
+    ? (x, y, vx, vy) => {
+        const b = x * vx + y * vy;
+        const t = -b + Math.sqrt(b * b - (x * x + y * y - rSmooth * rSmooth));
+        const hx = x + vx * t, hy = y + vy * t, h = Math.hypot(hx, hy);
+        return [t, hx / h, hy / h];
+      }
+    : (x, y, vx, vy) => {
+        let best = [Infinity, 0, 0];
+        for (const [cx, cy] of wall) {
+          const dx = x - cx, dy = y - cy;
+          const b = dx * vx + dy * vy;
+          const disc = b * b - (dx * dx + dy * dy - 1);  // contact at 1
+          if (disc <= 0) continue;
+          const t = -b - Math.sqrt(disc);
+          if (t > 1e-10 && t < best[0]) {
+            const nx = dx + vx * t, ny = dy + vy * t, n = Math.hypot(nx, ny);
+            best = [t, nx / n, ny / n];
+          }
+        }
+        return best;
+      };
+  // Move one disk {x, y, vx, vy, hits} forward by time dt, in place,
+  // calling onHit(x, y) at each collision.
+  function advance(d, dt, onHit) {
+    let left = dt;
+    while (true) {
+      const [t, nx, ny] = nextHit(d.x, d.y, d.vx, d.vy);
+      if (t > left) {
+        d.x += d.vx * left;
+        d.y += d.vy * left;
+        return;
+      }
+      d.x += d.vx * t;
+      d.y += d.vy * t;
+      left -= t;
+      const vn = d.vx * nx + d.vy * ny;
+      d.vx -= 2 * vn * nx;
+      d.vy -= 2 * vn * ny;
+      const s = Math.hypot(d.vx, d.vy);  // keep unit speed despite rounding
+      d.vx /= s;
+      d.vy /= s;
+      d.hits += 1;
+      if (onHit) onHit(d.x, d.y);
+    }
+  }
+  return {smooth, wall, rWall, rSmooth, advance};
+}
+```
+
+```{ojs}
+//| echo: false
+// Run the animation. Changing the wall or the mode restarts it from the
+// same starting point; it keeps running if it was running.
+cavityState = {
+  cavityReset;
+  const {advance} = cavityModel;
+  const run = viewof cavityRun, speed = viewof cavitySpeed;
+  const x0 = -1, y0 = -1.2;  // the starting point used in the figure
+  const maxPath = 20000;     // collisions kept in the drawn path
+  let disks;
+  if (cavityMode === "One disk") {
+    disks = [{x: x0, y: y0, vx: 1, vy: 0, hits: 0}];
+  } else {
+    // 400 disks in a patch of radius 0.1, moving within 0.01 radian of
+    // the same direction. Fixed seed, so every start is the same.
+    let a = 2027;
+    const rand = () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), a | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    disks = d3.range(400).map(() => {
+      const r = 0.1 * Math.sqrt(rand()), th = 2 * Math.PI * rand();
+      const ang = 0.02 * (rand() - 0.5);
+      return {x: x0 + r * Math.cos(th), y: y0 + r * Math.sin(th),
+              vx: Math.cos(ang), vy: Math.sin(ang), hits: 0};
+    });
+  }
+  const path = [[x0, y0]];
+  let t = 0;
+  const snapshot = () => ({t, disks: disks.map((d) => ({x: d.x, y: d.y})),
+                           hits: disks[0].hits, path});
+  yield snapshot();
+  while (true) {
+    if (!run.value) {
+      await pauseTick();
+      continue;
+    }
+    const dt = 0.02 * speed.value;
+    for (const [k, d] of disks.entries()) {
+      advance(d, dt, k === 0 && cavityMode === "One disk" &&
+        path.length < maxPath ? (x, y) => path.push([x, y]) : null);
+    }
+    t += dt;
+    yield snapshot();
+  }
+}
+```
+
+```{ojs}
+//| echo: false
+cavityPlot = {
+  const {smooth, wall, rWall, rSmooth} = cavityModel;
+  const {t, disks, hits, path} = cavityState;
+  const lim = rWall + 0.6, size = 440, px = size / (2 * lim);
+  const ring = d3.range(0, 2 * Math.PI + 0.01, 0.02).map((a) =>
+    [(rSmooth + 0.5) * Math.cos(a), (rSmooth + 0.5) * Math.sin(a)]);
+  const one = cavityMode === "One disk";
+  const marks = [
+    smooth
+      ? Plot.line(ring, {stroke: "#444444", strokeWidth: 3})
+      : Plot.dot(wall, {r: 0.5 * px, fill: "#d9d9d9", stroke: "#444444"}),
+  ];
+  if (one) {
+    marks.push(
+      Plot.line([...path, [disks[0].x, disks[0].y]],
+                {stroke: "#2C6AA8", strokeWidth: 0.6, strokeOpacity: 0.8}),
+      Plot.dot([disks[0]], {x: "x", y: "y", r: 0.5 * px, fill: "#DCE9F5",
+                            stroke: "#2C6AA8", strokeWidth: 1.5}));
+  } else {
+    marks.push(Plot.dot(disks, {x: "x", y: "y", r: 2, fill: "#2C6AA8"}));
+  }
+  const plot = Plot.plot({
+    width: size, height: size, margin: 0,
+    x: {domain: [-lim, lim], axis: null},
+    y: {domain: [-lim, lim], axis: null},
+    marks,
+  });
+  const info = one ? `time ${t.toFixed(0)}, ${hits} collisions`
+                   : `time ${t.toFixed(0)}`;
+  return html`<div>${info}</div>${plot}`;
+}
+```
+
+::: {.demo-caption}
+One hard disk in a circular cavity, with a smooth wall or a wall of fixed disks. In *One disk* mode, the disk (light blue) leaves the path of its center behind it. In *Cloud* mode, each dot is the center of one of 400 disks that move independently, without touching each other.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive version of
+@fig-disk-cavity. You can watch the disk's path grow in either cavity,
+and you can follow a cloud of 400 disks that start close together.
+:::
+::::
+
+::: {.callout-tip title="Question"}
+What would happen if we placed two or more disks in the smooth cavity,
+so that they could collide with each other as well as with the wall?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+The moving disks are convex bumps for each other, just like the fixed
+disks in the rough wall, except that they move. A collision between two
+moving disks pushes along the line between their centers, not along a
+radius of the cavity, so each disk's own angular momentum about the
+center is no longer conserved, and no disk is kept out of the middle.
+The motion becomes chaotic, and we expect it to explore the cavity, as
+the gas in @fig-decay explores its container. One quantity does survive. The
+smooth wall still exerts no torque, so the *total* angular momentum of
+all the disks is conserved. The system can explore only the part of the
+energy surface with its starting value of the total angular momentum.
+This is a general lesson. Every conserved quantity besides the energy
+confines the trajectory to a smaller surface, and ergodicity can hold at
+most on that surface.
+:::
+
+### Mixing Flow {#sec-mixing-flow}
+
+Ergodicity is not enough to guarantee that an ensemble decays to
+equilibrium. It guarantees that a single trajectory eventually visits
+the whole energy surface, so that time averages equal phase averages.
+It says nothing about whether a swarm of state points spreads out. The
+swarm may keep its shape and wander over the surface as a whole.
+
+The harmonic well in the demo of @sec-liouville is an example. In one
+dimension, the energy surface is a single closed curve, and the state
+point goes around all of it, so the motion on that curve is ergodic.
+But every point on the curve takes the same time to go around. A swarm
+of state points on the curve goes around as a rigid body, again and
+again, and the probability density never settles down. Averages over
+the swarm keep oscillating forever. Only their long-time average equals
+the phase average.
+
+The stronger property needed is *mixing*. The equilibrium ensemble on
+the energy surface is the microcanonical one, with probability density
+$$
+\rho_{NVE}(\vect{x}^N) = \frac{\delta(H(\vect{x}^N) - E)}{\Sigma(E)}
+$$ {#eq-rho-nve} This density spreads probability evenly over the
+surface, and it is normalized by @eq-hyper-area. It depends on
+$\vect{x}^N$ only through $H$, so the Liouville operator gives zero when
+it acts on it, and it is a stationary solution of the Liouville
+equation. It is the $\rho^\text{eq}$ we were looking for. A flow is
+*mixing* if every initial density $\rho(\vect{x}^N,0)$ on the energy
+surface approaches it in the following sense. For every smooth function
+$f(\vect{x}^N)$, the average over the ensemble at time $t$ approaches
+the microcanonical average,
+$$
+\int_\Gamma f(\vect{x}^N) \, \rho(\vect{x}^N,t) \: d\vect{x}^N
+  \xrightarrow{\; t \rightarrow \infty \;}
+\int_\Gamma f(\vect{x}^N) \, \rho_{NVE}(\vect{x}^N) \: d\vect{x}^N
+  = \langle f \rangle_{NVE}
+$$ {#eq-mixing} A mixing flow is always ergodic, but, as the harmonic
+well shows, an ergodic flow need not be mixing.
+
+Notice that @eq-mixing is a statement about averages, not about
+$\rho(\vect{x}^N,t)$ itself. This is how mixing resolves the puzzle
+from the beginning of this section. By Liouville's theorem, the density
+of state points around any one state point never changes, so
+$\rho(\vect{x}^N,t)$ never becomes smooth. Instead, a mixing flow
+stretches and folds the region where the state points start into ever
+longer and thinner filaments, until they reach every part of the energy
+surface. Any quantity we can measure is a smooth function, which cannot
+resolve filaments finer than some scale, so its average approaches the
+equilibrium value. Nothing has been lost. Reversing every momentum
+would gather the filaments back together, just as the equations of
+motion promise. But it would take a knowledge of the state that grows
+more precise without limit as time goes on, which is exactly what the
+gas-decay demo showed.
+
+In the systems we care about, mixing comes from instability. State
+points that start close together separate exponentially fast, and soon
+arrive in entirely different parts of the energy surface. The *Cloud*
+mode of the cavity demo shows the difference. With the wall of fixed
+disks, 400 disks that start almost together spread evenly over the
+whole cavity. With the smooth wall, they never do.
+
+::: {.callout-tip title="Question"}
+In *Cloud* mode with the smooth wall, does the cloud spread at all? If
+it does, why is this not mixing?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+It does spread, but slowly and in a regular way. The disks start in
+slightly different directions, so they have slightly different angular
+momenta, and they go around the cavity at slightly different rates. The
+cloud is drawn out around the ring, and its length grows in proportion
+to the time, not exponentially. More importantly, each disk keeps its
+own angular momentum forever, so no disk ever enters the hole in the
+middle, and the cloud never covers the region allowed by the energy.
+Averages over the cloud never approach their microcanonical values, so
+the flow is not mixing.
+:::
+
+Ergodicity and mixing have been proved for only a few simple systems,
+such as hard spheres. For most systems, we rely on experience. When
+many particles interact strongly, Hamiltonian dynamics appears to be
+ergodic and mixing, and ergodicity is an excellent working hypothesis
+in statistical mechanics.[^kam] We must be careful, however.[^fput]
+Some systems, such as glasses, are kept by their very nature from
+sampling their equilibrium states on any time scale we can observe. The
+same problem appears in simulations. A system that is ergodic in
+principle can be trapped in one region of phase space for longer than
+we can afford to follow it, like the particle in the double-well demo
+of @sec-gen-coords when its energy is below the barrier. Detecting this
+kind of trapping, and getting around it, is a theme that will return
+throughout the book.
+
+[^kam]: For systems close to one whose motion is completely regular,
+    such as the smooth cavity, the Kolmogorov-Arnold-Moser (KAM)
+    theorem shows that a large part of phase space stays filled with
+    regular, quasi-periodic motion, so such systems are not ergodic.
+    Fluids of many strongly interacting particles are believed to be
+    far from this regime, but that has not been proved in general.
+
+[^fput]: A famous warning came from one of the first computer
+    simulations ever run. In the early 1950s, Fermi, Pasta, Ulam, and
+    Tsingou followed a chain of masses joined by slightly nonlinear
+    springs. They put all the energy into the slowest vibration of the
+    chain and expected it to spread evenly over all the vibrations.
+    Instead, it moved among a few of them, and after a while almost all
+    of it came back to where it started [@dauxois2008].
+
+[^almost-never]: OK, almost never!

@@ -1,0 +1,26 @@
+<!--
+MathJax's macro config, for the html format only. NOT the same file as
+_macros.tex (that's raw LaTeX \newcommand syntax for the PDF's LaTeX
+preamble, via pdf.include-in-header): MathJax needs macros declared as a
+JS config object, set before MathJax loads, not dumped as raw text into
+<head> (that just becomes visible garbage - see DECISIONS.md decision 4d,
+correction dated 2026-09-25).
+
+Keep this in sync by hand with _macros.tex - same macros, two syntaxes.
+-->
+<script>
+window.MathJax = {
+  tex: {
+    macros: {
+      // \vect{r} -> bold upright vector (matches _macros.tex \vect)
+      vect: ["\\mathbf{#1}", 1],
+      // \tens{P} -> bold upright matrix/tensor (matches _macros.tex \tens)
+      tens: ["\\mathbf{#1}", 1],
+      // \avg{A} or \avg[NVT]{A} -> ensemble average (matches _macros.tex \avg)
+      avg: ["\\left\\langle #2 \\right\\rangle_{#1}", 2, ""],
+      // \red{T} -> T* (matches _macros.tex \red)
+      red: ["#1^{*}", 1]
+    }
+  }
+};
+</script>

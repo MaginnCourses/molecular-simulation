@@ -1,0 +1,77 @@
+% Figure (fig-three-regions): four labeled molecules in a box divided into
+% three equal regions, with two molecules in region 1 and one each in
+% regions 2 and 3. Beside the box, the 12 = 4!/(2! 1! 1!) configurations
+% with that split. Original figure for the book (not in the 2022 notes);
+% companion to four_molecules.tex.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  edge/.style={line width=0.8pt, black!75},
+  hidden/.style={line width=0.5pt, black!40, dashed},
+  divider/.style={fill=micro, fill opacity=0.65, draw=microedge,
+                  line width=0.7pt}]
+
+  % Box: front face w x h, depth drawn as the oblique offset (dx, dy),
+  % same proportions as four_molecules.tex but wider.
+  \def\w{3.9} \def\h{1.7} \def\dx{0.6} \def\dy{0.45} \def\r{0.21}
+
+  % A shaded sphere centered at (#1, #2), drawn as a stack of flat circles
+  % that shrink and lighten toward a highlight at the upper left. (TikZ's
+  % "ball color" shading is lost when dvisvgm converts the PDF to SVG.)
+  \newcommand{\ball}[2]{%
+    \foreach \k/\c in {0/microedge!55!black, 1/microedge!75!black,
+        2/microedge!90!black, 3/microedge, 4/microedge!88!white,
+        5/microedge!76!white, 6/microedge!64!white, 7/microedge!52!white,
+        8/microedge!40!white, 9/microedge!28!white, 10/microedge!15!white}
+      \fill[\c] ($(#1,#2)+(-0.042*\k*\r,0.048*\k*\r)$)
+        circle ({\r*(1-0.085*\k)});}
+
+  % A molecule at box coordinates (x, y, z), z = 0 front to 1 back,
+  % labeled #4.
+  \newcommand{\mol}[4]{%
+    \ball{#1+#3*\dx}{#2+#3*\dy}%
+    \node[font=\scriptsize\bfseries, text=white]
+      at (#1+#3*\dx, #2+#3*\dy) {#4};}
+  % A divider at x = #1
+  \newcommand{\divider}[1]{%
+    \filldraw[divider] (#1,0) -- (#1+\dx,\dy) -- (#1+\dx,\h+\dy)
+      -- (#1,\h) -- cycle;}
+
+  % Hidden back edges
+  \draw[hidden] (\dx,\dy) -- (\dx,\h+\dy);
+  \draw[hidden] (0,0) -- (\dx,\dy) -- (\w+\dx,\dy);
+  % Draw from the back (left) to the front (right) as seen by the viewer:
+  % region 1, first divider, region 2, second divider, region 3.
+  \mol{0.30}{0.40}{0.30}{1}
+  \mol{0.55}{1.15}{0.55}{2}
+  \divider{1.3}
+  \mol{1.75}{0.70}{0.35}{3}
+  \divider{2.6}
+  \mol{3.25}{0.80}{0.30}{4}
+  % Visible edges: front face, top face, right face
+  \draw[edge] (0,0) rectangle (\w,\h);
+  \draw[edge] (0,\h) -- (\dx,\h+\dy) -- (\w+\dx,\h+\dy) -- (\w,\h);
+  \draw[edge] (\w+\dx,\h+\dy) -- (\w+\dx,\dy) -- (\w,0);
+  % Region labels
+  \foreach \x/\j in {0.65/1, 1.95/2, 3.25/3}
+    \node[font=\footnotesize, black!70] at (\x+0.3,\h+\dy+0.25) {region \j};
+  \node[font=\small, align=center, anchor=north] at (\w/2+\dx/2,-0.15)
+    {$n_1 = 2$, $n_2 = 1$, $n_3 = 1$};
+
+  % The 12 configurations, as region 1 | region 2 | region 3
+  \node[anchor=west, font=\small, align=left] at (\w+\dx+0.9,\h/2+0.2) {%
+    \textbf{12 ways}\\[3pt]
+    {\footnotesize\color{black!70}%
+    \begin{tabular}{@{}c@{\hspace{1.2em}}c@{}}
+      12\,|\,3\,|\,4 & 23\,|\,1\,|\,4\\
+      12\,|\,4\,|\,3 & 23\,|\,4\,|\,1\\
+      13\,|\,2\,|\,4 & 24\,|\,1\,|\,3\\
+      13\,|\,4\,|\,2 & 24\,|\,3\,|\,1\\
+      14\,|\,2\,|\,3 & 34\,|\,1\,|\,2\\
+      14\,|\,3\,|\,2 & 34\,|\,2\,|\,1
+    \end{tabular}}\\[4pt]
+    $P(2,1,1) = 12/81$};
+\end{tikzpicture}
+\end{document}

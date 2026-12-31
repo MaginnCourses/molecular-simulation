@@ -1,0 +1,47 @@
+% fig-simulation-io: what goes into a molecular simulation and what comes
+% out, matching the list in the text of sec-why-simulate. Inputs in blue,
+% the simulation in purple, outputs in orange (decision 5j palette).
+% Build: bash scripts/build_figures.sh chapters/molecular-simulation-intro/figures/simulation_io.tex
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  item/.style={stage, text width=4.3cm, minimum height=1.05cm,
+               inner sep=5pt},
+  inp/.style={item, fill=micro, draw=microedge},
+  outp/.style={item, fill=macro, draw=macroedge},
+]
+  % Inputs, stacked on the left
+  \foreach \y/\name/\t/\s in {
+      2.1/ff/Force field/molecules and interactions,
+      0.7/ens/Ensemble/{state point, e.g.\ $N$, $V$, $T$},
+     -0.7/samp/Sampling method/MD or MC,
+     -2.1/start/Starting configuration/positions (and velocities)}
+    \node[inp] (\name) at (0, \y) {%
+      {\color{microedge}\bfseries \t}\\ {\small\itshape \s}};
+
+  % The simulation itself
+  \node[stage, fill=meso, draw=mesoedge, minimum height=5.4cm,
+        text width=2.6cm] (sim) at (5.0, 0) {%
+    {\color{mesoedge}\bfseries\large Molecular\\ simulation}};
+
+  % Outputs, stacked on the right
+  \foreach \y/\name/\t/\s in {
+      1.4/avg/Averages/{energy, pressure, \ldots{} $\pm$ error},
+      0.0/str/Structure/how molecules are arranged,
+     -1.4/dyn/Dynamics/how molecules move (MD)}
+    \node[outp] (\name) at (10.0, \y) {%
+      {\color{macroedge}\bfseries \t}\\ {\small\itshape \s}};
+
+  % Arrows: horizontal, into and out of the simulation box
+  \foreach \n in {ff, ens, samp, start}
+    \draw[flow] (\n.east) -- (\n.east -| sim.west);
+  \foreach \n in {avg, str, dyn}
+    \draw[flow] (\n.west -| sim.east) -- (\n.west);
+
+  % Column headings
+  \node[font=\bfseries\small, text=black!70, above=4pt of ff] {Inputs};
+  \node[font=\bfseries\small, text=black!70] at (avg |- ff.north) [above=4pt]
+    {Outputs};
+\end{tikzpicture}
+\end{document}

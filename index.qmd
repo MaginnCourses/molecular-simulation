@@ -1,0 +1,15 @@
+# Preface {.unnumbered}
+
+*This is the working skeleton of the book, built during the pilot. Chapter
+content is added as it is converted from the 2022 course notes (see
+`DECISIONS.md`, decision 4h).*
+
+Molecular Modeling and Simulation is a graduate course and online book by
+Edward J. Maginn, University of Notre Dame. It covers the statistical
+mechanics underlying molecular simulation, the Monte Carlo and molecular
+dynamics methods themselves, force fields and coarse-grained models, and how
+to compute thermodynamic and transport properties with quantified
+uncertainty.
+
+The book is meant to be run, not just read. Equations are paired with
+interactive examples at four levels, described in `CLAUDE.md`.

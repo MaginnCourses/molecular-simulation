@@ -1,0 +1,20 @@
+% Figure 2.3 (fig-mcint1): a generic one-dimensional definite integral.
+% Redrawn in TikZ from the 1997 xfig figure; labels kept as in the original.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[declare function={f(\x)=2.15+0.8/(1+exp(3.5*(\x-2.2)))-0.06*\x;}]
+  \def\xa{1.4} \def\xb{3.7}
+  % Area under the curve between the limits
+  \fill[micro] (\xa,0) -- plot[domain=\xa:\xb, samples=60] (\x,{f(\x)}) -- (\xb,0) -- cycle;
+  \draw[guide] (\xa,0) -- (\xa,{f(\xa)});
+  \draw[guide] (\xb,0) -- (\xb,{f(\xb)});
+  \draw[curve] plot[domain=0.8:4.9, samples=80, smooth] (\x,{f(\x)});
+  \draw[axis] (0,0) -- (5.4,0) node[below] {$x$};
+  \draw[axis] (0,0) -- (0,3.8);
+  \node[left] at (0,2.4) {$f$};
+  \node[below] at (\xa,0) {$x_1$};
+  \node[below] at (\xb,0) {$x_2$};
+\end{tikzpicture}
+\end{document}

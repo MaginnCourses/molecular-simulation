@@ -1,0 +1,58 @@
+% Figure 4.1 (fig-microcanonical-states): four microstates of the same
+% system, each with the same N, V, and E but the molecules arranged
+% differently. An ensemble is a large collection of such states.
+% Box and molecule style follow fig-four-molecules (Chapter 2). Molecule
+% positions are fixed (generated once, non-overlapping, seed 4) and drawn
+% back to front.
+% Redrawn in TikZ from the 2022 figure (microcanonical_states.jpeg).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  edge/.style={line width=0.8pt, black!75},
+  hidden/.style={line width=0.5pt, black!40, dashed},
+  info/.style={font=\small, align=center}]
+
+  % Cube: front face w x h, depth drawn as the oblique offset (dx, dy).
+  \def\w{2.0} \def\h{2.0} \def\dx{0.7} \def\dy{0.55} \def\r{0.17}
+
+  % A shaded sphere centered at (#1, #2), as in fig-four-molecules: a stack
+  % of flat circles that shrink and lighten toward a highlight.
+  \newcommand{\ball}[2]{%
+    \foreach \k/\c in {0/microedge!55!black, 1/microedge!75!black,
+        2/microedge!90!black, 3/microedge, 4/microedge!88!white,
+        5/microedge!76!white, 6/microedge!64!white, 7/microedge!52!white,
+        8/microedge!40!white, 9/microedge!28!white, 10/microedge!15!white}
+      \fill[\c] ($(#1,#2)+(-0.042*\k*\r,0.048*\k*\r)$)
+        circle ({\r*(1-0.085*\k)});}
+
+  % Molecule positions (projected x/y in box coordinates), back to front.
+\def\molsBoxA{2.341/1.528,1.042/2.127,2.055/0.951,0.976/1.546,0.659/1.941,1.347/1.265,1.404/1.891,0.618/1.381,0.724/0.836,1.360/0.458,1.810/1.352,1.736/0.651}
+\def\molsBoxB{2.319/0.756,1.335/1.540,2.252/1.487,1.342/2.081,1.997/2.137,1.954/1.113,1.660/1.782,1.136/0.924,0.540/1.833,0.889/1.504,0.892/0.473,0.400/1.233}
+\def\molsBoxC{1.148/1.131,1.473/0.911,2.160/1.547,1.883/1.161,0.824/0.904,2.119/2.102,1.249/1.520,1.666/1.893,0.848/1.857,1.859/0.765,0.772/1.320,1.453/0.301}
+\def\molsBoxD{1.015/1.463,1.159/0.880,2.085/1.498,1.242/1.804,2.072/1.953,1.645/1.892,1.591/1.175,0.874/2.017,0.784/1.143,0.849/0.489,1.787/0.660,0.526/1.683}
+
+  % #1 = horizontal position, #2 = list of molecules, #3 = label.
+  \newcommand{\microstate}[3]{%
+    \begin{scope}[xshift=#1 cm]
+      \draw[hidden] (\dx,\dy) -- (\dx,\h+\dy);
+      \draw[hidden] (0,0) -- (\dx,\dy) -- (\w+\dx,\dy);
+      \foreach \px/\py in #2 {\ball{\px}{\py}}
+      \draw[edge] (0,0) rectangle (\w,\h);
+      \draw[edge] (0,\h) -- (\dx,\h+\dy) -- (\w+\dx,\h+\dy) -- (\w,\h);
+      \draw[edge] (\w+\dx,\h+\dy) -- (\w+\dx,\dy) -- (\w,0);
+      \node[info, anchor=north] at (\w/2+\dx/2,-0.12) {Microstate #3};
+    \end{scope}}
+
+  \microstate{0.0}{\molsBoxA}{1}
+  \microstate{3.4}{\molsBoxB}{2}
+  \microstate{6.8}{\molsBoxC}{3}
+  \microstate{10.2}{\molsBoxD}{4}
+
+  % All four share the external constraints
+  \draw[decorate, decoration={brace, mirror, amplitude=6pt},
+        line width=0.7pt, black!70] (0,-0.65) -- (10.2+\w+\dx,-0.65)
+    node[midway, below=8pt, info] {same $N$, $V$, and $E$};
+\end{tikzpicture}
+\end{document}

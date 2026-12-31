@@ -1,0 +1,31 @@
+% Figure 4.3 (fig-div-sys): an isolated system divided by a rigid,
+% impermeable, heat-conducting wall into subsystems 1 and 2, with energies E_1 and E_2. Energy flows
+% through the wall until the total entropy is at its maximum.
+% Redrawn in TikZ from the 2022 xfig figure (divided_sys.jpeg).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  lab/.style={font=\small, align=center},
+  wall/.style={line width=1.6pt, black!85},
+  inner/.style={line width=2.2pt, macroedge},
+  sub/.style={font=\small, align=center}]
+
+  \fill[micro!45] (0,0) rectangle (6,3);
+  \draw[wall] (0,0) rectangle (6,3);
+  \draw[inner] (3,0) -- (3,3);
+
+  \node[sub] at (1.5,1.5) {\textbf{Subsystem 1}\\[4pt] $E_1$};
+  \node[sub] at (4.5,1.5) {\textbf{Subsystem 2}\\[4pt] $E_2$};
+
+  % Only energy crosses the wall (solid, so it doesn't read as permeable)
+  \draw[{Stealth[length=6pt,width=5pt]}-{Stealth[length=6pt,width=5pt]},
+        line width=1.0pt, macroedge] (2.55,0.55) -- (3.45,0.55);
+
+  \draw[pointer] (5.2,3.75) node[lab, above] {system isolated\\from surroundings}
+    -- (5.2,3.05);
+  \draw[pointer] (3,-0.75) node[lab, below]
+    {rigid, impermeable wall that\\conducts heat} -- (3,-0.05);
+\end{tikzpicture}
+\end{document}

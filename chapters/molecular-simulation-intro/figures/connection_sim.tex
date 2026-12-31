@@ -1,0 +1,58 @@
+% fig-connection-sim: how simulation connects real materials, models,
+% experiment, and theory. Our own drawing of the idea in Allen and
+% Tildesley's Fig 1.2: comparing simulation with experiment tests the model,
+% comparing simulation with theory tests the theory. Orange = the real
+% world, blue = the model world, purple = simulation (decision 5j palette).
+% Build: bash scripts/build_figures.sh chapters/molecular-simulation-intro/figures/connection_sim.tex
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  box/.style={stage, text width=3.3cm, minimum height=1.45cm},
+  real/.style={box, fill=macro, draw=macroedge},
+  model/.style={box, fill=micro, draw=microedge},
+  sim/.style={box, fill=meso, draw=mesoedge},
+  test/.style={rounded corners=10pt, line width=0.9pt, draw=black!60,
+               fill=white, align=center, inner xsep=9pt, inner ysep=6pt,
+               font=\bfseries},
+  lbl/.style={font=\small, text=black!80, align=center},
+]
+  % Columns: experiment, simulation, theory
+  \def\xa{0} \def\xb{4.4} \def\xc{8.8}
+
+  % Top row: the real material and the model of it
+  \node[real] (real) at (\xa, 0) {%
+    {\color{macroedge}\bfseries\large Real material}\\[1pt]
+    {\small\itshape actual molecules}};
+  \node[model] (model) at ({(\xb+\xc)/2}, 0) {%
+    {\color{microedge}\bfseries\large Model}\\[1pt]
+    {\small\itshape force field}};
+  \draw[flow] (real) -- (model)
+    node[midway, above=2pt, lbl] {build a model};
+
+  % Middle row: three ways to get properties
+  \node[real] (exp) at (\xa, -2.7) {%
+    {\color{macroedge}\bfseries\large Experiment}\\[1pt]
+    {\small\itshape measured properties}};
+  \node[sim] (sim) at (\xb, -2.7) {%
+    {\color{mesoedge}\bfseries\large Simulation}\\[1pt]
+    {\small\itshape exact results\\ for the model}};
+  \node[model] (thy) at (\xc, -2.7) {%
+    {\color{microedge}\bfseries\large Theory}\\[1pt]
+    {\small\itshape approximate results\\ for the model}};
+
+  \draw[flow] (real) -- (exp);
+  \draw[flow] ([xshift=-0.4cm]model.south) -- (sim.north);
+  \draw[flow] ([xshift=0.4cm]model.south) -- (thy.north);
+
+  % Bottom row: the two comparisons
+  \node[test] (tm) at ({(\xa+\xb)/2}, -5.2) {tests the model};
+  \node[test] (tt) at ({(\xb+\xc)/2}, -5.2) {tests the theory};
+
+  \draw[flow] (exp.south) -- (tm);
+  \draw[flow] ([xshift=-0.35cm]sim.south) -- (tm);
+  \draw[flow] ([xshift=0.35cm]sim.south) -- (tt);
+  \draw[flow] (thy.south) -- (tt);
+
+\end{tikzpicture}
+\end{document}

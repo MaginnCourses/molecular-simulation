@@ -1,0 +1,83 @@
+% fig-md-affine-scaling: an affine (uniform) change of volume, as made by
+% a barostat. Drawn for Section 8.5.2.
+% (a) A box of side L with eight molecules; the separation of molecules
+%     i and j is r_ij.
+% (b) The same molecules after the box is scaled by mu = 1.4 about its
+%     center. Every position keeps its fraction of the box (scaled
+%     coordinates s = r/L are unchanged), so every separation grows by
+%     mu, including r_ij -> mu r_ij. The molecules themselves keep their
+%     size. Faded: the old box and the old positions; arrows: the
+%     displacements, which grow with distance from the center (arrows
+%     are drawn only where they would not be hidden by the disks).
+% Positions are in units of the original box length L.
+% Build: bash scripts/build_figures.sh chapters/molecular-dynamics/figures/affine_scaling.tex
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  x=3.0cm, y=3.0cm,
+  box/.style={line width=1.2pt, draw=black!80, fill=micro!45},
+  oldbox/.style={line width=0.7pt, draw=black!45, dashed},
+  mol/.style={circle, inner sep=0pt, minimum size=0.22cm,
+              line width=0.7pt, fill=micro, draw=microedge},
+  pair/.style={mol, fill=macro, draw=macroedge},
+  ghost/.style={mol, opacity=0.35},
+  ghostpair/.style={pair, opacity=0.35},
+  move/.style={-{Stealth[length=4pt,width=4pt]}, line width=0.8pt,
+               black!60, shorten >=1pt, shorten <=1pt},
+  dim/.style={{Stealth[length=4pt,width=4pt]}-{Stealth[length=4pt,width=4pt]},
+              line width=0.6pt, black!70},
+  panel/.style={font=\bfseries},
+]
+  % Fractional positions of the eight molecules; 4 and 5 are i and j.
+  \def\mols{0.18/0.22/1, 0.50/0.13/2, 0.84/0.26/3, 0.30/0.52/4,
+            0.68/0.60/5, 0.14/0.84/6, 0.50/0.86/7, 0.86/0.82/8}
+  \def\fac{1.4}
+
+  % ---------------- (a) Before ---------------------------------------
+  \begin{scope}
+    \draw[box] (0,0) rectangle (1,1);
+    \foreach \x/\y/\k in \mols {
+      \ifnum\k=4 \node[pair] (a\k) at (\x,\y) {};
+      \else\ifnum\k=5 \node[pair] (a\k) at (\x,\y) {};
+      \else \node[mol] (a\k) at (\x,\y) {}; \fi\fi
+    }
+    \draw[line width=0.9pt, macroedge] (a4) -- (a5)
+      node[midway, above, font=\small, text=black, sloped] {$r_{ij}$};
+    \node[font=\small, below left=-1pt] at (a4.south west) {$i$};
+    \node[font=\small, below right=-1pt] at (a5.south east) {$j$};
+    \draw[dim] (0,-0.12) -- (1,-0.12)
+      node[midway, below, font=\small] {$L$};
+    \node[panel, anchor=south west] at (-0.15,1.2) {(a)};
+  \end{scope}
+
+  % ---------------- (b) After scaling by mu about the center ---------
+  \begin{scope}[xshift=6.6cm]
+    \draw[box] ({0.5-\fac/2},{0.5-\fac/2}) rectangle ({0.5+\fac/2},{0.5+\fac/2});
+    \draw[oldbox] (0,0) rectangle (1,1);
+    \foreach \x/\y/\k in \mols {
+      \pgfmathsetmacro{\nx}{0.5+\fac*(\x-0.5)}
+      \pgfmathsetmacro{\ny}{0.5+\fac*(\y-0.5)}
+      \pgfmathsetmacro{\d}{sqrt((\x-0.5)^2+(\y-0.5)^2)}
+      \ifnum\k=4 \node[ghostpair] (o\k) at (\x,\y) {};
+      \else\ifnum\k=5 \node[ghostpair] (o\k) at (\x,\y) {};
+      \else \node[ghost] (o\k) at (\x,\y) {}; \fi\fi
+      \coordinate (n\k) at (\nx,\ny);
+      \pgfmathparse{\d > 0.25 ? 1 : 0}
+      \ifnum\pgfmathresult=1 \draw[move] (o\k) -- (n\k); \fi
+    }
+    \foreach \x/\y/\k in \mols {
+      \ifnum\k=4 \node[pair] (b\k) at (n\k) {};
+      \else\ifnum\k=5 \node[pair] (b\k) at (n\k) {};
+      \else \node[mol] (b\k) at (n\k) {}; \fi\fi
+    }
+    \draw[line width=0.9pt, macroedge] (b4) -- (b5)
+      node[midway, above, font=\small, text=black, sloped] {$\mu \, r_{ij}$};
+    \node[font=\small, below left=-1pt] at (b4.south west) {$i$};
+    \node[font=\small, below right=-1pt] at (b5.south east) {$j$};
+    \draw[dim] ({0.5-\fac/2},{0.5-\fac/2-0.12}) -- ({0.5+\fac/2},{0.5-\fac/2-0.12})
+      node[midway, below, font=\small] {$\mu L$};
+    \node[panel, anchor=south west] at ({0.5-\fac/2-0.05},{0.5+\fac/2+0.05}) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,59 @@
+# Shared matplotlib style for the book's data plots (DECISIONS.md, decision 5c).
+# Use it in a figure script with:
+#     plt.style.use(REPO_ROOT / "_matplotlib-common.mplstyle")
+#
+# The look follows the book's Observable Plot demos, so a static figure and
+# the demo next to it read as the same family: a sans-serif font, light
+# gray grid lines, no top or right frame, and short tick marks. Colors come
+# from the book palette (decision 5j): blue #2C6AA8, orange #C0661A,
+# purple #6A4C93, and dark gray #444444.
+
+# Font. Helvetica on macOS, Arial or DejaVu Sans elsewhere. SVG text is
+# drawn as outlines (svg.fonttype: path), so web figures look the same in
+# every browser, including math symbols in Computer Modern.
+font.family:        sans-serif
+font.sans-serif:    Helvetica, Arial, DejaVu Sans
+font.size:          10
+axes.labelsize:     10
+xtick.labelsize:    9
+ytick.labelsize:    9
+svg.fonttype:       path
+# Fixed seed for the IDs matplotlib writes into SVG files, so rerunning a
+# script leaves the file unchanged in git unless the figure changes.
+svg.hashsalt:       molsim
+# Math symbols ($x$, $f(x)$) in Computer Modern, to match the equations
+# in the text. Plain words stay sans-serif.
+mathtext.fontset:   cm
+pdf.fonttype:       42
+
+# Figure size and output. 6.4 x 3.6 in matches the demos' 640 x 360 shape.
+figure.figsize:     6.4, 3.6
+figure.dpi:         100
+savefig.bbox:       tight
+savefig.pad_inches: 0.05
+
+# Frame: only the bottom and left axes, in gray, as in Observable Plot.
+axes.spines.top:    False
+axes.spines.right:  False
+axes.edgecolor:     444444
+axes.linewidth:     0.8
+axes.labelcolor:    222222
+axes.prop_cycle:    cycler('color', ['2C6AA8', 'C0661A', '6A4C93', '444444'])
+
+# Light grid lines behind the data.
+axes.grid:          True
+axes.axisbelow:     True
+grid.color:         000000
+grid.alpha:         0.1
+grid.linewidth:     0.8
+
+# Short ticks, gray labels.
+xtick.direction:    out
+ytick.direction:    out
+xtick.major.size:   3
+ytick.major.size:   3
+xtick.color:        444444
+ytick.color:        444444
+
+lines.linewidth:    2
+legend.frameon:     False

@@ -1,0 +1,48 @@
+% Figure 5.x (fig-exclusions): which nonbonded pairs within a molecule are
+% excluded, scaled, or counted in full, seen from site 1 of a six-site
+% chain. Sites 2 and 3 (1-2 and 1-3 pairs) are excluded, site 4 (the 1-4
+% pair) is scaled by a force-field-specific factor, and sites 5 and 6 are
+% counted in full.
+% Own figure (2026-12-15).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  site/.style={circle, minimum size=0.55cm, inner sep=0pt, line width=0.9pt,
+    draw=microedge, fill=micro, font=\small\bfseries, text=microedge},
+  first/.style={site, draw=black!80, fill=black!15, text=black!85},
+  bond/.style={line width=2.2pt, black!60},
+  pair/.style={line width=1.1pt, bend left=#1},
+  excl/.style={black!45, dashed},
+  scal/.style={macroedge},
+  full/.style={mesoedge},
+  lab/.style={font=\small}]
+  % Zigzag chain
+  \foreach \i/\x/\y in {1/0/0, 2/1.3/0.8, 3/2.6/0, 4/3.9/0.8, 5/5.2/0,
+      6/6.5/0.8}
+    \coordinate (s\i) at (\x,\y);
+  \draw[bond] (s1) -- (s2) -- (s3) -- (s4) -- (s5) -- (s6);
+  % Pairs from site 1, drawn below the chain as nested arcs
+  \draw[excl, line width=1.1pt] (s1) to[out=-40, in=-80, looseness=1.3]
+    (s2);
+  \draw[excl, line width=1.1pt] (s1) to[out=-55, in=-125] (s3);
+  \draw[scal, line width=1.1pt] (s1) to[out=-62, in=-118, looseness=1.1]
+    (s4);
+  \draw[full, line width=1.1pt] (s1) to[out=-68, in=-112, looseness=1.15]
+    (s5);
+  \draw[full, line width=1.1pt] (s1) to[out=-72, in=-108, looseness=1.2]
+    (s6);
+  \node[first] at (s1) {1};
+  \foreach \i in {2,...,6} \node[site] at (s\i) {\i};
+  % Key
+  \begin{scope}[yshift=-2.75cm]
+    \draw[excl, line width=1.1pt] (0,0) -- (0.6,0);
+    \node[lab, right] at (0.7,0) {1-2 and 1-3: excluded};
+    \draw[scal, line width=1.1pt] (0,-0.5) -- (0.6,-0.5);
+    \node[lab, right] at (0.7,-0.5) {1-4: scaled};
+    \draw[full, line width=1.1pt] (0,-1.0) -- (0.6,-1.0);
+    \node[lab, right] at (0.7,-1.0) {1-5 and beyond: in full};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

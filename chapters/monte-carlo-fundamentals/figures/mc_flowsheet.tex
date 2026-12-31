@@ -1,0 +1,71 @@
+% Figure 2.9 (fig-mc-flowsheet): flowsheet for Metropolis Monte Carlo.
+% Redrawn in TikZ from the 1997 xfig figure, in the style of Fig 1.3
+% (rounded boxes, bold titles in the edge color). Algorithm steps are gray;
+% accepted moves are blue and the rejected move orange, matching the
+% accept/reject regions of Fig 2.11 (fig-metrop-selection).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\definecolor{step}{HTML}{F2F2F2}
+\definecolor{stepedge}{HTML}{555555}
+\begin{document}
+\begin{tikzpicture}[
+  box/.style={rounded corners=4pt, line width=0.9pt, align=center, inner sep=6pt,
+              font=\small, execute at begin node={\hyphenpenalty=10000\thickmuskip=5mu\medmuskip=4mu\relax}},
+  gray/.style={box, fill=step, draw=stepedge},
+  acc/.style={box, fill=micro, draw=microedge},
+  rej/.style={box, fill=macro, draw=macroedge},
+  io/.style={font=\bfseries},
+  lab/.style={font=\footnotesize\itshape, text=black!70},
+  node distance=0.75cm]
+
+  \node[io] (start) {initial state $m$};
+  \node[gray, text width=7.6cm, below=0.6cm of start] (move) {%
+    {\color{stepedge}\bfseries Attempt an elementary move}\\
+    to a neighboring state $n$, chosen with probability $c_{mn}$\\
+    ($n$ is typically picked at random from states near $m$)};
+  \node[gray, text width=5.0cm, below=of move] (cmp) {%
+    {\color{stepedge}\bfseries Compare probabilities}\\ $\rho_n$ and $\rho_m$};
+
+  \node[acc, text width=4.2cm, below left=0.9cm and -1.6cm of cmp] (down) {%
+    {\color{microedge}$\rho_n \ge \rho_m$: \textbf{accept}}\\
+    $n$ becomes the current state};
+  \node[gray, text width=4.2cm, below right=0.9cm and -1.6cm of cmp] (rand) {%
+    {\color{stepedge}$\rho_n < \rho_m$:} \textbf{\color{stepedge}random number}\\
+    draw $\zeta$ uniformly on $(0,1)$};
+
+  \node[acc, text width=3.6cm, below left=0.9cm and -1.75cm of rand] (up) {%
+    {\color{microedge}$\zeta \le \rho_n/\rho_m$: \textbf{accept}}\\
+    $n$ becomes the current state};
+  \node[rej, text width=3.6cm, below right=0.9cm and -1.75cm of rand] (no) {%
+    {\color{macroedge}$\zeta > \rho_n/\rho_m$: \textbf{reject}}\\
+    $m$ stays the current state and is counted again};
+
+  \coordinate (merge) at ($(no.south)+(0,-0.55)$);
+  \node[gray, text width=5.6cm, below=1.2cm of no.south -| cmp] (avg) {%
+    {\color{stepedge}\bfseries Add the current state}\\ to the running averages};
+  \node[gray, text width=5.6cm, below=of avg] (done) {%
+    {\color{stepedge}\bfseries Enough states sampled?}};
+  \node[io, below=0.6cm of done] (end) {finished};
+
+  \draw[flow] (start) -- (move);
+  \draw[flow] (move) -- (cmp);
+  \draw[flow] (cmp.south) ++(-0.8,0) |- ++(0,-0.35) -| (down.north);
+  \draw[flow] (cmp.south) ++(0.8,0) |- ++(0,-0.35) -| (rand.north);
+  \draw[flow] (rand.south) ++(-0.5,0) |- ++(0,-0.35) -| (up.north);
+  \draw[flow] (rand.south) ++(0.5,0) |- ++(0,-0.35) -| (no.north);
+  \node[lab, anchor=east] at ($(up.north)+(-0.08,0.3)$) {probability $\rho_n/\rho_m$};
+  \node[lab, anchor=west] at ($(no.north)+(0.08,0.3)$) {probability $1-\rho_n/\rho_m$};
+  % All three outcomes join before averaging
+  \draw[line width=1.2pt, black!70] (down.south) |- (merge);
+  \draw[line width=1.2pt, black!70] (up.south) -- (up.south |- merge);
+  \draw[line width=1.2pt, black!70] (no.south) -- (merge);
+  \draw[line width=1.2pt, black!70] (down.south |- merge) -- (merge);
+  \draw[flow] (avg.north |- merge) -- (avg.north);
+  \draw[flow] (avg) -- (done);
+  \draw[flow] (done) -- node[right, font=\small] {yes} (end);
+  % Loop back for the next move
+  \draw[flow, rounded corners=4pt] (done.west) -- ++(-0.6,0) -| ($(down.west)+(-0.6,0)$)
+    |- (move.west) node[pos=0.25, left, font=\small] {no};
+\end{tikzpicture}
+\end{document}

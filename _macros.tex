@@ -1,0 +1,25 @@
+% Shared math notation for the book. This file is the LaTeX preamble used
+% for the PDF build. notation.qmd renders it as the notation page (see
+% DECISIONS.md, decision 4d). Edit here, not in chapters.
+%
+% The HTML build uses the SAME macros but a different syntax: MathJax
+% needs them as a JS config, not raw \newcommand, so _mathjax-macros.html
+% is the html-format equivalent of this file. Keep both in sync by hand
+% when adding a macro here (see decision 4d, correction dated 2026-09-25).
+
+% Vectors: bold, e.g. \vect{r}. \symbf (unicode-math), not \mathbf: in this
+% font setup \mathbf has no bold Greek glyphs, so \mathbf{\Gamma} printed
+% nothing at all (decision 4d, correction dated 2026-10-25).
+\newcommand{\vect}[1]{\symbf{#1}}
+
+% Matrices and tensors: bold, e.g. \tens{P} (same \symbf reasoning as above)
+\newcommand{\tens}[1]{\symbf{#1}}
+
+% Ensemble average, with optional ensemble subscript: \avg{A} or \avg[NVT]{A}
+\newcommand{\avg}[2][]{\left\langle #2 \right\rangle_{#1}}
+
+% Reduced (Lennard-Jones) quantities: \red{T} -> T*
+\newcommand{\red}[1]{#1^{*}}
+
+% Placeholder set. Extended as chapters are converted and more symbols
+% are needed (see DECISIONS.md, decision 4d, for the ~30-symbol lookup table).

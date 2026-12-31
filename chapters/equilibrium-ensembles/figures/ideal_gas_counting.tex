@@ -1,0 +1,69 @@
+% Figure (fig-ideal-gas-counting): two molecules in four cells.
+% Rows give the cell of molecule 1, columns the cell of molecule 2, so the
+% 16 entries are the (V/Delta V)^N = 4^2 labeled arrangements. Each entry
+% above the diagonal and its mirror image below hold the same arrangement
+% once the labels are erased, so the 12 off-diagonal entries are 12/2! = 6
+% arrangements of identical molecules. The 4 diagonal entries put both
+% molecules in one cell; in a dilute gas (many more cells than molecules)
+% such entries are a vanishing fraction, so dividing by N! is accurate.
+% Original figure, extending the "two boxes, three particles" example on
+% slide 30 of Ed's 2022 lecture 3.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  cell/.style={line width=0.5pt, black!60},
+  mol/.style={circle, fill=microedge, inner sep=0pt, minimum size=9pt,
+              font=\tiny\bfseries, text=white},
+  head/.style={font=\small},
+  info/.style={font=\small, align=left, anchor=west}]
+
+  \def\c{0.5}            % cell edge
+  \def\sx{2.45} \def\sy{0.9}  % spacing of the 4 x 4 table
+
+  % Entry for molecule 1 in cell #1 and molecule 2 in cell #2 (0..3), with
+  % background color #3, placed at row #1, column #2.
+  \newcommand{\entry}[3]{%
+    \begin{scope}[shift={(#2*\sx, -#1*\sy)}]
+      \fill[#3] (0,0) rectangle (4*\c,\c);
+      \draw[cell] (0,0) grid[step=\c] (4*\c,\c);
+      \draw[line width=0.8pt, black!85] (0,0) rectangle (4*\c,\c);
+      \ifnum#1=#2
+        \node[mol, minimum size=6.8pt, font=\fontsize{5}{5}\selectfont\bfseries]
+          at (#1*\c+0.27*\c,0.5*\c) {1};
+        \node[mol, minimum size=6.8pt, font=\fontsize{5}{5}\selectfont\bfseries]
+          at (#1*\c+0.73*\c,0.5*\c) {2};
+      \else
+        \node[mol] at (#1*\c+0.5*\c,0.5*\c) {1};
+        \node[mol] at (#2*\c+0.5*\c,0.5*\c) {2};
+      \fi
+    \end{scope}}
+
+  \foreach \i in {0,...,3}
+    \foreach \j in {0,...,3} {
+      \ifnum\i=\j \entry{\i}{\j}{black!12}
+      \else\ifnum\i<\j \entry{\i}{\j}{micro}
+      \else \entry{\i}{\j}{macro}\fi\fi}
+
+  % Headers: cells are A-D
+  \foreach \k/\L in {0/A,1/B,2/C,3/D} {
+    \node[head] at (\k*\sx+2*\c, 0.75) {\L};
+    \node[head] at (-0.4, -\k*\sy+0.5*\c) {\L};}
+  \node[head, align=center] at (1.5*\sx+2*\c, 1.3) {cell of molecule 2};
+  \node[head, rotate=90, align=center] at (-0.95, -1.5*\sy+0.5*\c)
+    {cell of molecule 1};
+  % Legend
+  \def\lx{4*\sx+0.3}
+  \newcommand{\key}[3]{%
+    \fill[#2] (\lx,#1-0.3) rectangle ++(0.4,0.3);
+    \draw[line width=0.5pt, black!60] (\lx,#1-0.3) rectangle ++(0.4,0.3);
+    \node[info, anchor=north west, text width=5.2cm] at (\lx+0.5,#1+0.08) {#3};}
+  \key{0.45}{micro}{6 different arrangements}
+  \key{-0.1}{macro}{the same 6 again, with the labels\\swapped (mirror image across the\\diagonal)}
+  \key{-1.25}{black!12}{both molecules in one cell (rare\\when cells far outnumber molecules)}
+  \node[info, text width=5.4cm] at (\lx,-2.5)
+    {labeled molecules: $4^2 = 16$\\[2pt]
+     identical, separate cells: $12/2! = 6$};
+\end{tikzpicture}
+\end{document}

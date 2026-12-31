@@ -1,0 +1,52 @@
+% Figure 3.3 (fig-ergodic-crossing): two trajectories in a phase plane.
+% Left, impossible: a trajectory that crosses itself, passing through the
+% same point x^N(t_1) = x^N(t_2) in two different directions. Right,
+% possible: a trajectory that closes into a loop (periodic motion). Axes
+% follow the phase-plane demos, coordinate q across and momentum p up.
+% Redrawn in TikZ from the 2022 xfig figure (ergodic_crossing.jpeg).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\usetikzlibrary{decorations.markings}
+\newcommand{\vect}[1]{\mathbf{#1}}  % bold upright, as in the book
+\begin{document}
+\begin{tikzpicture}[
+  pt/.style={circle, fill=macroedge, inner sep=0pt, minimum size=6.5pt},
+  lab/.style={font=\small},
+  title/.style={font=\bfseries\small},
+  % An arrowhead partway along a curve, showing the direction of motion
+  arrowat/.style={postaction={decorate}, decoration={markings,
+    mark=at position #1 with {\arrow{Stealth[length=7pt,width=6pt]}}}}]
+
+  % ---- Left panel: a self-crossing trajectory (impossible) ----
+  \begin{scope}
+    \draw[axis] (0,0) -- (3.9,0) node[below left=2pt and 0pt] {$q$};
+    \draw[axis] (0,0) -- (0,3.6) node[below left=0pt and 2pt] {$p$};
+    \node[title, text=macroedge] at (2.0,4.0) {impossible};
+
+    \coordinate (P) at (1.45,1.55);
+    % First pass through P heading down and to the right, around the loop,
+    % then a second pass through P heading down and to the left.
+    \draw[curve, arrowat=0.18, arrowat=0.68, arrowat=0.93]
+      (0.45,2.75) .. controls (0.85,2.3) and (1.1,1.95) .. (P)
+      .. controls (1.8,1.15) and (3.0,1.25) .. (3.05,2.25)
+      .. controls (3.1,3.25) and (2.3,2.15) .. (P)
+      .. controls (0.75,1.0) and (0.95,0.4) .. (1.9,0.35);
+    \node[pt] at (P) {};
+    \draw[pointer] (2.45,0.75) node[lab, below right=-3pt and -12pt]
+      {$\vect{x}^N(t_1) = \vect{x}^N(t_2)$} -- ($(P)+(0.13,-0.13)$);
+  \end{scope}
+
+  % ---- Right panel: a closed loop (possible) ----
+  \begin{scope}[xshift=5.2cm]
+    \draw[axis] (0,0) -- (3.9,0) node[below left=2pt and 0pt] {$q$};
+    \draw[axis] (0,0) -- (0,3.6) node[below left=0pt and 2pt] {$p$};
+    \node[title, text=microedge] at (2.0,4.0) {possible};
+
+    % Clockwise, as for a particle oscillating in a well
+    \draw[curve, arrowat=0.12] plot[smooth cycle, tension=0.8] coordinates
+      {(0.85,2.15) (1.6,2.95) (2.7,2.85) (3.25,2.0) (3.0,1.0)
+       (2.0,0.65) (1.0,0.95)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

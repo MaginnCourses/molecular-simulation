@@ -1,0 +1,72 @@
+% Figure (fig-virial): the construct used to derive the virial theorem.
+% N molecules in a box of edges L_x, L_y, L_z at temperature T. Molecule i
+% sits at r_i (measured from the corner at the origin) and feels a total
+% force F_i. The shaded slabs at x = 0 and x = L_x mark the thin layers in
+% which molecules feel the short-ranged wall forces (eq-virial12).
+% Redrawn in TikZ from the 2022 xfig figure (virial.jpeg). Cavalier
+% projection: x to the right, y into the page, z up.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\newcommand{\vect}[1]{\mathbf{#1}}  % bold upright, as in the book
+\begin{document}
+\begin{tikzpicture}[x={(1cm,0cm)}, y={(0.5cm,0.42cm)}, z={(0cm,1cm)},
+  lab/.style={font=\small},
+  edge/.style={line width=1.1pt, black!85},
+  hidden/.style={line width=0.8pt, black!60, dashed},
+  slab/.style={fill=macro, draw=macroedge, line width=0.5pt},
+  force/.style={-{Stealth[length=6pt,width=5pt]}, line width=1.1pt,
+    macroedge}]
+  \newcommand{\ball}[3]{% #1 = coordinate, #2 = radius in cm, #3 = color
+    \foreach \k/\c in {0/#3!55!black, 2/#3!90!black, 4/#3!88!white,
+        6/#3!64!white, 8/#3!40!white}
+      \fill[\c] ([xshift={(-0.042*\k*#2)*1cm}, yshift={(0.048*\k*#2)*1cm}]#1)
+        circle[radius={(#2*(1-0.085*\k))*1cm}];}
+  \colorlet{other}{black!40}
+  \def\L{4.2}   % box edge
+  \def\w{0.35}  % thickness of the wall-force layer
+  % Wall-force layers next to x = 0 and x = L_x (drawn first, behind)
+  \foreach \x in {0, \L-\w} {
+    \fill[macro, opacity=0.8] (\x,0,0) -- (\x+\w,0,0) -- (\x+\w,0,\L)
+      -- (\x,0,\L) -- cycle;
+    \fill[macro, opacity=0.8] (\x,0,\L) -- (\x+\w,0,\L) -- (\x+\w,\L,\L)
+      -- (\x,\L,\L) -- cycle;
+  }
+  \fill[macro, opacity=0.8] (\L,0,0) -- (\L,\L,0) -- (\L,\L,\L)
+    -- (\L,0,\L) -- cycle;
+  % Hidden edges
+  \draw[hidden] (0,\L,0) -- (\L,\L,0);
+  \draw[hidden] (0,\L,0) -- (0,\L,\L);
+  \draw[hidden] (0,0,0) -- (0,\L,0);
+  % Other molecules (light), then molecule i
+  \foreach \px/\py/\pz in {0.9/1.0/3.4, 1.9/2.8/3.3, 1.5/3.2/1.2,
+                           3.3/0.8/1.0, 0.8/2.2/0.6, 3.7/3.4/2.6,
+                           2.2/0.4/0.5, 0.15/1.5/1.8}
+    \ball{\px,\py,\pz}{0.17}{other}
+  \coordinate (O) at (0,0,0);
+  \coordinate (ri) at (2.2,1.2,2.9);
+  \draw[pointer, line width=0.8pt, black!80, shorten >=0.25cm] (O) -- (ri);
+  \ball{ri}{0.26}{microedge}
+  \draw[force, shorten <=0.2cm] (ri) -- ++(1.1,0,-0.45);
+  \node[lab, text=macroedge, right] at ($(ri)+(1.1,0,-0.45)$) {$\vect{F}_i$};
+  \node[lab, left] at ($(O)!0.55!(ri)$) {$\vect{r}_i$};
+  \node[font=\scriptsize\bfseries, text=white] at (ri) {$i$};
+  % Visible edges
+  \draw[edge] (0,0,0) -- (\L,0,0) -- (\L,0,\L) -- (0,0,\L) -- cycle;
+  \draw[edge] (\L,0,0) -- (\L,\L,0) -- (\L,\L,\L) -- (\L,0,\L);
+  \draw[edge] (0,0,\L) -- (0,\L,\L) -- (\L,\L,\L);
+  % x positions of the walls
+  \node[lab, below] at (0,0,0) {$x = 0$};
+  \node[lab, below] at (\L,0,0) {$x = L_x$};
+  \node[lab, below, align=center, text=macroedge] at (\L/2,0,-0.55)
+    {wall forces act only in the shaded layers};
+  \node[lab, above] at (\L/2+0.8,\L,\L+0.1)
+    {$N$ molecules, volume $V$, temperature $T$};
+  % Axis triad
+  \begin{scope}[shift={(\L+2.4,0,0)}]
+    \draw[axis] (0,0,0) -- (0.8,0,0) node[right, lab] {$x$};
+    \draw[axis] (0,0,0) -- (0,0.9,0) node[above right, lab, inner sep=1pt] {$y$};
+    \draw[axis] (0,0,0) -- (0,0,0.8) node[above, lab] {$z$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

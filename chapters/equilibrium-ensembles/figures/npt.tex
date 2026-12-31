@@ -1,0 +1,49 @@
+% Figure (fig-npt): the isothermal-isobaric ensemble. 16 systems (cells),
+% each holding the same number of molecules (6). The walls between cells
+% conduct heat and can move, but molecules cannot pass (solid), so the
+% cells share one temperature and one pressure while the energy and the
+% volume of each cell fluctuate. The square is split into two blocks, each
+% with its own row heights and wall positions, so the walls do not line up
+% and every cell has a different width and height. The whole array is isolated
+% (thick outer wall), so its total energy and total volume are fixed. Shading
+% shows each cell's energy at one instant, as in Figs 4.6 and 4.11 (style of
+% canonical.tex and grandcanonical.tex).
+% Cells and molecule positions come from npt_cells.py (writes npt_cells.tex).
+% Build: pixi run python chapters/equilibrium-ensembles/figures/npt_cells.py
+%        bash scripts/build_figures.sh chapters/equilibrium-ensembles/figures/npt.tex
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  lab/.style={font=\small, align=center},
+  inner/.style={line width=1.4pt, macroedge},
+  outer/.style={line width=2.4pt, black!85},
+  move/.style={<->, >=stealth, line width=0.9pt, black!80}]
+  % A shaded sphere, as in grandcanonical.tex.
+  \def\r{0.085}
+  \newcommand{\ball}[2]{%
+    \foreach \k/\c in {0/microedge!55!black, 2/microedge!90!black,
+        4/microedge!88!white, 6/microedge!64!white, 8/microedge!40!white}
+      \fill[\c] ($(#1,#2)+(-0.042*\k*\r,0.048*\k*\r)$)
+        circle ({\r*(1-0.085*\k)});}
+  % Cells (shaded by energy), molecules, the movable walls between them,
+  % and double arrows showing that the walls move (all from npt_cells.py)
+  \input{npt_cells.tex}
+  % The whole ensemble is isolated
+  \draw[outer] (0,0) rectangle (5.2,5.2);
+  \draw[pointer] (5.2+0.9,4.62) node[lab, right] {walls between systems:\\move, conduct heat,\\molecules cannot pass}
+    -- (3.95+0.03,4.62);
+  \draw[pointer] (5.2+0.9,1.05) node[lab, right] {outer wall: isolates the\\whole ensemble (total\\energy and volume fixed)}
+    -- (5.2+0.03,1.05);
+  % Shading key
+  \begin{scope}[shift={(5.2+1.0,-0.35)}]
+    % Stepped, not \shade: dvisvgm drops PDF shadings, leaving an empty box.
+    \foreach \i in {0,...,7}
+      \fill[microedge!\the\numexpr 8+5*\i\relax!white]
+        (0.2*\i,0) rectangle ++(0.2,0.25);
+    \draw[line width=0.4pt, black!50] (0,0) rectangle (1.6,0.25);
+    \node[font=\footnotesize, anchor=north west, align=left] at (-0.05,-0.02)
+      {energy of each system\\at one instant (lower $\to$ higher)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,46 @@
+% Figure 3.2 (fig-phase-traj): the system point x^N moving through phase
+% space from time t_1 to a later time t_2. Four of the 6N axes are drawn
+% (two coordinate components and two momentum components) from a common
+% origin. The trajectory continues (dotted) into the past and the future,
+% since x^N at one time fixes it at all others. After Reichl, "A Modern
+% Course in Statistical Physics". Redrawn in TikZ from the 2022 xfig figure
+% (phase_space_trajectory.jpeg).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\newcommand{\vect}[1]{\mathbf{#1}}  % bold upright, as in the book
+\begin{document}
+\begin{tikzpicture}[
+  posvec/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.6pt,
+                 black!45},
+  pt/.style={circle, fill=macroedge, inner sep=0pt, minimum size=6.5pt},
+  lab/.style={font=\small}]
+
+  \coordinate (O) at (0,0);
+
+  % Four of the 6N phase-space axes
+  \draw[axis] (O) -- (0.9,3.3)   node[above] {$q_{1,1}$};
+  \draw[axis] (O) -- (-2.6,1.7)  node[left]  {$q_{3,N}$};
+  \draw[axis] (O) -- (4.4,-0.15) node[right] {$p_{1,1}$};
+  \draw[axis] (O) -- (-1.5,-1.9) node[below] {$p_{3,N}$};
+
+  % The trajectory: dotted before t_1 and after t_2, solid in between
+  \coordinate (X1) at (3.1,0.9);
+  \coordinate (X2) at (2.25,2.35);
+  \draw[curve, dotted, line cap=round]
+    (3.7,0.2) .. controls (3.5,0.45) and (3.3,0.65) .. (X1);
+  \draw[curve, -{Stealth[length=7pt,width=6pt]}, shorten >=3.5pt]
+    (X1) .. controls (2.75,1.4) and (2.95,1.85) .. (X2);
+  \draw[curve, dotted, line cap=round]
+    (X2) .. controls (1.75,2.75) and (1.85,3.15) .. (1.45,3.45);
+  \node[lab, text=microedge] at (3.55,1.85) {trajectory};
+
+  % Position vectors of the system point at the two times
+  \draw[posvec, shorten >=3pt] (O) -- (X1);
+  \draw[posvec, shorten >=3pt] (O) -- (X2);
+  \node[pt] at (X1) {};
+  \node[pt] at (X2) {};
+  \node[lab, right=3pt] at (X1) {$\vect{x}^N(t_1)$};
+  \node[lab, left=3pt]  at (X2) {$\vect{x}^N(t_2)$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,427 @@
+# Introduction
+
+## Preface
+
+> If, in some cataclysm, all of scientific knowledge were to be
+> destroyed, and only one sentence passed on to the next generations of
+> creatures, what statement would contain the most information in the
+> fewest words? I believe it is the atomic hypothesis (or the atomic
+> fact, or whatever you wish to call it) that all things are made of
+> atoms---little particles that move around in perpetual motion,
+> attracting each other when they are a little distance apart, but
+> repelling upon being squeezed into one another. In that one sentence,
+> you will see, there is an enormous amount of information about the
+> world, if just a little imagination and thinking are applied.\
+> *--- Richard P. Feynman*
+
+This book is intended mainly for graduate students or advanced
+undergraduates in chemical engineering. It is also appropriate for
+students with backgrounds in physics, chemistry, materials science,
+mechanical engineering, or other fields that can make use of statistical
+mechanics, molecular theory, and simulations. The emphasis of the book
+is the *application* of the principles of statistical mechanics to
+the solution of problems of interest in engineering and the sciences.
+Necessarily, there is a significant amount of mathematics and theory
+involved, and part of the book is devoted to the development of the
+basic machinery of statistical mechanics. By no means is the treatment
+given here complete, however, so when appropriate, references are given
+where the interested student may seek out additional details. Most of
+the book deals with solving statistical mechanical models numerically
+through use of *molecular simulations*. A number of practical issues
+associated with molecular simulations are touched on, and examples from
+some of my research (and others') are used to illustrate many of the
+more important points. Again, a comprehensive treatment is not intended
+or possible, but the book should give you enough information
+to pursue the topics introduced here in greater detail.
+
+Given the recent advances in computing power and AI, the use of molecular simulations has become widespread in both academic and industrial research. The ability to model complex systems at the molecular level allows for a deeper understanding of material properties and behaviors, which can lead to innovations in product design and process optimization.
+
+However, the ease of using these tools also means that it is possible to generate results that are of poor quality or misinterpreted if the underlying assumptions and limitations are not well understood. Therefore, users must be cautious and critical of the results they obtain, as the accuracy of simulations heavily depends on the quality of the models, the parameters used, and most importantly, the assumptions made. This book is intended to provide you with the foundational knowledge and practical skills necessary to use molecular simulations effectively in your research or professional work.
+
+This book is based on a collection of notes I wrote in 1997 as part of a graduate course I taught back then. I have updated those notes, reflecting advances that have occurred in the field since then, and tried to make them more readable and accessible to a wider audience. I have also made the book interactive. The interactive material lives in the online (HTML) version of the book. There, some equations and concepts come with small, slider-driven widgets right on the page, so you can see how a result changes as you change a parameter. Other topics come with short blocks of Python code that run directly in your browser, which you can edit and rerun without installing anything. The PDF version can't run any of this, so in its place you will find a short note describing what the online version offers. Beyond the book itself, the course materials include complete, readable Jupyter notebooks with the full simulation codes (the kind you would actually use in research), which you can run locally or on Google Colab. For a few core topics there are also exercises that use research-grade simulation packages (LAMMPS, GROMACS, Cassandra) the way they are actually used in practice. The notebooks and exercise files are kept in the book's online repository rather than printed in the text, and the text tells you which notebook goes with which topic. Throughout the book, short questions are set off in boxes so you can check your understanding as you read. Try to answer each one before reading the answer that follows it. In the online version, the answer is hidden until you click on it. I have also included references to the literature where appropriate, so that you can explore topics in more depth if you wish. The book is not intended to be a comprehensive treatment of the subject, but rather a starting point for your own exploration and learning. As with any evolving text, you may find typos or unclear passages along the way. If you do, please report them as an issue on the project's GitHub repository, so they can be fixed for everyone.
+
+There are many excellent books available that treat this topic in
+detail. Ones you may wish to consult for more information include:
+
+- "Computer Simulation of Liquids", Michael P. Allen and Dominic J.
+  Tildesley [@allentildesley1987]
+
+- "Understanding Molecular Simulation", Daan Frenkel and Berend Smit [@frenkel-smit2023]
+
+- "Molecular Simulation Studies on Thermophysical Properties", Gabriele
+  Raabe [@raabe2017]
+
+- "Molecular Modeling and Simulation: An Interdisciplinary Guide", Tamar
+  Schlick [@schlick2010]
+
+I am indebted to a number of people who introduced me to this field.
+Much of the material in this book can be traced back to old course
+notes of mine. In particular, I would like to acknowledge
+Prof. Doros Theodorou and Prof. Arup Chakraborty, who co-taught a class
+I took at Berkeley in 1991 entitled "Molecular Theory for Chemical Engineers".
+I also benefited greatly from statistical mechanics courses taught by
+Berkeley chemistry professors David Shirley in 1991 and David Chandler in 1992.
+
+*Edward J. Maginn, Notre Dame, Indiana, fall 2026.*
+
+## Outline and Scope
+
+> Far better an approximate answer to the right question, which is often
+> vague, than an exact answer to the wrong question, which can always be
+> made precise.\
+> *--- John Tukey* [@tukey1962]
+
+### Definitions
+
+The book is organized around two broad, complementary bodies of
+knowledge: *statistical mechanical theory*, which provides the
+conceptual and mathematical link between microscopic behavior and
+macroscopic properties, and *molecular simulation*, the numerical
+methods used to solve statistical mechanics for real, complicated
+systems. Rather than covering all the theory first and the simulation
+methods second, we develop each only as far as needed and put it to
+immediate use: theory and simple simulations (molecular dynamics and
+Monte Carlo) are introduced together on simple model systems in the
+first half of the book, before the second half extends these methods
+to real molecules and the research codes used throughout the field. We
+will use the following definitions when discussing these topics.
+
+**Statistical Mechanics** is the formalism that provides the link
+between the microscopic states of matter and observed macroscopic
+properties. To actually compute macroscopic properties, we have two
+basic choices. First, we can develop **Statistical Mechanical
+Theories**. These are rigorous theories that provide an exact
+relationship between the properties of interest and the microscopic
+details of the system. Typically, an exact analytical solution is
+impossible for all but the simplest models. Thus, we *approximate
+reality* by constructing simple models which can be solved with pencil
+and paper (or minimal amounts of computation). On the other hand, we can
+use **Molecular Simulations** to attack the problem. Molecular
+simulations are a numerical solution of the *full* statistical
+mechanics. These simulations are *exact* for the model being simulated,
+within the statistical uncertainty of the calculation. Unfortunately, Nature is so complex that
+formulating the problem with all the required details makes for
+calculations that are prohibitively expensive. Molecular simulations take
+*lots* of computer time! To get around this, we often make
+approximations to the statistical mechanical models, although these
+approximations are usually much less severe than are those made in
+solving purely theoretical formulations. In practice, we use both of
+these tools interchangeably, and there is no clear division. The advent
+of fast, inexpensive computers and AI has invigorated the area of molecular
+simulation, such that these simulations are being carried out in a
+number of corporate as well as academic research groups.
+
+### Synopsis
+
+In a nutshell, the book covers:
+
+1.  **Foundations**: probability and sampling, phase space and
+    ergodicity, and the ensembles of equilibrium statistical mechanics
+    (microcanonical, canonical, isothermal-isobaric, grand canonical),
+    with uncertainty quantification built in from the first calculation
+    we do.
+
+    There are $\mathcal{O}(10^{23})$ microscopic variables (degrees of
+    freedom) in a macroscopic system, but a thermodynamic description
+    involves only a handful of degrees of freedom. This remarkable
+    reduction is a consequence of statistical laws that govern the
+    behavior of many-body systems. We will discuss these laws in the
+    first part of the book.
+
+2.  **Molecular dynamics and Monte Carlo**, first on simple model
+    systems (such as Lennard-Jones spheres) so the algorithms are visible before
+    they are obscured by molecular complexity. People often refer to
+    molecular simulation as "computer experiments" that track the
+    organization and motion of molecules, with the macroscopic
+    manifestation of that behavior monitored during the simulation. My
+    view is that simulation is just another tool, such as a new
+    spectroscopy, useful in the proper situation, and one that becomes more
+    powerful every year as computational speed increases and new methods
+    are developed. Its main
+    advantage is that one can make *property predictions* by
+    constructing a model that faithfully mimics reality, and rigorously
+    test molecular theory against an *exact* numerical solution. Its
+    main disadvantage is that it is computationally intensive, so you
+    are typically limited to short simulation times and length scales.
+    This can be mitigated with parallel computing and
+    approximations generally less severe than those required in
+    statistical mechanical theories.
+
+3.  **Properties and their uncertainty**: how to compute thermodynamic
+    and transport properties from a simulation, and just as importantly,
+    how much to trust the number you get.
+
+4.  **Molecular systems**: force fields, building realistic models
+    reproducibly, and the research codes (LAMMPS, GROMACS, and
+    Cassandra) used throughout the field.
+
+5.  **A survey of more advanced methods**: free energy calculations,
+    coarse-graining, and current topics such as machine-learned
+    interatomic potentials (MLIPs). These are treated more briefly and make
+    good topics for deeper study, such as course projects.
+
+Deeper statistical mechanical theory beyond what's needed to support
+these methods (distribution function theory, mean-field models, and
+similar) is included in this book as reference material, even where it
+isn't part of the main thread.
+
+The purpose of this book is to provide *exposure* to some fundamental and
+applied aspects of statistical mechanics useful in chemical engineering
+research and practice, so that you can confidently use molecular
+simulations and achieve good results.
+This matters because chemical engineering has been moving toward a more
+molecular-level approach to problem-solving for many years. Today the
+drivers include the transition to sustainable energy and chemical
+processes, the push to discover and design new materials and molecules
+faster, and the need for property data on new systems for which few
+measurements exist. Computing in general has touched every field of
+science and engineering, as data science, AI, and machine learning
+continue to grow in significance. We will try to touch on ways these
+fields are merging with molecular simulation.
+
+## Historical Perspective
+
+> A theory is the more impressive the greater the simplicity of its
+> premises, the more different kinds of things it relates, and the more
+> extended its area of applicability. Therefore the deep impression that
+> classical thermodynamics made upon me. It is the only physical theory
+> of universal content which I am convinced will never be overthrown,
+> within the framework of applicability of its basic concepts.\
+> *--- Albert Einstein*
+
+Before embarking on the details of a topic, it is often useful to spend
+just a little time seeing where the subject came from. The seeds of
+statistical mechanics were sown in the early nineteenth century when
+classical thermodynamics was developed. Through the "laws" of
+thermodynamics, scientists and engineers had a conceptual tool that
+enabled them to design and analyze the processes that sparked the
+industrial revolution. The efficiency of devices such as steam engines
+and power plants could be described and predicted using this formalism.
+Later, thermodynamics was extended to a host of other situations,
+including the description of chemical and phase equilibrium.
+Interestingly, classical thermodynamics requires no assumption about the
+nature of matter, and yet it still works fine!
+
+It was not until late in the nineteenth century that people really started to question what makes up the substances around us. The atomistic view of matter was not widely accepted, although people like van der Waals and Boltzmann
+made convincing arguments for the existence of atoms. In his Ph.D.
+thesis of 1873 entitled "On the Continuity of the Gaseous and Liquid
+States", van der Waals writes
+
+> We have therefore to explain why it is that particles attracting one
+> another and only separated by empty space do not fall together: and to
+> do this we must look around for other causes. These we find in the
+> motion of the molecules themselves, which must be of such a nature
+> that it opposes a diminution of volume and causes the gas to act as if
+> there were repulsive forces between its particles.
+
+In that thesis, van der Waals proposed the first cubic equation of state,
+which is still taught in every thermodynamics class. He correctly
+identified the two key concepts that are essential in understanding
+fluid behavior: (1) matter is made of molecules that are always moving
+about, and (2) the molecules have both attractive and repulsive forces
+between them, which govern the fluid behavior. Although we now know all
+this fairly well, it was a remarkable conceptual breakthrough at the
+time, and was echoed by Feynman in his famous quote at the beginning of this chapter.
+
+People realized then that, if fluid behavior was determined by the way
+in which particles move about and interact, then there must be some link
+between the behavior of these particles and classical thermodynamics.
+What was the link? In other words, if the microscopic interactions of
+molecules govern macroscopic properties, how do we go about calculating
+what those properties are? To the deterministic thinkers of that day,
+the task looked impossible. How do you track the movement of $10^{23}$
+particles? Even on today's largest supercomputers, a single time step of a
+simulation of that many particles would take a very long time.
+Ironically, because there are *so many* molecules in a macroscopic fluid
+element, we actually don't have to track all the particles. Just as
+actuaries and pollsters rely on small samples of huge populations to
+accurately predict death rates and election outcomes, so too are we able
+to say something about the *average* properties of materials by studying
+small samples. Following all the particles with classical mechanics
+isn't necessary. Instead, all we need to do is figure out the
+*statistical* behavior of the system, and we can determine macroscopic
+properties. Hence the name *statistical mechanics*. It was Ludwig
+Boltzmann who provided this important link between classical
+thermodynamics and statistical mechanics when he reinterpreted the
+Second Law in terms of molecular probability. Boltzmann was the one who
+stated that entropy was proportional to the logarithm of the number of
+microscopic states (microstates) available to the system (@eq-boltzmann-eq in @sec-ensembles). That
+constant of proportionality is now called Boltzmann's constant, and we
+now recognize him as the father of statistical mechanics. Unfortunately,
+Boltzmann died before ever seeing his ideas accepted, but his
+famous equation is inscribed on his tombstone forever reminding us of
+his contribution (@fig-boltzmann-grave).
+
+![Boltzmann's grave in the Zentralfriedhof, Vienna, with $S = k \log W$ carved above the bust. Photo: [Feldkurat Katz](https://commons.wikimedia.org/wiki/File:Ludwig_Boltzmann_Grave_Zentralfriedhof_Vienna_2022.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via Wikimedia Commons; cropped.](figures/boltzmann_grave.jpg){#fig-boltzmann-grave width="40%" fig-alt="Photograph of Ludwig Boltzmann's white marble gravestone. A carved bust of Boltzmann, with a full beard, sits on a pillar engraved 'Ludwig Boltzmann 1844-1906'. Above the bust, the equation S = k log W is inscribed in gold letters."}
+
+## Link Between Microscopic and Macroscopic {#sec-micro-macro}
+
+The methods used to go from a statistical description of molecules to
+macroscopic properties are complex, and computational difficulties have
+limited the use of statistical mechanics in engineering applications.
+Historically, statistical mechanical treatments have only been possible
+for idealized systems, but much progress has been made in the last few
+decades so that now fairly complex (and thus interesting) systems can be
+studied with these methods. Conceptually, however, the connection is
+quite simple, as shown in @fig-link. What we will do in this book is
+show practical ways in which we can make this link.
+
+![Statistical mechanics provides the conceptual link between the microscopic behavior of molecules and the macroscopically observable properties of a material.](figures/link){#fig-link width="85%" fig-alt="Diagram with two boxes joined by an arrow. The left box, Microscopic behavior, lists molecular motion, intermolecular forces, and molecular structure. The right box, Macroscopic properties, lists thermodynamic, transport, and optical properties. The arrow between them is labeled Statistical mechanics."}
+
+## Practical Problems
+
+The next issue we need to address before getting into details is *when*
+would one like to perform calculations of this type or do this kind of
+modeling? In other words, what are we interested in calculating and why?
+Aside from the fact that the field is fun and intellectually pleasing
+(reason enough for academics!), there are several practical problems
+that people are trying to address with statistical
+mechanics/simulations. We will talk briefly about two such problems:
+rational material design and thermophysical property estimation. As you
+work through the book, I encourage you to look for applications relevant
+to your own interests or thesis research.
+
+### Material Design
+
+Statistical mechanics plays a central role within the hierarchy of
+approaches for first-principles design of engineering materials. An
+alternative design process, utilizing a "shotgun" approach, is called
+*combinatorial chemistry* or *combinatorial synthesis*. The tools
+discussed in this book are also applicable to this process, as some
+guidance on the molecular level can greatly reduce the number of
+"trials" one makes and thus can help focus the search for new materials
+in the combinatorial approach.
+
+@fig-flowchart depicts a rational design "hierarchy" strategy.
+
+![Flowchart showing a hierarchy for rational materials design, based on a concept by D. N. Theodorou. It presents a progression from molecular-scale quantum mechanics through statistical mechanics to larger-scale approaches for predicting material properties.](figures/flowchart){#fig-flowchart width="85%" fig-alt="Vertical flowchart with three colored boxes, read from top to bottom. Chemical constitution feeds into Quantum mechanics (electrons and nuclei), which passes molecular geometry and interaction energy to Statistical mechanics and molecular simulation (atoms and molecules). That box sends molecular details and mechanisms out to the side and passes material properties and constitutive laws to Continuum engineering science (bulk material and devices), which also takes in processing conditions and feeds material morphology back to the simulation box. The final output is product performance. An arrow along the left side indicates increasing length and time scales from top to bottom."}
+
+We see that *quantum mechanics* is the most fundamental step in the
+process, taking information on the chemical constitution of matter and
+yielding the following types of information:
+
+- potential energy of interactions between atoms and molecules as a
+  function of spatial configuration
+
+- molecular geometry resulting from interactions
+
+Given these inputs from quantum mechanics, *statistical mechanics*
+provides a framework for predicting properties. Note, however, that we
+may obtain these inputs from other sources, such as experiment. @tbl-properties lists the kinds of
+properties we can get from statistical mechanics.
+
+```{=latex}
+% Extra space between rows of the property table (PDF only; Ed's request).
+\begingroup\renewcommand{\arraystretch}{1.6}
+```
+
+| Property class | Examples |
+|---|---|
+| Thermodynamic | Phase diagrams, volumetric behavior, heat capacity, solubility, sorption isotherms, surface and interfacial tension |
+| Mechanical | Elastic moduli, toughness, strength |
+| Transport and rheological | Viscosities, diffusion coefficients, thermal conductivities, relaxation times |
+| Chemical | Reaction rate constants, equilibrium constants |
+| Constitutive laws | Laws governing material behavior, such as polymer rheology |
+| Molecular organization and motion | Mechanisms underlying macroscopic behavior; insight for "what if" questions |
+
+: Properties that statistical mechanics can predict. {#tbl-properties tbl-colwidths="[30,70]"}
+
+```{=latex}
+\endgroup
+```
+
+All of these properties are useful in and of themselves. We can compare
+the results of these calculations with experimental measurements to assess
+how well a model does in capturing physical reality. If the models are
+good, we can then use the calculations in a *predictive mode* to help us
+determine properties for systems where experiments are difficult,
+expensive, or impossible. Once the properties of interest are
+determined, we then use *continuum engineering science* to move to
+longer length scales and longer time scales. This enables us to carry
+out calculations necessary for actual materials and/or process design.
+These areas include fields traditionally studied by engineers and
+chemists, including
+
+- thermodynamics
+
+- transport phenomena
+
+- continuum mechanics
+
+- rheology
+
+- chemical and catalytic kinetics
+
+A rational design strategy whereby the input to continuum models is
+derived *completely* from quantum and statistical mechanics does not
+exist, and probably never will completely exist for many areas.
+*However*, parts of this strategy are being developed and used in
+industry. Recent advances have helped make this possible in:
+
+- molecular-based drug design
+
+- coatings
+
+- catalysis
+  
+- energy storage
+
+Many parts of this strategy have been established qualitatively. We
+typically call this "experience" or "insight". The techniques discussed
+in this book will help formalize how we obtain this type of molecular
+insight. In addition to the usefulness in the design process,
+traditional experimental investigations are complemented, enhanced, and
+interpreted through the use of theory and simulations. My main point
+here is that *even for someone who considers themselves to be purely an
+experimentalist*, statistical mechanical methods are important and
+should be considered in your work.
+
+### Thermophysical Property Estimation
+
+Another area where statistical mechanical theory and simulation are
+making a big impact is in the estimation of thermophysical properties.
+This is really a subset of the rational design process mentioned above,
+but it is so important that I want to emphasize its use in a separate
+section. To carry out design calculations, the engineer needs
+thermophysical properties. That is, we need to know heats of formation,
+viscosities, densities, phase diagrams, and a whole host of other
+properties. Many of these properties have been measured and tabulated
+for pure substances. We have much less information regarding mixtures.
+In addition, there are huge gaps in the data outside relatively mild
+laboratory conditions. That is, we often have no information regarding
+thermophysical properties under extreme conditions, because experiments
+in this regime can be very difficult. We are often left no choice but
+to estimate thermophysical properties when performing preliminary
+calculations. (We still must measure many of these properties before a
+final design is carried out, but the ratio of final designs to
+preliminary designs is a small number. Thus, there is a big incentive
+for us to be able to estimate properties with reasonable accuracy in a
+way much cheaper than experiment). The traditional approach is to
+develop models to help us predict properties (or, worse, extrapolate
+existing data, which is a dangerous thing to do). Examples of these models
+include a large number of activity coefficient models or equations of
+state which help us predict vapor-liquid equilibrium behavior. As you
+know, these models don't always work, and typically require some
+experimental data as input.
+
+To make models more predictive, people have developed *group
+contribution* methods. Good examples are the UNIFAC method for
+predicting activity coefficients [@fredenslund1975] and the Joback-Reid
+method for estimating pure-component properties [@joback1987]. While these methods
+sometimes work, sometimes they don't. Is there an alternative?
+
+People have been working on methods whereby *molecular simulations*
+could be used to help predict thermophysical properties of materials. We
+will discuss exactly how this is done later, but the vision is that an
+engineer could access a database and ask for a thermophysical
+property (e.g., the viscosity of a hydrocarbon mixture). If experimental
+data were available, it would be given to the person. If no data exist,
+a simulation could be conducted on the company computer using either
+first-principles or empirical force fields, and an estimate would be
+generated. Recently, active learning methods have been proposed in which
+machine learning, molecular simulation, and experiments are used in
+tandem to estimate properties. Obviously, if your job is to figure out how to do the
+simulations to get the estimate, then you need to know the content of
+this book. However, even if you are just accessing such information, you
+should know how it gets generated so that you can have a better idea of
+its accuracy and the shortcomings of the methods. It is almost certain that advanced AI and machine learning will be used to help with this process, but the underlying physics and chemistry will still be based on the principles of statistical mechanics and molecular simulations.

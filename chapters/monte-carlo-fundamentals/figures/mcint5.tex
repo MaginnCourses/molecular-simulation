@@ -1,0 +1,39 @@
+% Figure 2.7 (fig-mcint5): one configuration of N = 10 particles in a cubic
+% box of side L (30 configurational degrees of freedom). Redrawn in TikZ from
+% the 1997 xfig figure, which showed 12 particles; this version matches the
+% text. Particles are listed back to front so nearer ones are drawn on top.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  edge/.style={line width=0.9pt, black!80},
+  hidden/.style={line width=0.7pt, black!50, dashed}]
+  \def\L{3.6} \def\dx{1.6} \def\dy{1.1}
+  % Point (x,y,z) in box units -> page coordinates (oblique projection)
+  \def\P(#1,#2,#3){({(#1)*\L+(#3)*\dx},{(#2)*\L+(#3)*\dy})}
+  % Hidden back edges
+  \draw[hidden] \P(0,0,1) -- \P(1,0,1);
+  \draw[hidden] \P(0,0,1) -- \P(0,1,1);
+  \draw[hidden] \P(0,0,0) -- \P(0,0,1);
+  % Back faces' visible edges
+  \draw[edge] \P(0,1,1) -- \P(1,1,1) -- \P(1,0,1);
+  % Particles, back (large z) to front
+  \foreach \x/\y/\z in {0.85/0.80/0.9, 0.35/0.20/0.85, 0.20/0.75/0.8,
+                        0.80/0.55/0.7, 0.50/0.50/0.6, 0.15/0.35/0.4,
+                        0.55/0.85/0.3, 0.70/0.20/0.2, 0.30/0.55/0.15,
+                        0.62/0.48/0.05}
+    \shade[ball color=microedge!55!white] \P(\x,\y,\z) circle (0.23);
+  % Front face and the remaining visible edges
+  \draw[edge] \P(0,0,0) rectangle \P(1,1,0);
+  \draw[edge] \P(0,1,0) -- \P(0,1,1);
+  \draw[edge] \P(1,1,0) -- \P(1,1,1);
+  \draw[edge] \P(1,0,0) -- \P(1,0,1);
+  % Labels
+  \node[below] at \P(0.5,0,0) {$L$};
+  \node[right] at \P(1,0.5,1) {$L$};
+  \node[below right] at \P(1,0,0.5) {$L$};
+  \node (n) at \P(0.25,1.35,0.3) {$N = 10$};
+  \draw[pointer] (n) -- \P(0.53,0.87,0.3);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,27 @@
+% Figure 2.4 (fig-mcint2): MC integration samples random points between the
+% limits and evaluates f at each. Redrawn in TikZ from the 1997 xfig figure.
+% The "shot" positions are fixed, so the figure is the same on every build.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[declare function={f(\x)=2.15+0.8/(1+exp(3.5*(\x-2.2)))-0.06*\x;}]
+  \def\xa{1.4} \def\xb{3.7}
+  \draw[guide] (\xa,0) -- (\xa,{f(\xa)});
+  \draw[guide] (\xb,0) -- (\xb,{f(\xb)});
+  \draw[curve] plot[domain=0.8:4.9, samples=80, smooth] (\x,{f(\x)});
+  % Random shots: each picks an x between the limits and evaluates f there
+  \foreach \s in {1.72,1.90,2.06,2.31,2.48,2.74,2.90,3.06,3.24,3.40} {
+    \draw[line width=0.5pt, black!35, densely dotted] (\s,0) -- (\s,{f(\s)});
+    \fill[macroedge] (\s,{f(\s)}) circle (1.6pt);
+    \draw[-{Stealth[length=4pt,width=3.5pt]}, line width=0.7pt, macroedge]
+      (\s,-0.75) -- (\s,-0.08);
+  }
+  \draw[axis] (0,0) -- (5.4,0) node[below] {$x$};
+  \draw[axis] (0,0) -- (0,3.8);
+  \node[left] at (0,2.4) {$f$};
+  \node[below] at (\xa,0) {$x_1$};
+  \node[below] at (\xb,0) {$x_2$};
+  \node[font=\small, text=macroedge] at ({(\xa+\xb)/2},-1.05) {random ``shots''};
+\end{tikzpicture}
+\end{document}

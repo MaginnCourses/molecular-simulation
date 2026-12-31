@@ -1,0 +1,1276 @@
+# Application of Ensemble Theory: Mean Field Theories {#sec-mean-field}
+## Introduction and Motivation
+
+Equilibrium ensembles provide us with a powerful, general formalism for
+deriving thermodynamic properties from molecular--level information. In
+practice, however, *exact, analytical* solution of this formalism is
+impossible for all but the simplest microscopic models. We therefore
+must invoke approximations to arrive at closed--form solutions. Soon we
+will show how to do this for a simple case of a low density gas. The
+approach follows closely from our derivation of the virial for computing
+pressure. In fact, what we will show is how to derive the *virial
+equation of state* for low density gases. It turns out that the virial
+expansion does not converge for higher density gases and liquids, so
+that more clever techniques are required.
+
+As an alternative, we could think about taking our equilibrium ensembles
+and solving for the properties of interest *numerically*. This would
+enable us to use a more detailed model without resorting to simplifying
+assumptions. The second part of the course will focus on these methods.
+Before we do this, however, we should first ask the question: Can we
+make much progress on calculating liquid state thermodynamics with
+analytical theories? The answer is most definitely yes, but there is a
+major difficulty. We need to sum over a very large number of system
+microstates (configurations). That is, we need to know what the
+configurational integral is
+$$Z_{NVT} = \sum_{all\: configs} \exp [-\beta \mathcal{V}(config)]$$ This
+chapter will focus on various ways we can do this through judicious
+approximations.
+
+## Mean Field Approximations
+
+One of the most common assumptions used in analytic theories is the
+*mean field* approximation. The basic idea is to neglect correlations
+between different parts of the system at some level, and thus avoid the
+need to consider a multitude of configurations. There are two common
+strategies.
+
+1.  Define a parameter ("order parameter") that provides a collective
+    description of the configuration (e.g. density, magnetization,
+    concentration). Derive an approximate expression for the Helmholtz
+    or Gibbs energy in terms of the order parameter. Then minimize this
+    free energy to impose equilibrium.
+
+2.  Approximate the system of interacting particles by a system of
+    noninteracting particles, subject to an external field. The field
+    represents the effects of other particles on a given particle (hence
+    the term, "mean field"). Derive the thermodynamics by imposing
+    self--consistency. That is, the response that the mean field elicits
+    from a particle must be consistent with the average state of
+    surrounding particles that shape its value.
+
+We will give a couple of examples, but first a word of caution. The term
+"mean field" is used very loosely to describe a wide range of methods.
+This can result in tremendous confusion, and so you should use the term
+with care. It is better to avoid use of the term altogether, and instead
+refer to the approximation by its name (Bragg--Williams, Debye--Hückel,
+etc.) Having said this, you will notice that I have used the term for
+this section! I do this mainly because other people will use the term,
+so you might as well know what it entails.
+
+We will provide a few examples which demonstrate the use of "mean field"
+approximations. The approach in the first of these methods is based on
+modeling the structure of the fluid as a lattice; we assume structural
+similarity with crystalline solids. Although liquid molecules exhibit
+random motion, experimentally it is known that the molecules generally
+spend most of their time trapped in cages created by the proximity of
+the other molecules. This suggests that such a model, where molecules
+move locally about a particular site, is not as bad an approximation as
+it seems at first glance.
+
+## Regular Solution Theory
+
+We wish to construct a simple model which will help us understand,
+describe, and predict thermodynamic properties of materials. We will use
+the statistical mechanical formalism derived earlier to link the models
+with thermodynamics. The **Regular Solution** model (J. Hildebrand) was
+developed to examine the phase behavior of binary metallic alloys. It
+can also be applied to liquids!
+
+*Lattice Model:*
+
+1.  Atoms are distributed on the sites of a lattice with coordination
+    number $z$ (nearest neighbors).
+
+2.  Sites can be occupied by atoms of substance $A$ or $B$.
+
+3.  No multiple occupancy of sites, and no vacancies allowed.
+
+4.  Energy of the mixture made up only of pairwise, nearest neighbor
+    interactions. These interaction energies are designated
+    $u_{AA},u_{BB},u_{AB}$ for $AA,$$BB,$ and $AB$ interactions,
+    respectively.
+
+![Physical picture of a lattice used in Regular Solution Theory](figures/liquid_lattice.png){#fig-rst height="2in" fig-alt="Physical picture of a lattice used in Regular Solution Theory"}
+
+Consider a binary mixture having $N_A$ atoms of $A$ and $N_B$ atoms of
+$B$ (see @fig-rst). $$N_A + N_B = N$$ Mole fractions
+$$X_A = N_A/N; \: X_B = N_B/N$$ $N_{AA},$ $N_{BB},$ $N_{AB},$ are the
+number of pairs $AA,BB,AB$ associated with atoms that are nearest
+neighbors to one another. Our objective is to derive the thermodynamics
+of mixing. For example, we would like to know what is the phase diagram
+and activity coefficients. That is, we want to know what is
+$g^E(X_A,T)$, the excess molar Gibbs energy.
+
+Note that our lattice model is *incompressible*. We allow no volume
+change upon mixing. $$\Delta V_{mix}= 0$$ Thus, the thermodynamics will
+be pressure independent at given $X_A$ and $T$: $$a^E \equiv g^E$$ The
+molar excess Helmholtz energy will equal the molar Gibbs energy.
+
+We start by defining *counting relations*. Each atom $A$ generates $z$
+pairs of the $AA$ or $AB$ type. Sum over all $A$ and we get $z N_A$
+pairs distributed over 2 $N_{AA}$ and 1 $N_{AB}$ pairs:
+$$
+z N_A = 2 N_{AA} + N_{AB}
+$$ {#eq-bragg1} The factor 2 for $N_{AA}$ arises from the fact that
+each pair $N_{AA}$ is counted twice in the summation, once for each $A$.
+Similarly, $$
+z N_B = 2 N_{BB} + N_{AB}
+$$ {#eq-bragg2} As a check, add eqns
+@eq-bragg1
+and @eq-bragg2: $$
+\frac{1}{2} z (N_A + N_B) = N_{AA} + N_{BB} + N_{AB}
+$$ {#eq-bragg3}
+
+Thus, the total number of pairs ($\frac{1}{2} zN)$ is equal to the sum
+of all pairs. The potential energy of a given configuration is given by
+$$
+E = N_{AA}u_{AA} + N_{BB} u_{BB} + N_{AB} u_{AB}
+$$ {#eq-bragg4} Replace $N_{AA}$ and $N_{BB}$ with the expressions in
+eqns @eq-bragg1 and
+@eq-bragg2
+$$E = \left ( \frac{z N_A - N_{AB}}{2} \right ) u_{AA} + \left ( \frac{z N_B -
+N_{AB}}{2} \right ) u_{BB} + N_{AB} u_{AB}$$ $$
+E = \frac{z N_A}{2} u_{AA} + \frac{z N_B}{2} u_{BB} + N_{AB} \left [ u_{AB} -
+\frac{1}{2} (u_{AA} + u_{BB}) \right ]
+$$ {#eq-bragg5} or $$
+E = E_A + E_B + \frac{1}{z} N_{AB} \omega
+$$ {#eq-bragg6} Note that $E_A \equiv \frac{z N_A}{2} u_{AA}$ is the
+total potential energy of a lattice of pure $A$ atoms, and
+$E_B \equiv \frac{z N_B}{2} u_{BB}$ is the total potential energy of a
+lattice of pure $B$ atoms.
+
+We have defined an *interchange energy* as $$
+\omega = z [u_{AB} - 1/2 (u_{AA} + u_{BB})]
+$$ {#eq-bragg7}
+
+![Representation of the exchange of two unlike atoms, representing the interchange energy](figures/bragg.png){#fig-bragg height="2in" fig-alt="Representation of the exchange of two unlike atoms, representing the interchange energy"}
+
+The total energy change per exchanged atom is $$
+\omega = \frac{2 z u_{AB} - z u_{AA} - zu_{BB}}{2}
+$$ {#eq-bragg8}
+
+Negative deviations from ideality mean $\omega < 0$. That is, unlike
+interactions are *more favorable* than like interactions. On the other
+hand, positive deviations from ideality mean $\omega > o$. That is,
+unlike interactions are *less favorable* than like interactions.
+
+Typically for systems acting through van der Waals forces, cross--terms
+are approximated by the Lorentz--Berthelot combining rule
+$$|u_{AB}| \approx (|u_{AA}| |u_{BB}| )^{1/2}$$ So,
+$$\omega = \frac{z}{2} (|u_{AA}|^{1/2} - |u_{BB}|^{1/2})^2$$
+$$= v^* \left [ \left ( \frac{z}{2 v^*} | u_{AA}|^{1/2} - \frac{z}{2 v^*} |
+u_{BB}|^{1/2} \right ) \right ]$$
+$$= v^* \left [ \left ( \frac{|E_A|}{N_A v^*} \right )^{1/2} - \left (
+\frac{|E_B|}{N_B v^*} \right )^{1/2} \right ]$$
+$$= v^* \left [ \left ( \frac{|E_A|}{V_A} \right )^{1/2} - \left (
+\frac{|E_B|}{V_B} \right )^{1/2} \right ]$$ or
+$$\omega = v^* (\delta_A - \delta_B)^2$$ where $v^*$ is the volume
+associated with an atom; $V_A$ and $V_B$ are the volumes occupied by
+atoms $A$ and $B$, respectively, $|E|/V$ is the cohesive energy density,
+and $\delta$ is the Hildebrand solubility parameter.
+
+We can write the partition function as $$
+Q(N_A,N_B,T) = \sum_{all \: configs} \exp [-\beta E_{config}]
+$$ {#eq-bragg9}
+$$Q(N_A,N_B,T) = \sum_{all \: configs} \exp [-\beta(E_A + E_B +
+\frac{N_{AB}}{z} \omega)]$$ $$
+Q= \sum_{N_{AB}}g(N_A,N_B,N_{AB}) \exp [-\beta(E_A + E_B +
+\frac{N_{AB}}{z} \omega)]
+$$ {#eq-bragg10} where $g(N_A,N_B,N_{AB})$ is the number of
+configurations containing $N_{AB}$ unlike pairs.
+
+At this point, our formulation is exact. To proceed, we need to evaluate
+the partition function. We could attempt to sum over the very many
+configurations *numerically*. That is, we could computationally do a
+simulation of the lattice model. We will discuss this method later. For
+now, we make a somewhat drastic assumption that will enable us to
+develop an analytical solution. The approximation is an example of a
+**mean field approximation**. We assume that, at equilibrium and far
+from critical points, $N_{AB}$ for a macroscopic system will be strongly
+peaked about $<N_{AB}>$, the average value. $$
+Q_{MF} = \sum_{N_{AB}}g(N_A,N_B,N_{AB}) \exp [-\beta(E_A + E_B +
+\frac{<N_{AB}>}{z} \omega)]
+$$ {#eq-bragg11} Note that this assumption *eliminates fluctuations* in
+$N_{AB}$. Now, $\sum_{N_{AB}}g(N_A,N_B,N_{AB})$ equals the total number
+of lattice configurations of $N_A$ $A$ molecules and $N_B$ $B$ molecules
+on a lattice of $N$ sites
+$$\sum_{N_{AB}}g(N_A,N_B,N_{AB}) = \frac{N!}{N_A! N_B!}$$ thus
+$$
+Q_{MF} = \frac{N!}{N_A! N_B!} \exp [-\beta(E_A + E_B +
+\frac{<N_{AB}>}{z} \omega)]
+$$ {#eq-bragg12}
+
+The question we must answer is: What is $<N_{AB}>$???
+
+To proceed, we invoke the Bragg--Williams approximation of *random
+mixing*. This is another mean field approximation. "There is no
+short--ranged order apart from that which follows long--ranged order."
+This gives $$
+<N_{AB}> = N^*_{AB} \equiv N_A z \left ( \frac{N_B}{N} \right )
+$$ {#eq-bragg13} Eqn @eq-bragg13 says that the average number of $AB$ nearest
+neighbor interaction pairs (indicative of short--ranged order) equals
+that from a random mixture (denoted by the $^*$). This equals the number
+of $A$ molecules times the number of lattice sites around an $A$
+molecule times the fraction of lattice sites occupied by $B$ (indicative
+of long--ranged order).
+
+*The Bragg--Williams approximation ignores local composition effects.*
+
+In reality, for $\omega < 0, <N_{AB}>  > N^*_{AB}$. For
+$\omega > 0, <N_{AB}>
+< N^*_{AB}$. Now we have $$
+Q_{MF} = \frac{N!}{N_A! N_B!} \exp[-\beta (E_A + E_B + \frac{N_AN_B}{N} \omega
+) ]
+$$ {#eq-bragg14} We can now derive the thermodynamics of the system from
+eqn @eq-bragg14. $$A(N_A,N_B,T) = -\frac{1}{\beta} \ln Q_{MF}$$
+$$= -k_B T [N \ln N - N - N_A \ln N_A + N_A -N_B \ln N_B + N_B]$$
+$$+ (E_A + E_B + \frac{N_A N_B}{N} \omega)$$
+
+Helmholtz free energy of mixing is given by
+$$\Delta A_{mix}(N_A,N_B,T) =$$
+$$A(N_A,N_B,T) - A_A(N_A,T) - A_B(N_B,T)$$ or
+$$\Delta A_{mix}(N_A,N_B,T) = A(N_A,N_B,T) - E_A - E_B$$ where the last
+two terms arise because $A$ and $B$ molecules are indistinguishable, so
+there are no entropic terms in the pure materials. Divide by $N$ to get
+the molar Helmholtz energy of mixing, $\Delta a_{mix}$:
+$$\Delta a_{mix}(X_A,T) = RT(X_A \ln X_A + X_B \ln X_B) + N_{av} \omega X_A
+X_B$$ $$= \Delta a^{id}_{mix} + \omega^\prime X_A X_B$$
+
+Defining the excess free energy, we finally obtain $$
+a^E(X_A,T) = g^E(X_A,T) = \omega^\prime X_A X_B
+$$ {#eq-bragg15}
+
+Let's emphasize a few points. First, the excess Gibbs energy is purely
+enthalpic. That is,
+$$h^E(X_A,T) = \frac{\partial (g^E/T)}{\partial(1/T)} = \omega^\prime X_A
+X_B$$ thus $$s^E = \frac{h^E - g^E}{T} = 0$$ Physically, this means
+there is no deviation from a random organization of molecules allowed,
+which follows from the assumptions of the model. Second, the solution is
+*regular* (hence the name of the theory): $s^E =
+0$, $v^E = 0$. The activity coefficients can be represented by the
+two--suffix Margules model $$\ln \gamma_A = \frac{\omega}{k_B T} X_B^2$$
+$$\ln \gamma_B = \frac{\omega}{k_B T} X_A^2$$
+
+Thus the phase diagram for the case when ($\omega > 0$ will look
+qualitatively like that shown in
+@fig-ucst
+
+![regular Solution Theory phase diagram](figures/ucst.png){#fig-ucst height="2in" fig-alt="regular Solution Theory phase diagram"}
+
+The phase diagram is symmetric with UCST at $\omega/(k_B T) = 2$
+
+The activity coefficients at infinite dilution are given by
+$$\ln \gamma_B^\infty = \frac{\omega}{k_B T}$$
+$$\left ( \frac{\partial \ln \gamma_B}{\partial x_B} \right )_{X_B
+\rightarrow 0} = -\frac{2 \omega}{k_B T}$$ or for this model we have
+$$\left ( \frac{\partial \ln \gamma_B}{\partial x_B} \right )_{X_B
+\rightarrow 0} = -2 \ln \gamma_B^\infty = \epsilon^B_B$$ where
+$\epsilon^B_B$ is the self--interaction coefficient. It is a measure of
+how the increase in the concentration of $B$ effects the activity
+coefficient of $B$. We can test the model by seeing how well this last
+expression holds up for real alloys (see Lupis, *Chemical Thermodynamics
+of Materials*). The results are surprisingly good.
+
+## Quasi--Chemical Approximation
+
+Can we do better than the regular solution model? The Quasi--Chemical
+Approximation was introduced by Guggenheim [^mf-1] to provide a more
+realistic representation of the degeneracy factor, $g$. The random
+distribution of atoms in the Regular Solution theory is termed the
+*zeroth approximation* by Guggenheim. Guggenheim termed his new estimate
+of $g$ the *first approximation*. The method is commonly known as the
+Quasi--Chemical Approximation (QCA) because it implies an equation which
+corresponds to a chemical reaction. The goal is to *take into account
+local composition effects*.
+
+### QCA Assumptions
+
+1.  Again, atoms are assumed to reside on a lattice. As we mentioned
+    before, this is questionable for liquids, although far from critical
+    points, the short--range order of liquids supports this assumption
+    to some extent.
+
+2.  In calculating energy, only the chemical contribution is taken into
+    account. Thus, the only source of excess entropy is of a
+    configurational nature. Since this represents a deviation from
+    complete randomness, the sign of excess entropy must always be
+    negative. (This is contrary to experiment).
+
+3.  Only the influence of nearest neighbors is taken into account, and
+    pairwise interactions are assumed.
+
+4.  Atoms $A$ and $B$ are of similar size and occupy the same kind of
+    sites.
+
+### Outline of QCA Derivation
+
+In the following, we sketch out an outline of the QCA approach. The goal
+is to develop a better expression for $g$ that doesn't assume a random
+mixture of $A$ and $B$. Using the expression for $g$, we would then like
+to determine the maximal value of the term
+$$g \exp [ -\beta (E_A + E_B + \frac{N_{AB}}{z} \omega) ]$$ and the
+corresponding value of $N_{AB}$ Having done this, we can substitute the
+maximum term for the partition function; again, this is the maximum term
+approximation, valid in the thermodynamic limit far from critical
+points.
+
+To begin, we start with the exact partition function from Regular
+Solution theory:
+$$Q = \sum_{N_{AB}} g \exp [-\beta (E_A + E_B + \frac{N_{AB}}{z} \omega)]$$
+We now seek a better approximation for g. Instead of assuming a random
+distribution of atoms, we now assume a random distribution of *pairs*
+$AA$, $AB$, $BA$, and $BB$. This cuts off correlations at a higher level
+than the Regular Solution model.
+$$g_1 = \frac{ (N_{AA} + N_{BB} + N_{AB})!}{ N_{AA}! + N_{BB}! + 
+\left ( \frac{N_{AB}}{2} \right )! \left ( \frac{N_{AB}}{2} \right )!}$$
+$$
+= \frac{(1/2) z (N_A + N_B) !}{N_{AA}! N_{BB}! [(N_{AB}/2)!]^2}
+$$ {#eq-qc-1}
+
+The numerator in eqn @eq-qc-1 is the total number of pairs, while the denominator
+is the different types of pairs. $[(N_{AB}/2)!]^2$ results from
+$N_{AB}, N_{BA}$ pairs, and the $2$ comes from need to avoid double
+counting. A completely random distribution of $AA$, $AB$, $BA$, and $BB$
+pairs *overestimates* the degeneracy factor, because different pairs
+cannot truly be distributed at random (see
+@fig-qc-pairs).
+
+![Schematic of why pairs cannot be truly placed randomly on the lattice for the Quasi-Chemical Approximation](figures/qc_pair.png){#fig-qc-pairs height="2in" fig-alt="Schematic of why pairs cannot be truly placed randomly on the lattice for the Quasi-Chemical Approximation"}
+
+To account for this overestimation, we write $$
+g = h(N_A,N_B) g_1
+$$ {#eq-qc-2} where $h$ is a correction factor for the over counting.
+We assume $h$ is independent of $N_{AA}$, $N_{AB}$, and $N_{BB}$, but
+dependent on $N_A$ and $N_B$. The question now is: How do we find $h$?
+We know $g$ in the case of a random distribution $$
+g^* = \frac{ (N_A + N_B)!}{N_A! N_B!}
+$$ {#eq-qc-3} where the $*$ signifies a random distribution of atoms.
+Eqn @eq-qc-2
+should still hold in the case of a random distribution of atoms, so we
+write $$
+g^* = h \frac{ (1/2) z (N_A + N_B)!}{N^*_{AA}! N^*_{BB}! [(N^*_{AB}/2)!]^2}
+$$ {#eq-qc-4} We then immediately solve for $h$: $$
+h = \frac{(N_A + N_B)!}{N_A!N_B!} \frac{ N^*_{AA}! N^*_{BB}!
+[(N^*_{AB}/2)!]^2}{ (1/2) z (N_A + N_B)!}
+$$ {#eq-qc-5} But recall that $$N^*_{AB} = \frac{z N_A N_B}{N}$$ and
+that $$z N_A = 2 N_{AA} + N_{AB}$$
+$$N^*_{AA} = (1/2) z N_A - (1/2) N^*_{AB}$$ Similarly,
+$$N^*_{BB} = (1/2) z N_B - (1/2) N^*_{AB}$$ Thus we get the full
+expression for $g$ from $$
+g = \frac{(N_A + N_B)!}{N_A! N_B!} \frac{ 
+(1/2 z N_A - 1/2 N^*_{AB})! (1/2 z N_B - 1/2 N^*_{AB})! [(N^*_{AB}/2)!]^2}  
+{(1/2 z N_A - 1/2 N_{AB})! (1/2 z N_B - 1/2 N_{AB})! [(N_{AB}/2)!]^2}
+$$ {#eq-qc-6}
+
+Note that $g$ is now expressed solely in terms of constants and
+$N_{AB}$. To proceed, we search for the value $<N_{AB}>$ that maximizes
+the partition function term
+$$g \exp [-\beta (E_A + E_B + \frac{N_AB}{z} \omega)]$$ and for the
+associated values of $<N_{AA}>$ and $<N_{BB}>$. The result, after some
+mathematical manipulation, is $$
+\frac{ (1/2 <N_{AB}>)^2}{<N_{AA}> <N_{BB}>} = \exp \left ( - \frac{2 \beta
+\omega}{z} \right )
+$$ {#eq-qc-7}
+
+Look at the form of eqn @eq-qc-7: It can be viewed as the condition for chemical
+equilibrium for the reaction $$AA + BB \rightleftharpoons AB + BA$$
+$$K = e^{-\Delta G^o/RT}$$ where "$\Delta G^o$" is given by
+$$\Delta G^o = N_{Avo}(2 \omega - u_{AA} - u_{BB}) = \frac{2}{z} \omega
+N_{Avo}$$ This is the origin of the name "Quasi--Chemical"
+Approximation.
+
+One can derive an expression for the mixture thermodynamics
+$$G^E = \left ( \frac{N^*_{AB} \omega}{z} \right ) +$$
+$$
+RT \left ( 
+N^*_{AA} \ln \frac{<N_{AA}>}{N^*_{AA}} + 
+N^*_{BB} \ln \frac{<N_{BB}>}{N^*_{BB}} + 
+N^*_{AB} \ln \frac{<N_{AB}>}{N^*_{AB}} \right )
+$$ {#eq-qc-8} where the first term is the Regular Solution Theory
+result, and the second term is a "correction" factor that accounts for
+local composition effects. It turns out that a closed, analytical form
+for $G^E$ in terms of $X_B$ is not obtainable. However, we can write a
+series expansion to get an approximate expression for $G^E$ and
+$\ln \gamma_A$ in terms of $X_B$ [^mf-2].
+$$G^E/RT = \frac{1}{2} z X_B \ln (1 + \lambda) - \frac{1}{2} z \lambda X^2_B +$$
+$$
+\frac{1}{2} z \lambda^2 X^3_B - z \lambda^2 (\frac{1}{4} + \frac{5}{3}
+\lambda)X^4_B + O(X^5_B)
+$$ {#eq-qc-9} $$
+\ln \gamma_A = \frac{1}{2} z \lambda X_B^2 - z \lambda^2 X_B^3 + \frac{3}{4} z
+\lambda^2 (1 + \frac{20}{3} \lambda) X_B^4 + O(X^5_B)
+$$ {#eq-qc-10} where $$\lambda = e^{2 \beta \omega / z} - 1$$
+
+How well does the model work? For a nearly ideal solution, QCA and RST
+give identical results. In the RST, $z$ and $\omega$ are grouped to form
+a single parameter that is typically adjusted to fit experimental data.
+$z$ ranges for most liquids from 8 to 12. In the QCA, the parameters $z$
+and $\omega$ are specified separately; the additional parameter helps
+fit a wider range of data! (This is not surprising: if you want a better
+model, one way to do it is to add more parameters!)
+
+## van der Waals Equation of State
+
+We will now demonstrate another "mean field" theory that most of you are
+familiar with: the van der Waals equation of state. We will follow
+closely the original derivation given by van der Waals[^mf-3].
+
+We start with the thermodynamic relation $$
+P = -\left (\frac{\partial A}{\partial V} \right )_{T,N} = k_B T \left (
+\frac{\partial \ln Z}{\partial V} \right )_{T,N}
+$$ {#eq-vdw1} where $$
+Z(N,V,T) = \int \exp [-\beta \mathcal{V}(\vect{r}_1, \cdots, \vect{r}_N) ] d\vect{r}_1 \cdots \vect{r}_N
+$$ {#eq-vdw2} Now, make the pairwise additivity approximation for
+potentials $$
+\mathcal{V}(\vect{r}_1, \cdots, \vect{r}_N) = \sum_{i=1}^{N} \sum_{j=i+1}^N \mathcal{V}_{pair} (|\vect{r}_i - \vect{r}_j|) \equiv \sum_{i < j} \mathcal{V}_{pair}(r_{ij})
+$$ {#eq-vdw3}
+
+At this point, van der Waals assumed something about intermolecular
+interactions that turned out to be extremely insightful. Namely, he
+assumed that pair potentials consist of a harshly repulsive and a smooth
+attractive part (see
+@fig-vdw-potential). He then assumed that *fluid structure
+governed mainly by harsh repulsive forces*. This is a good
+approximation!
+
+![Representation of the type of potential envisioned by van der Waals](figures/vdw_potential.png){#fig-vdw-potential height="2in" fig-alt="Representation of the type of potential envisioned by van der Waals"}
+
+The form of the potential considered for the derivation of van der Waals
+equation of state has the following form $$
+\mathcal{V}_{pair} = \begin{cases}
+\mathcal{V}_{pair}^{rep}(r) = \infty, & if r\leq \sigma \\
+\mathcal{V}_{pair}^{att}(r), & r > \sigma.
+\end{cases}
+$$ which is shown schematically in
+@fig-vdw-potential. A physical picture of how molecules
+interact in this way is shown in
+@fig-vdw-hardsphere. The "excluded volume" is shown as the
+dashed line; it represents the region inaccessible to the centers of
+other molecules, and is a sphere of radius $\sigma$ centered on the
+center of each molecule.
+
+![Schematic of a hard sphere with excluded volume](figures/vdw_hardsphere.png){#fig-vdw-hardsphere height="2in" fig-alt="Schematic of a hard sphere with excluded volume"}
+
+We now write for the configurational integral $$
+Z(N,V,T) = \int \exp[-\beta \mathcal{V}^{rep}(\vect{r}_1, \cdots, \vect{r}_N)] \exp
+[-\beta \mathcal{V}^{att}(\vect{r}_1, \cdots, \vect{r}_N)] d\vect{r}_1 \cdots \vect{r}_N
+$$ {#eq-vdw4} where we have used shorthand notation for
+$\mathcal{V}^{rep}$ and $\mathcal{V}^{att}$; these are still given by pairwise sums as in eqn
+@eq-vdw3. We
+need to eliminate the need to sum over all pairs and all configurations
+in eqn @eq-vdw4. Here, we make an approximation that can again be
+termed a *mean field approximation*. We substitute for the
+configurational dependent term
+$\mathcal{V}^{att}(\vect{r}_1, \cdots, \vect{r}_N)$ an average term
+$$
+\mathcal{V}^{att}(\vect{r}_1, \cdots, \vect{r}_N) = \mathcal{V}_{MF}^{att} =
+\frac{1}{2} \sum_{i=1}^N \mathcal{V}_{MF, i}^{att}
+$$ {#eq-vdw5} where the $1/2$ corrects for double counting of
+pairwise attractive interactions, and $\mathcal{V}_{MF,i}^{att}$ is the
+attractive mean potential energy felt by molecule $i$ due to its
+interactions with all other molecules in the system.
+
+How does one go about calculating $\mathcal{V}_{MF,i}^{att}$? We consider
+centers of all other molecules as constituting a "smeared" background of
+uniform density $\rho$ at all distances $\sigma \leq r <
+\infty$. This *ignores* any two body correlations at distances $r \geq
+\sigma$. Physically, we can envision the system as looking something
+like @fig-vdw-meanfield.
+
+![Representation of a mean field used in the van der Waals equation. The fluctuating environment is “smeared out”, as represented by the gray background](figures/vdw_meanfield.png){#fig-vdw-meanfield height="2in" fig-alt="Representation of a mean field used in the van der Waals equation. The fluctuating environment is “smeared out”, as represented by the gray background"}
+
+Using this approximation, we can now write $$
+\mathcal{V}_{MF,i}^{att} = \int_\sigma^\infty 4 \pi r^2 \: dr \rho \mathcal{V}^{att}_{pair}(r)
+$$ {#eq-vdw6} where $4 \pi r^2 \: dr \rho$ is the number of molecules
+in a spherical shell between $r$ and $dr$ from the center of molecule
+$i$. From this, we can write a mean field expression for the
+configurational integral $$
+Z(N,V,T) = \exp [-\frac{\beta N}{2} \int_\sigma^\infty 4 \pi r^2 dr \rho \mathcal{V}^{att}_{pair}(r)] \int \exp [-\beta \mathcal{V}^{rep}(\vect{r}_1, \cdots, \vect{r}_N)] d\vect{r}_1 \cdots \vect{r}_N
+$$ {#eq-vdw7} or $$
+Z(N,V,T) = Z^{att}(N,V,T) \times Z^{rep}(N,V)
+$$ {#eq-vdw8} where $$
+Z^{att}(N,V,T) = \exp \left [ -\beta \frac{N^2}{V} 2\pi \int_\sigma^\infty
+\mathcal{V}^{att}_{pair}(r) r^2 dr \right ]
+$$ {#eq-vdw9} and $$
+Z^{rep}(N,V) = \int \exp [-\beta \mathcal{V}^{rep}(\vect{r}_1, \cdots, \vect{r}_N)] d\vect{r}_1 \cdots \vect{r}_N
+$$ {#eq-vdw10} But notice in eqn
+@eq-vdw10
+that the integrand will always be either zero (for overlapping
+configurations) or 1 (for non--overlapping configurations. Thus we may
+write $$
+Z^{rep}(N,V) = \int_{non-overlap} d\vect{r}_1 \cdots d \vect{r}_N
+$$ {#eq-vdw11} where the integral over non-overlap means we integrate
+over all non-overlapping configurations of $N$ hard spheres in volume
+$V$. There is no temperature dependence of this integral.
+
+We are now left with a major problem. How do we evaluate the integral in
+eqn @eq-vdw11? We can make an approximation for $Z^{rep}(N,V)$.
+We assume that $Z^{rep}$ can be written as a product of free volumes,
+available for the addition of the 1st, 2nd, \..., Nth particle:
+$$
+Z^{rep}(N,V) = \int d\vect{r}_1 
+\frac{\int_{NO} d\vect{r}_1 d \vect{r}_2}{\int d\vect{r}_1}
+\frac{\int_{NO} d\vect{r}_1 d \vect{r}_2 d \vect{r}_3}{\int_{NO} 
+d\vect{r}_1  d\vect{r}_2} \frac{\cdots}{\cdots}
+\frac{\int_{NO} d\vect{r}_1 d \vect{r}_2 \cdots d \vect{r}_N}{\int_{NO} d\vect{r}_1  d\vect{r}_2 \cdots d\vect{r}_{N-1}}
+$$ {#eq-vdw12} where the integrals $\int_{NO}$ represent integrations
+in which there is no overlap of molecules. Eqn
+@eq-vdw12 can
+be more compactly written as $$
+Z^{rep}(N,V) = V_f^{(1)} \times V_f^{(2)} \times V_f^{(3)} \times \cdots
+V^{(N)}_f = \prod_{i=1}^N V_f^{(i)}
+$$ {#eq-vdw13} where $V_f^{(i)}$ is the volume available for adding
+the center of the $i$th hard sphere into a non--overlapping
+configuration of $(i-1)$ hard spheres in a total volume $V$ so that a
+non--overlapping configuration of $i$ hard spheres is created, averaged
+over all possible non--overlapping configurations of $(i-1)$ hard
+spheres.
+
+To demonstrate this idea, consider
+@fig-vdw-volume-available.
+
+![Shaded region is the volume accessible for atom 5 to be placed in the volume V](figures/vdw_volume_available.png){#fig-vdw-volume-available height="2in" fig-alt="Shaded region is the volume accessible for atom 5 to be placed in the volume V"}
+
+$V^{(5)}_f$ is the volume of the shaded region (inside $V$, outside all
+excluded volumes) averaged over all non--overlapping configurations of
+1,2,3,4.
+
+Now, let $V_e = \frac{4}{3} \pi \sigma^3$ be the excluded volume of one
+sphere. We can determine the exact values of $V^{(1)}_f$ and
+$V^{(2)}_f$: $$V^{(1)}_f = V$$ $$V^{(2)}_f = V-V_e$$ van der Waals made
+the following approximation: $$
+V^{(i)}_f = V-(i-1)V_e
+$$ {#eq-vdw14} The approximation in eqn
+@eq-vdw14
+obviously underestimates $V^{(i)}_f$; it fails to recognize that the
+excluded volume of spheres 1,2,\...,i-1 may actually *overlap*.
+
+![Representation of why the van der Waals estimate of accessible volume for atom i is too small. Atoms can have overlap of excluded volume regions if densities are high enough](figures/vdw_volume_overlap.png){#fig-vdw-volume-overlap height="2in" fig-alt="Representation of why the van der Waals estimate of accessible volume for atom i is too small. Atoms can have overlap of excluded volume regions if densities are high enough"}
+
+This can be easily seen in
+@fig-vdw-volume-overlap, where for this example the volume
+available to the third particle is greater than $V-2V_e$. This
+approximation also ignores three--body and higher correlations between
+particles. Despite the limitations, the approximation is a good one at
+low to moderate densities, where there are few overlaps. This condition
+can be quantified as $$
+N V_e \ll V
+$$ {#eq-vdw15} or equivalently, $$\rho V_e \ll 1$$
+
+Assuming that the condition in eqn
+@eq-vdw15 is
+met in our analysis, we then proceed by combining eqns
+@eq-vdw13 and
+@eq-vdw15 to
+get $$
+Z^{rep}(N,V) = \prod_{i=1}^N [V - (i-1)V_e] = V^N \prod_{i=1}^N
+[1-(i-1)\frac{V_e}{V}]
+$$ {#eq-vdw16} or $$
+\frac{Z^{rep}(N,V)}{V^N} = [1 - \frac{V_e}{V}] [1 - 2\frac{V_e}{V}] \cdots [1
+- (N-1)\frac{V_e}{V}]
+$$ {#eq-vdw17}
+
+Using our approximation in eqn
+@eq-vdw15, we
+can expand the product in the last equation and retain only the first
+order term in $V_e/V$:
+$$\frac{Z^{rep}(N,V)}{V^N} \approx 1 - [\frac{V_e}{V} + 2\frac{V_e}{V} +
+\cdots + (N-1) \frac{V_e}{V}]$$
+$$= 1 - \frac{V_e}{V} [1 + 2 + \cdots + (N-1)] = 1 - \frac{V_e}{V}
+\frac{(N-1)N}{2}$$ $$
+\approx 1 - \frac{V_e}{V} \frac{N^2}{2} = 1 - \frac{N V_e}{2 V} N \approx
+\left ( 1 - \frac{N V_e}{2 V} \right )^N
+$$ {#eq-vdw18} The last substitution is again justified by eqn
+@eq-vdw15.
+
+Our final result for $Z^{rep}$ an now be written $$
+Z^{rep}(N,V) = V^N \left ( 1 - \frac{N V_e}{2 V} \right )^N = V^N \left ( 1 -
+\frac{N}{V} \frac{2}{3} \pi \sigma^3 \right )^N
+$$ {#eq-vdw19}
+
+Let us now introduce the following notation. $$
+a = -2 \pi N^2_{Avo} \int_\sigma^\infty \mathcal{V}^{att}_{pair} (r) r^2 dr
+$$ {#eq-vdw20} $$
+b = N_{Avo} \frac{2}{3} \pi \sigma^3 = N_{Avo} 4 V_{HS} = N_{Avo}
+\frac{V_e}{2}
+$$ {#eq-vdw21} where $V_{HS}$ is the molecular hard sphere volume,
+$N_{Avo}$ is Avagadro's number and $V_e$ is the molecular excluded
+volume. Finally, we can write for the configurational integral
+$$
+Z(N,V,T) = \exp\left ( +\beta a \frac{N^2}{V N^2_{Avo}}\right ) V^N \left ( 1
+- \frac{N b}{V N_{avo}} \right )^N
+$$ {#eq-vdw22} or $$
+\ln Z(N,V,T) = \frac{1}{k_B T} a \frac{N^2}{V N_{avo}} + N \ln V + N \ln \left
+( 1 - \frac{N b}{V N_{Avo}} \right )
+$$ {#eq-vdw23}
+
+Recall that when we started the derivation, we related the pressure to
+$\ln
+Z$:
+$$P = k_B T \left ( \frac{\partial \ln Z}{\partial V} \right )_{T,N}$$
+so $$
+P = k_B T \left ( \frac{N}{V} + \frac{N^2 b }{V^2 N_{Avo}} \frac{1}{(1 -
+\frac{N b}{V N_{Avo}})} - \frac{1}{k_B T} a \frac{N^2}{V^2 N^2_{Avo}} \right )
+$$ {#eq-vdw24} Recognizing that the molar volume of the fluid is just
+$v = \frac{V
+N_{Avo}}{N}$, we obtain from our last expression
+$$P = RT \left ( \frac{1}{v} + \frac{b}{v^2} \frac{1}{(1 - \frac{b}{v})} \right
+) - \frac{a}{v^2}$$
+$$= \frac{RT}{v} \times \frac{1}{(1 - \frac{b}{v})} - \frac{a}{v^2} =
+\frac{RT}{v-b} - \frac{a}{v^2}$$ or finally $$
+( P + \frac{1}{v^2}) \left( v - b \right ) = RT
+$$ {#eq-vdw-eos}
+
+This is the result we sought: @eq-vdw-eos is the van der Waals equation of state!
+
+**A few comments:**
+
+- The van der Waals equation of state is inexact, and we've seen which
+  approximations have made it inexact. Nevertheless, the van der Waals
+  equation unified all experimental knowledge of fluid behavior at the
+  time of its development by
+
+  - accounting for deviations from the ideal gas law
+
+  - predicting gas--liquid equilibrium and the existence of a critical
+    point
+
+  - providing support for the molecular hypothesis
+
+- A major contribution of van der Waals was introducing the concepts of
+  *short--range repulsive* and *long--range attractive* forces between
+  molecules. Also, the idea that the *structure* of a fluid is
+  determined to a large extent by the repulsive forces was very
+  important. In a sense, van der Waals introduced the first perturbation
+  theory, using the hard sphere fluid as a reference fluid.
+
+- Much more accurate equations of state exist today for hard sphere
+  fluids than the one obtained from van der Waals's equation (i.e.
+  $a = 0$). However, this equation forms the basis of most subsequent
+  cubic equations of state. Clearly, van der Waals wrote a very nice PhD
+  thesis!
+
+## Solids: Einstein Model
+
+We can apply lattice models to solids as well as liquids. In the
+*Einstein model* of a solid, a crystal is considered to consist of a
+lattice of regularly spaced sites. Each atom in the crystal is confined
+to a "cage" centered on the lattice site. This confinement is due to
+repulsive forces between neighbors, which are also kept at their lattice
+sites. Physically, the crystal can be envisioned as consisting of an
+array of atoms, all connected to nearest neighbors with stiff springs.
+We can envision this as is shown in
+@fig-einstein-springs.
+
+![Schematic of the Einstein model for a solid. Atoms are fixed about lattice points with harmonic potentials.](figures/einstein_springs.png){#fig-einstein-springs height="2in" fig-alt="Schematic of the Einstein model for a solid. Atoms are fixed about lattice points with harmonic potentials."}
+
+Other assumptions of the model include:
+
+1.  Vibrations of atoms about their lattice points are independent of
+    neighboring atoms.
+
+2.  Potential field for an atom is found by fixing all other atoms to
+    their lattice sites. Thus, each atom feels a *mean field* potential
+    rather than a fluctuating potential. (This is also a "mean field"
+    model!)
+
+3.  Vibrations are small.
+
+The mean field potential looks like that shown in
+@fig-einstein-potential
+
+![Example of what the potential energy of an atom looks like as a function of lateral position in the Einstein model. Neighboring atoms are fixed about their respective lattice sites.](figures/einstein_potential.png){#fig-einstein-potential height="2in" fig-alt="Example of what the potential energy of an atom looks like as a function of lateral position in the Einstein model. Neighboring atoms are fixed about their respective lattice sites."}
+
+The resulting partition function can be determined analytically, and is
+(see Rowley for derivation details): $$
+Q = \frac{ e^{-\frac{N \beta U_0}{2}} e^{-\frac{3 N \Theta}{2 T}} }
+{(1 - e^{-\frac{\Theta}{T}} )^{3N}}
+$$ where $U_0$ is the potential between neighboring atoms
+and $\Theta$ is a characteristic vibrational temperature,
+$\Theta = \frac{h \nu}{k_B}$. We already know that, given $Q$, we can
+calculate all the thermodynamic quantities we wish ($A$, $U$, $S$).
+Importantly, knowledge of the partition function allows us to estimate
+$C_v$ $$
+C_v = 3 N k_B \left ( \frac{\Theta}{T} \right )^2 \frac{ e^{\Theta/T} }
+{ \left ( e^{\Theta/T} - 1 \right )^2}
+$$ {#eq-cv-einstein} Eqn
+@eq-cv-einstein gives good results in the limit of high $T$,
+but $C_v$ approaches zero too quickly in the limit of $T \rightarrow 0$.
+The weakness of the Einstein model stems from the mean field treatment
+we have assumed. In reality, we need to treat coupling of the modes of
+the solid. There are other more complicated models which attempt to take
+this into account, but we will not go into the details of these models.
+
+## Adsorption: Lattice Gas Models
+
+Adsorption of gas molecules onto fixed sites on a surface can also be
+modeled using a lattice approach. The process of adsorption can be
+envisioned as shown in
+@fig-surface-adsorption.
+
+![Schematic of an atom adsorbing from the gas phase onto well–defined surface sites.](figures/surface_adsorption.png){#fig-surface-adsorption height="2in" fig-alt="Schematic of an atom adsorbing from the gas phase onto well–defined surface sites."}
+
+In this section, we will derive the BET adsorption isotherm using the
+methods we've developed. We will then show how the Langmuir isotherm is
+a special case of this model. The BET isotherm is named after the
+authors of a paper describing the isotherm. See: Brunauer, S.; Emmett,
+P. H.; Teller, E. *J. Am. Chem. Soc.*, **60**, *309*, (1938). The Teller
+that forms the "T" in BET is the very same Edward Teller who advocated
+the development of the hydrogen bomb. We will run across his name again
+when discussing Metropolis Monte Carlo\...
+
+The system we are interested in consists of gas molecules adsorbing on a
+surface. We want to account for the fact that *multiple layers* can be
+formed. By definition, an isotherm is simply an expression for the
+adsorbed amount as a function of ambient gas pressure at a given
+temperature. Before going it to the derivation, we should point out the
+usefulness of the BET isotherm model. All practically important
+adsorbents and heterogeneous catalysts are porous solids. A key
+parameter in characterizing them is the *specific surface area*. The
+surface areas of practical materials are huge (several hundred $m^2/g$
+is common). How does one measure this?
+
+If the physical adsorption capacity of a material were limited to a
+closed--packed monolayer, determination of the saturation limit from an
+experimental isotherm with a molecule of known size would provide a
+simple, straightforward way of estimating the specific surface area. The
+problem is that chemisorption sites are widely spaced in most materials,
+so the saturation limit bears little relation to the surface area. Also,
+physical adsorption generally involves *multilayer adsorption*. The
+formation of the second and subsequent layers begins at pressures well
+below that required for a complete monolayer; it is not obvious how one
+extracts surface area from an isotherm.
+
+Brunauer, Emmett, and Teller developed a simple model for multilayer
+adsorption that can be used to extract monolayer capacity and hence
+surface areas. Thus, we see one of the important roles of theory: it
+helps us interpret and make sense of experimental data.
+
+The BET isotherm has the following form $$
+\frac{c}{c_m} = \frac{b \left ( \frac{P}{P_s} \right )}{\left ( 1 -
+\frac{P}{P_s} \right ) \left ( 1 - \frac{P}{P_s} + b \frac{P}{P_s} \right ) }
+$$ {#eq-bet1} for $P < P_S$. The symbols have the following meanings:
+
+- $c$: adsorbed amount per unit mass sorbent, mol/g.
+
+- $c_m$: adsorbed amount that would correspond to full coverage of the
+  surface by a *monolayer*.
+
+- $P$: gas phase pressure.
+
+- $P_s$: vapor pressure of saturated liquid sorbate at the prevailing
+  temperature.
+
+In general, the isotherm looks like that shown in
+@fig-bet.
+
+![Typical shape (type II) of the BET isotherm.](figures/bet.png){#fig-bet height="2in" fig-alt="Typical shape (type II) of the BET isotherm."}
+
+Isotherms are assigned to different "types" according to their shape.
+The BET isotherm is a type II in the Brunauer classification.
+Measurements are typically performed using a nonpolar gas (N$_2$, Ar) at
+liquid nitrogen temperatures, over a range of pressures
+0.005 $< \frac{P}{P_s} <$ 0.35. Experimental results are plotted in the
+form $\frac{P}{c (P_s - P)}$ vs $\frac{P}{P_s}$. According to the BET
+isotherm, the plot should be linear.
+$$\frac{P}{c (P_s - P)} = \frac{1}{c_m b} \left [ \left ( b-1 \right ) \left
+(\frac{P}{P_s} \right ) + 1 \right ]$$ We obtain $c_m$ and $b$ from the
+slope and intercept. By knowing the size of the adsorbate (i.e. surface
+area occupied by it), we can translate $c_m$ (mol sorbate / g sorbent)
+into a specific surface area (cm$^2$ internal + external surface / g
+sorbent). Absolute specific surface areas can be determined to within
+20% by this method. The BET method is a rather standard analytical
+technique these days.
+
+What assumption go into the model?
+
+1.  The surface consists of an array of $B$ identical adsorption sites.
+
+2.  Gas molecules can adsorb directly on the surface to form the first
+    layer. Gas molecules can also adsorb on top of already adsorbed
+    molecules, to form layers 2, $\cdots$, $n$. For now, we assume up to
+    $n$ layers can be formed.
+
+3.  There are no lateral interaction between molecules in layer 1, apart
+    from the requirement that no two molecules can occupy the same
+    sorption site. In the statistical mechanical formulation, all
+    molecules in the first layer can be modeled as independent entities,
+    each with its own partition function $q_1$.
+
+4.  Molecules in layers 2,$\dots$,n form a phase which is similar to a
+    saturated liquid at temperature $T$. They also can be treated in the
+    formulation as independent entities, each with its own partition
+    function $q_L$. The quantity $q_L$ is the same for all layers
+    2,$\cdots$,n.
+
+5.  The pressure is sufficiently low that the gas phase can be treated
+    as ideal. If the sorbate molecules have internal structure, they are
+    characterized by an internal partition function $q^{int}_G$.
+
+Physically, our adsorbing fluid looks like that shown in
+@fig-bet-layer.
+
+![Representation of fluid layers in the BET model.](figures/bet_layer.png){#fig-bet-layer height="2in" fig-alt="Representation of fluid layers in the BET model."}
+
+To derive the isotherm, we start from the grand canonical ensemble. It
+turns out that this ensemble is most convenient for sorption
+applications, because it naturally allows the number of molecules in a
+system to fluctuate but fixes chemical potential. This is analogous to a
+sorption experiment, where pressure is fixed (i.e. chemical potential)
+and the resulting number of molecules (i.e. loading) is recorded. Let
+the gas chemical potential be $\mu$. Given this, for a gas that can have
+internal structure, we can write
+$$\mu = k_B T \ln \left ( \frac{\rho_G \Lambda^3}{q^{int}_G} \right ) = k_B T
+\ln \left ( \frac{P \Lambda^3}{k_B T q^{int}_G} \right )$$ The inclusion
+of $P$ comes from the ideal gas law, and allows us to connect the
+chemical potential with the gas pressure. By virtue of phase
+equilibrium, the chemical potential must be $\mu$ throughout the
+*adsorbed* phase.
+
+Let us now focus on the section of the surface containing $B$ sites. The
+adsorbed phase is characterized by a given spatial extent ($B,n$),
+chemical potential, $\mu$, and temperature $T$. We can write a partition
+function for the first adsorbed layer, which we call $q_1$. Three
+contributions go into $q_1$:
+
+1.  Potential energy of adsorptive (surface-molecule) interaction.
+
+2.  For molecules with internal structure, contributions from
+    vibrational motion of bonds and bond angles, plus torsional and
+    rotational motion. Note that these same basic modes will be active
+    in the gas phase and go into $q^{int}_G$. However,
+    $q_G^{int} \neq q_1$, since the values of these contributions will
+    in general be quite different in the adsorbed and gas phases.
+
+3.  Contributions from center of mass vibration around equilibrium
+    positions of sorption; that is, uninhibited translation along the
+    surface is no longer possible.
+
+For simplicity, let's consider in the following a spherical (i.e.
+structureless) molecule kept to a site by a solid--molecule potential,
+$\mathcal{V}_s(\vect{r})$, as shown in
+@fig-sorption-site.
+
+![Molecules are assumed to be localized around a sorption site ($x_{0}, y_{0}, z_{0}$), with small local vibrations.](figures/sorption_site.png){#fig-sorption-site height="2in" fig-alt="Molecules are assumed to be localized around a sorption site (x0, y0, z0), with small local vibrations."}
+
+The equilibrium position of the sorbate is $(x_0,y_0,z_0)$; the sorption
+potential about this point is well approximated by
+$$\mathcal{V}_s = \mathcal{V}_{s,0} + \left ( \frac{\partial \mathcal{V}_s}{\partial
+\vect{r}} \right )_{\vect{r}_0} \cdot (\vect{r} - \vect{r}_0) +
+\frac{1}{2} \left ( \frac{\partial^2 \mathcal{V}_s}{\partial x^2} \right )_{\vect{r}_0} (x-x_0)^2 +$$
+$$\frac{1}{2} \left ( \frac{\partial^2 \mathcal{V}_s}{\partial y^2} \right )_{\vect{r}_0} (y-y_0)^2 + 
+\frac{1}{2} \left ( \frac{\partial^2 \mathcal{V}_s}{\partial z^2} \right )_{\vect{r}_0} (z-z_0)^2$$ The second term on the right is zero (potential is a
+minimum at $\vect{r}_0$). Given this, we can write a Hamiltonian that consists of a
+potential energy $\mathcal{V}_{s,0} < 0$, plus three independent harmonic
+oscillator Hamiltonians.
+
+Recall from quantum mechanics that the energy levels of a
+one--dimensional harmonic oscillator are non--degenerate and given by
+$$\epsilon_n = (n + \frac{1}{2}) h \nu, \: n=0,1,2,\ldots$$ where $\nu$
+is the classical frequency. Then
+$$q_{ho} = \sum_{n=0}^\infty e^{-\frac{\epsilon_n}{k_B T}} = e^{-\frac{h
+\nu}{2 k_B T}} \sum_{n=0}^\infty (e^{-\frac{h \nu}{k_B T}})^n$$
+$$= \frac{e^{-\frac{h \nu}{2k_B T}}}{1 - e^{-\frac{h \nu}{k_B T}}} 
+= \frac{e^{\frac{h \nu}{2k_B T}}}{e^{-\frac{h \nu}{k_B T}} - 1}$$
+$$= \frac{e^{-\frac{\Theta}{2T}}}{1 - e^{-\frac{\Theta}{T}}}$$ For this
+problem, the three frequencies of the independent harmonic oscillators
+can be written in a slightly different form as $$\omega_x = \sqrt{ 
+\frac{1}{m}
+\left (\frac{\partial^2 \mathcal{V}_s}{\partial x^2} \right )_{\vect{r}_0}}$$
+$$\omega_y = \sqrt{ 
+\frac{1}{m}
+\left (\frac{\partial^2 \mathcal{V}_s}{\partial y^2} \right )_{\vect{r}_0}}$$
+$$\omega_z = \sqrt{ 
+\frac{1}{m}
+\left (\frac{\partial^2 \mathcal{V}_s}{\partial z^2} \right )_{\vect{r}_0}}$$
+Thus, we may write the partition function of a molecule sorbed on layer
+1 as $$
+q_1= \exp(-\beta \mathcal{V}_{s,0}) 
+\frac{\exp (-\beta \hbar \omega_x / 2)}{1 - \exp (-\beta \hbar \omega_x)}
+\times
+\frac{\exp (-\beta \hbar \omega_y / 2)}{1 - \exp (-\beta \hbar \omega_y)}
+\times
+\frac{\exp (-\beta \hbar \omega_z / 2)}{1 - \exp (-\beta \hbar \omega_z)}
+$$ {#eq-bet2} Note that if vibrations are small enough compared to
+$(k_B T / \hbar)$, then in the classical limit
+$$q_1 = \exp(-\beta \mathcal{V}_{s,0}) \cdot \left ( \frac{k_B T}{\hbar} \right
+)^3 \cdot \frac{1}{\omega_x \omega_y \omega_z}$$ Similarly, we can write
+a partition function, $q_L$, that reflects the local environment in one
+of the adsorbed layers sorbed on top of the first layer.
+
+To proceed, we now consider the grand partition function. We must define
+some counting relations:
+
+- Let there be $N_1$, $N_2$, $\cdots$, $N_n$ molecules on the 1st, 2nd,
+  $\cdots$, $n$th layers.
+
+- The number of molecules on a layer will *fluctuate* in response to a
+  fixed chemical potential, $\mu$.
+
+- A molecule must sit on either a surface site, $B$, or another
+  molecule. Thus
+  $$0 \leq N_n \leq N_{n-1} \leq \cdots \leq N_2 \leq N_1 \leq B$$
+
+We now write the grand partition function
+$$\Xi(\mu,B,n,T) = \sum_{N_1 = 0}^B \sum _{N_2 = 0}^{N_1} \cdots 
+\sum_{N_n =0}^{N_{n-1}}$$ $$\left ( \frac{B!}{(B - N_1)! N_1!} 
+\frac {N_1!}{(N_1 - N_2)! N_2!} \cdots \frac {N_{n-1}!}{(N_{n-1} - N_n)! N_n!}
+\right )
+\times$$ $$
+\left ( q_1^{N_1} (q_L)^{N_2 + \cdots + N_n} \exp [(N_1 + N_2 + \cdots +
+N_n) \mu] \right )
+$$ {#eq-grand-mf} In eqn
+@eq-grand-mf, the first term represents the number of ways
+of arranging $N_1$ non--interacting molecules on a lattice of $B$ sites,
+times the number of ways of arranging $N_2$ non--interacting molecules
+on top of $N_1$ molecules, etc. The second term is made up of $N_1$
+individual partition functions for molecules in the first layer ($q_1$)
+times the individual partition functions for the molecules in subsequent
+layers 2 through $n$ times the chemical potential term.
+
+Despite the complicated appearance, $\Xi(\mu,B,n,T)$ can be calculated
+analytically! Define $q_L \exp(\beta \mu) = x$,
+$\frac{q_1}{q_L} = \lambda$. Then $$
+\Xi(\mu,B,m,T) = \sum_{N_1 = 0}^B \ \sum_{N_2 \ 0}^{N_1} \cdots \sum_{N_n =
+0}^{N_{n-1}}
+\left ( \frac{B!}{(B- N_1)! N_1!} \frac{N_1!}{(N_1 - N_2)! N_2!} \cdots
+\frac{N_{n-1}}{(N_{n-1}-N)! N_n!} \right ) \times
+[(\lambda x)^{N_1} (x)^{N_2 + \cdots + N_n}
+]
+$$ Do the inner summation first
+$$\sum_{N_n = 0}^{N_{n-1}} \frac{N_{n-1}!}{(N_{n-1} - N_n)! N_n!} x^{N_n} =
+(1+x)^{N_{n-1}}$$ where the last expression is just the binomial
+theorem.
+
+Similarly, we can do summations over the $N_{n-1}$ term all the way
+through $N_2$. Having done this, we are left with the final summation
+$$\Xi(\mu,B,n,T) = \sum_{N_1=0}^B \frac{B!}{(B - N_1)! N_1!} (\lambda x)^{N_1}
+(1 + x + x^2 + \cdots + x^{n-1})^{N_1}$$ We do this last sum to find
+$$\Xi(\mu,B,n,T) = \left [ 1 + \lambda x ( 1 + x + \cdots + x^{n-1}) \right
+]^B$$ or $$
+\Xi(\mu,B,n,T) = \left [ 1 + \lambda x \left ( \frac{1 - x^n}{1 - x} \right
+) \right ]^B
+$$ {#eq-bet-partition}
+
+Eqn @eq-bet-partition enables us to compute the form of the BET
+isotherm in terms of $n$, $x$, and $\lambda$. In particular, we can
+compute the average number of adsorbed molecules at equilibrium
+$$<N> \equiv <N_1 + N_2 + \cdots + N_n> = k_B T \left ( \frac{\partial \ln
+\Xi}{\partial \mu} \right )_{B,n,T}$$
+
+$$< N> = \frac{1}{\beta} \left ( \frac{\partial
+\ln \Xi}{\frac{1}{\beta} \frac{\partial x}{x}} \right )_{B,n,T}
+= x \left ( \frac{\partial \ln \Xi}{\partial x} \right )_{B,n,T}$$ or
+$$<N> = x B \left [ 1 + \lambda x \left ( \frac{1 - x^n}{1 - x} \right )
+\right ]^{-1} \times$$
+$$\lambda \frac{n x^{n+1} - (n+1)x^n + 1}{(1-x)^2}$$ Which can be
+simplified to yield $$
+\frac{<N>}{B} = \frac{\lambda x \left [ 1 - (n+1)x^n + n x^{n+1} \right
+]}{(1-x) \left [ 1 - x + \lambda x - \lambda x^{n+1} \right ]}
+$$ {#eq-bet-iso1}
+
+Eqn @eq-bet-iso1 is the equation for an adsorption isotherm! We
+must now use some physical insight to identify the parameters in this
+equation. By definition,
+
+$$\frac{<N>}{B} = \frac{c}{c_m}$$ In other words, $<N>/B$ is equal to
+the amount adsorbed divided by the amount equivalent to a monolayer.
+What does $x = q_L \exp(\beta \mu)$ represent physically?
+
+Consider the average number of molecules in layer 1 ($<N_1>$). We can
+calculate this quantity from the form of $\Xi$
+$$<N_1> = \lambda \cdot \frac{1}{\Xi} \left ( \frac{\partial \ln
+\Xi}{\partial \lambda} \right )_{x,B}$$ Now if we use eqn
+@eq-bet-partition, we get
+$$\frac{<N_1>}{B} = \frac{\lambda^x (1-x^n)}{1 - x + \lambda x -
+\lambda x^{n+1}}$$ Combining this equation with eqn
+@eq-bet-iso1, we see that
+$$\frac{<N>}{<N_1>} = \frac{ 1 - (n+1) x^n + nx^{n+1}}{(1-x)(1-x^n)}$$
+
+Now, consider what happens to our model system as the gas phase pressure
+approaches the saturation pressure ($P \rightarrow P_s$). In this limit,
+all $n$ layers will be filled with saturated liquid. Thus
+$$\lim_{P \rightarrow P_s} \frac{<N>}{<N_1>} = n$$ From the previous
+expression, we can write this as
+$$\frac{ 1 - (n+1) x^n + nx^{n+1}}{(1-x)(1-x^n)} = n$$ valid for
+$P \rightarrow P_s$. Expanding
+$$1 - (n+1)x^n + nx^{n+1} = n(1 - x - x^n + x^{n+1})$$
+$$1 - x^n = n(1-x) \rightarrow (1-x)[1 + x + \cdots + x^{n-1} - n] =
+    0$$ The only real solution to this last equation is $x=1$. We must
+therefore conclude that as $P \rightarrow P_s$, $x \rightarrow 1$.
+
+Now, recall that $x = q_L \exp(\beta \mu)$ and
+$\mu = k_B T \ln \left ( \frac{P \Lambda^3}{k_B T q^{int}_G} \right )$
+Thus, $$
+x = q_L \frac{P \Lambda^3}{k_B T q_G^{int}}
+$$ {#eq-bet3} In the limit of $P \rightarrow P_s$, we see
+$$
+1 = q_L \frac{P_s \Lambda^3}{k_B T q_G^{int}}
+$$ {#eq-bet4} or that $$
+q_L = \frac{k_B T q_G^{int}}{P_s \lambda^3}
+$$ {#eq-bet5} Eqn @eq-bet5 has given us a concrete meaning for the partition
+function $q_L$. We now combine eqn
+@eq-bet3 with
+the limiting form, eqn @eq-bet5, to get $$
+x = \frac{P}{P_s} < 1
+$$ {#eq-bet6} Now we use eqn
+@eq-bet6, along
+with the fact that $\frac{<N>}{B} =
+\frac{c}{c_m}$ to re-write the form of our isotherm $$
+\frac{c}{c_m} = \frac{\lambda \left ( \frac{P}{P_s} \right ) 
+\left [ 1 - (n+1) \left (\frac{P}{P_s} \right )^n + n \left (
+\frac{P}{P_s} \right )^{n+1} \right ]}{\left ( 1 - \frac{P}{P_s}
+\right ) \left [ 1 - \frac{P}{P_s} + \lambda \frac{P}{P_s} - \lambda
+\left ( \frac{P}{P_s} \right )^{n+1} \right ]}
+$$ {#eq-bet7} where we have made use of the fact that
+$$\lambda = \frac{q_1 P_s \Lambda^3}{k_B T q^{int}_G}$$
+
+Eqn @eq-bet7 is
+the general form of the BET isotherm for a limited number of adsorbed
+layers, $n$. If we let $n \rightarrow
+\infty$, we obtain the simpler equation $$
+\frac{c}{c_m} \ \frac{b (P/P_s)}{[1-(P/P_s)] [1 - (P/P_s) + b(P/P_s)]}
+$$ {#eq-bet8} where
+$$b \equiv \lambda = \frac{q_1 P_s \Lambda^3}{k_B T q^{int}_G}$$ Eqn
+@eq-bet8 is the
+BET isotherm equation we gave at the start of this section!!! Besides
+deriving the form of the equation, we have found a molecular--level
+interpretation for the parameter $b$ is the BET isotherm. Recall that
+$$q_1 = \exp(-\beta \mathcal{V}_{s,0}) \cdot \left ( \frac{k_B T}{\hbar} \right
+)^3 \cdot \frac{1}{\omega_x \omega_y \omega_z}$$ We see immediately that
+we expect $b$ to depend on temperature. Furthermore, for structureless
+(spherical) sorbates that have no internal modes, $b$ is governed by the
+surface--sorbate energetics and by the mass of the sorbate. For sorbates
+with internal degrees of freedom, perturbations in these degrees of
+freedom will affect $b$ as well.
+
+Let us see what happens to eqn
+@eq-bet7 in the
+limit of $n=1$; that is, let's only allow a single layer to adsorb on
+the surface. Then, $$
+\left ( \frac{c}{c_m} \right )_{n=1} = \frac{b(P/P_s)}{1 + b(P/P_s)}
+$$ {#eq-bet9} Eqn @eq-bet9 is the Langmuir isotherm for monolayer adsorption!
+Thus, the Langmuir isotherm is merely a specific case of the more
+general BET isotherm.
+
+The Langmuir and BET isotherms can also be derived (and usually are
+derived) using kinetic arguments. However, we now see how we can assign
+molecular--level meaning to the parameters, and understand the behavior
+and trends of the isotherms. We can also attempt to calculate the
+isotherms from first principles (if we know something about
+molecular-surface interactions).
+
+In reality, variations are commonly seen from the BET and Langmuir
+isotherms, mostly due to the fact that adsorption sites are not all
+equivalent, and sorbates *do* interact. Various other isotherm models
+attempt to account for this. For example, the Tempkin isotherm has three
+constants $$\frac{c}{c_m} = \xi_1 \ln(\xi_2 K P_A)$$ where the constants
+$\xi_1$ and $\xi_2$ correspond to allowing the enthalpy of adsorption to
+vary linearly with pressure, and $P_A$ is the partial pressure of
+species $A$. Similarly, the Freundlich isotherm corresponds to a
+logarithmic change in adsorption enthalpy with pressure
+$$\frac{c}{c_m} = \xi_1 P_A^{1/\xi_2}$$
+
+## Polymer Chains
+
+Polymer physics is a rich field for statistical mechanics and molecular
+simulation. The literature is very large; excellent introductory texts
+are: *Statistical Mechanics of Chain Molecules*, P. J. Flory; *Scaling
+Concepts in Polymer Physics*, P.-G. de Dennes; *The Theory of Polymer
+Dynamics*, M. Doi and S. F. Edwards. We won't have time to cover many
+topics in the statistical physics of polymeric systems. This is a very
+rich and rapidly evolving field. The best we can do here is to introduce
+a simple model to give a flavor of what can be done.
+
+The type of information that one can obtain from simple theories is
+somewhat limited; polymer chains are complicated and the interactions
+between chains (and within chains) can be strong. The *connectivity* of
+the chains means that correlations between parts of a chain are
+important. (This is also what gives polymers their useful properties!).
+
+Molecular simulations of polymers is a rapidly expanding field, because
+analytic theories are somewhat lacking. Despite the shortcomings, we can
+learn something about the behavior of chain molecules from some very
+simple models.
+
+One thing that would be interesting for us to examine is the length of a
+polymer chain as a function of the number of mers (where a "mer" is a
+bead or "monomer" unit). We will introduce a mean field treatment to try
+to answer this question.
+
+### Mean Field Polymer Formulation
+
+Consider an idealized polymer chain having $M$ monomer units. The $M$
+mers are linked to form a single chain. For example, we could have a
+very simple chain representative of polyethylene that looked like that
+shown in @fig-trans-polymer.
+
+![Schematic of an all–trans polymer chain. The end–to–end vector is at a maximum length.](figures/trans_polymer.png){#fig-trans-polymer height="2in" fig-alt="Schematic of an all–trans polymer chain. The end–to–end vector is at a maximum length."}
+
+Notice that the chain is in an all--*trans* conformation. This is the
+most extended conformation available to a chain (and it is not linear).
+We will designate the longest possible chain length (with fixed bond
+angles and lengths) as $L_{max}$. Chains can rotate about dihedral
+angles, so conformations will in general be shorter than $L_{max}$, as
+shown in @fig-free-joint.
+
+![An actual chain will in general have a shorter end–to–end length vector.](figures/free_joint.png){#fig-free-joint height="2in" fig-alt="An actual chain will in general have a shorter end–to–end length vector."}
+
+We wish to address the fundamental question: Given $M$ for a polymer,
+what is $<L>$? The possible lengths of the chain are
+$$0 \leq L \leq L_{max}$$ Our model of the chain will be *freely
+jointed*; that is, dihedral angles may take on any value, and all
+conformations are equally likely, since we do not allow segments to
+interact with one another. This is a commonly used (and highly
+unrealistic!) model of a polymer; despite the limitations of the model,
+we will be able to understand some of the behavior actually observed.
+
+Notice that our assumption allows us to treat the segments of the chain
+as independent subunits, in line with our earlier models[^mf-4]. We also
+assume that the chain is long (i.e. $M$ is big enough that we can treat
+the system in a statistical thermodynamic fashion). Given these
+assumptions, the polymer length, $L$, is simply the sum of the bond
+length vectors *projected onto* the end--to--end vector of the chain
+(designated as $\vect{L}$. The method for projecting these lengths is
+illustrated in @fig-project-polymer
+
+![Method of projecting segments of the chain onto the end–to–end vector to arrive at the total end–to–end length.](figures/project_polymer.png){#fig-project-polymer height="2in" fig-alt="Method of projecting segments of the chain onto the end–to–end vector to arrive at the total end–to–end length."}
+
+In this figure, we see a 2-dimensional projection of a chain with
+uniform segment lengths being projected onto the end--to--end vector
+$\vect{L}$. The projected segment $i$ has a length $\ell_i$, so that the total
+end-to-end length is $$L = \sum_{i=1}^M \ell_i$$
+
+Now we attempt to add some realism to our model. In reality, individual
+mers exert intramolecular forces, which give rise to "steric"
+constraints. Basically, a real chain is not free to take on any shape it
+desires. The steric interactions serve to extend the chain into a longer
+length than would arise with a completely freely jointed chain. We model
+these interactions in a "mean field" sense, by considering a single
+end--to--end force, $\tau$, which pulls the chain along the end--to--end
+vector. $\tau$ mimics the very many intramolecular interactions present
+in a real chain, and "stretches" or freely jointed chain. Given the
+external field $\tau$, we may define the following partition function
+$$
+Q_{mf}(\tau,N,T) = \sum_\ell Q_{fj}(L,M,T) e^{\beta \tau \ell}
+$$ {#eq-joint1} where $Q_{mf}$ is our mean field partition function,
+and $Q_{fj}$ is the partition function for the freely--jointed chain. We
+see that the Gibbs free energy may be written
+$$d G = -S dT - L d\tau + \mu dM$$
+
+$$G = -k_B T \ln Q_{mf}(\tau,M,T)$$ (Compare these expressions for those
+obtained in the $(N,P,T)$ ensemble).
+
+We now ask the question, what is $Q_{fj}$ for a given chain length $L$?
+Each segment can exist in $i=1,2,\cdots, n$ orientations. Since each
+segment is independent, there is a partition function $j_i$ associated
+with each orientation. Also, we know that each segment orientation has a
+length $\ell_i$. $Q_{fj}$ is just the number of ways we can arrange the
+segments of our freely jointed chain times the individual partition
+function for each segment $$
+Q_{fj}(L,M,T) = 
+%\sum_{M_i} \frac{M!}{\prod_{i=1}^n M_i!} \prod_{i=1}^n
+%j_i^{M_i} = 
+\sum_{M_i} M! \prod_{i=1}^n \frac{j_i^{M_i}}{M_i!}
+$$ {#eq-joint2}
+
+Substituting eqn @eq-joint2 into eqn
+@eq-joint1,
+we obtain an expression for our mean field partition function
+$$
+Q_{mf}(\tau,M,T) = \sum_{M_i} M! \prod_{i=1}^n \frac{ (j_i e^{\beta \tau
+\ell_i})^{M_i}}{M_i!}
+$$ {#eq-joint3} As we have seen before, this partition function can be
+determined by summing the expression using the multinomial theorem. When
+this is done, the result is $$
+Q_{mf}(\tau,M,T) = \left ( \sum_{i=1}^n j_i e^{\beta \tau \ell_i} \right )^M =
+q_{mf}^M
+$$ {#eq-joint4} where $q_{mf}$ is the partition function of an
+individual segment of the chain. Let us examine the physical meaning of
+these terms. Clearly, $j_i$ is proportional to the probability of a
+length $\ell_i$ being observed when there is no force on the chain
+$(\tau=0)$. When there is a force, $j_i e^{\beta \tau \ell_i}$ is
+proportional to this probability.
+
+We now set out to determine average properties from our partition
+function. The average end--to--end length is by definition
+$$
+<L> = \frac{\sum_L L Q_{mf}(\tau,M,T)}{\sum_L Q_{mf}(\tau,M,T)}
+= M \frac{\sum_i \ell_i j_i e^{\beta \tau \ell_i}}{\sum_i j_i e^{\beta \tau
+\ell_i}}
+$$ {#eq-joint4p5} or it can be found from the identity
+$$<L> = -\left( \frac{\partial G}{\partial \tau} \right )_{M,T} = k_B T \left
+(\frac{\partial \ln Q_{mf}}{\partial \tau} \right )_{M,T}$$ or more
+simply $$
+<L> = M k_B T \left ( \frac{\partial \ln q_{mf}}{\partial \tau} \right )_{T}
+$$ {#eq-joint5}
+
+We are now left with determining what $q_{mf}$ is and solving for $<L>$.
+This can be done for a general three--dimensional freely jointed chain,
+but for simplicity we consider here only the simple case of a
+*one--dimensional polymer chain*. In such a chain, each segment can
+orient in either the $+x$ or $-x$ direction. In this case, each segment
+contributes either $+d$ or $-d$ to the end--to--end chain length. Such a
+chain resembles a folding ruler. In random walk language, this is a
+random walk along a line with each step of length $+d$ or $-d$.
+
+::: {.callout-tip title="Question"}
+For $\tau = 0$, what is $<L>$???
+:::
+
+What about for finite
+$\tau$?
+
+There are only two possible states for our one--dimensional polymer ($+$
+or $-$), and each state has equal probability. Therefore, the individual
+partition functions are $$j_1 = j_2 = j$$ The lengths associated with
+the states are $$\ell_1 = +d$$ $$\ell_2 = -d$$ When we sum over these
+two states, $q_{mf}$ becomes $$
+q_{mf} = j e^{\beta \tau d} + j e^{-\beta \tau d}
+$$ {#eq-joint6} Substituting in eqn
+@eq-joint4p5, we get that $$
+<L> = M d \tanh (\beta \tau d)
+$$ {#eq-joint7} We can compute the fractional extension from
+$$\frac{<L>}{<L_{max}>} = \tanh(\beta \tau d)$$ where we recall that
+$M d$ is $L_{max}$ for a freely jointed chain.
+
+Plotting these results leads to interesting conclusions, as shown in
+@fig-L-vs-T.
+We see that for a fixed force $(\tau = 1 \times
+10^{-12} N)$, $L/L_{max}$ is 1 at very low temperatures, and then falls
+to nearly zero at extremely high temperatures.
+
+![Mean field scaling for end–to–end length vs temperature for fixed field strength.](figures/L_vs_T.png){#fig-L-vs-T height="2in" fig-alt="Mean field scaling for end–to–end length vs temperature for fixed field strength."}
+
+At a fixed temperature, (300 K), the chain is very short for a small
+$\tau$ (as expected, $<L> = 0$ at $\tau = 0$, but quickly rises to a
+maximum extension for large values of $\tau$ (see
+@fig-L-vstau).
+
+![Scaling for end–to–end length at 300 K for variable field strength.](figures/L_vstau.png){#fig-L-vstau height="2in" fig-alt="Scaling for end–to–end length at 300 K for variable field strength."}
+
+What is the physical explanation for this behavior? At low temperature
+and finite $\tau$, the system maximizes its free energy by adopting a
+fully extended state. Entropic penalties are small, since the
+temperature is low. However, at high $T$, the thermal energy of the
+system "randomizes" the conformations, and we see that the average chain
+length again goes back to the near zero. Basically, $k_B T$ swamps out
+$\tau$. For fixed $T$, we see that in the limit of $\tau \rightarrow 0$,
+$<L>
+\rightarrow 0$, and for $\tau \rightarrow \infty$, $<L> \rightarrow
+<L_{max}>$. This *qualitative* behavior is seen with real polymers, so
+our very simple model is successful in capturing at least this gross
+behavior. It is interesting to note that this simple model can also be
+used to look at the behavior of chain molecules in confining media (such
+as microporous materials) that exert a "field" that extends the chains.
+
+[^mf-1]: Guggenheim, E.; *Mixtures*, Oxford, 1952
+
+[^mf-2]: See Lupis and Elliot, *Acta Met.*, **14**, *1019* (1966)
+
+[^mf-3]: Johannes Diderik van der Waals; PhD thesis, Leiden, 1873. Nobel
+    Prize, 1910.
+
+[^mf-4]: We are going to have another "mean field" model. See the danger of
+    just saying "mean field"?

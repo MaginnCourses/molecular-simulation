@@ -1,0 +1,60 @@
+% Figure 5.x (fig-improper): an improper torsion keeps a planar center
+% planar. (a) A carbonyl carbon (C) bonded to O and two other atoms (a, b),
+% all in one plane. (b) The same center pushed out of the plane of its
+% three neighbors; the improper torsion term raises the energy of this
+% distortion. The distortion is measured either by the improper dihedral
+% angle omega, the dihedral angle of four atoms not bonded in sequence
+% (here a-b-O about the plane through C), or by the angle between one bond
+% and the plane of the other two.
+% Own figure (2026-12-15).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  atom/.style={circle, minimum size=0.5cm, inner sep=0pt, line width=0.9pt,
+    draw=microedge, fill=micro, font=\small\bfseries, text=microedge},
+  center/.style={atom, draw=black!80, fill=black!15, text=black!85},
+  bond/.style={line width=2pt, black!60},
+  plane/.style={line width=0.6pt, black!40, fill=macro, fill opacity=0.6},
+  lab/.style={font=\small}]
+  % Oblique projection: the neighbors' plane is the x-y plane
+  \begin{scope}[x={(1.1cm,0cm)}, y={(0.5cm,0.42cm)}, z={(0cm,1.1cm)}]
+    % (a) planar
+    \coordinate (O) at (0,1.3,0);
+    \coordinate (A) at (-1.15,-0.65,0);
+    \coordinate (B) at (1.15,-0.65,0);
+    \coordinate (C) at (0,0,0);
+    \filldraw[plane] (-1.9,-1.3,0) -- (1.9,-1.3,0) -- (1.9,1.9,0)
+      -- (-1.9,1.9,0) -- cycle;
+    \draw[bond] (C) -- (O); \draw[bond] (C) -- (A); \draw[bond] (C) -- (B);
+    \node[atom] at (O) {O};
+    \node[atom] at (A) {a};
+    \node[atom] at (B) {b};
+    \node[center] at (C) {C};
+    \node[font=\small\bfseries] at (-2.2,1.9,0.35) {(a)};
+    \node[lab, align=center] at (0,-1.3,-0.55) {planar};
+  \end{scope}
+  \begin{scope}[xshift=6.2cm, x={(1.1cm,0cm)}, y={(0.5cm,0.42cm)},
+      z={(0cm,1.1cm)}]
+    % (b) the central atom lifted out of the plane
+    \coordinate (O) at (0,1.3,0);
+    \coordinate (A) at (-1.15,-0.65,0);
+    \coordinate (B) at (1.15,-0.65,0);
+    \coordinate (C) at (0,0,0.85);
+    \coordinate (P) at (0,0,0);
+    \filldraw[plane] (-1.9,-1.3,0) -- (1.9,-1.3,0) -- (1.9,1.9,0)
+      -- (-1.9,1.9,0) -- cycle;
+    \draw[guide] (P) -- (C);
+    \fill[black!60] (P) circle[radius=0.05cm];
+    \draw[bond] (C) -- (O); \draw[bond] (C) -- (A); \draw[bond] (C) -- (B);
+    \node[atom] at (O) {O};
+    \node[atom] at (A) {a};
+    \node[atom] at (B) {b};
+    \node[center] at (C) {C};
+    \node[font=\small\bfseries] at (-2.2,1.9,0.35) {(b)};
+    \node[lab, align=center] at (0,-1.3,-0.55)
+      {out of plane: energy rises};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

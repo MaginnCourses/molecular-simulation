@@ -1,0 +1,57 @@
+% Figure 3.5 (fig-decay): an isolated gas decays to equilibrium. Left, the
+% initial state: molecules bunched in one corner of a rigid box with
+% perfectly reflecting walls. Right, the final state: molecules spread
+% through the box with velocities in all directions.
+% Redrawn in TikZ from the 2022 xfig figure (decay.jpeg).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  lab/.style={font=\small},
+  wall/.style={line width=1.6pt, black!85},
+  mol/.style={circle, fill=micro, draw=microedge, line width=0.9pt,
+              inner sep=0pt, minimum size=9pt},
+  vel/.style={-{Stealth[length=4.5pt,width=4pt]}, line width=0.8pt,
+              black!70, shorten <=4.5pt}]
+
+  % One molecule: position (x,y), velocity arrow at angle a, length l
+  \newcommand{\molecule}[4]{%
+    \draw[vel] (#1,#2) -- ++(#3:#4);
+    \node[mol] at (#1,#2) {};}
+
+  % ---- Initial state: bunched in the lower-left corner ----
+  \draw[wall] (0,0) rectangle (4,2.6);
+  \molecule{0.35}{0.35}{-40}{0.46}
+  \molecule{0.9}{0.32}{50}{0.46}
+  \molecule{1.45}{0.38}{-35}{0.46}
+  \molecule{0.38}{0.9}{125}{0.46}
+  \molecule{0.95}{0.88}{-140}{0.46}
+  \molecule{1.5}{0.95}{40}{0.46}
+  \molecule{0.42}{1.45}{55}{0.46}
+  \molecule{1.0}{1.42}{130}{0.46}
+  \node[lab, below=4pt] at (2,0) {initial state};
+
+  % Label for the walls, shared by both boxes
+  \draw[pointer] (4.9,3.35) node[lab, above, align=center]
+    {perfectly reflecting walls} -- (3.4,2.65);
+  \draw[pointer] (4.9,3.35) -- (6.4,2.65);
+
+  % Time arrow
+  \draw[flow] (4.3,1.3) -- (5.5,1.3) node[midway, above, lab] {time};
+
+  % ---- Final state: spread through the box ----
+  \begin{scope}[xshift=5.8cm]
+    \draw[wall] (0,0) rectangle (4,2.6);
+    \molecule{0.5}{2.0}{-80}{0.45}
+    \molecule{1.6}{2.15}{190}{0.5}
+    \molecule{3.3}{2.05}{-30}{0.4}
+    \molecule{0.8}{0.9}{160}{0.45}
+    \molecule{2.2}{1.35}{60}{0.5}
+    \molecule{3.5}{0.9}{120}{0.45}
+    \molecule{1.6}{0.4}{-20}{0.5}
+    \molecule{2.8}{0.45}{250}{0.35}
+    \node[lab, below=4pt] at (2,0) {final state};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

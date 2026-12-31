@@ -1,0 +1,63 @@
+% Figure 1.3 (fig-flowchart): hierarchy of approaches for the rational
+% design of materials, after D. N. Theodorou. Redrawn in TikZ from the 2022
+% figure. Colors run from microscopic (blue) to macroscopic (orange), matching
+% fig-link, with purple for the molecular level in between.
+% Build: lualatex flowchart.tex && dvisvgm --pdf --font-format=woff2 flowchart.pdf -o flowchart.svg
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fontspec}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{micro}{HTML}{DCE9F5}
+\definecolor{microedge}{HTML}{2C6AA8}
+\definecolor{macro}{HTML}{FBE5D0}
+\definecolor{macroedge}{HTML}{C0661A}
+\definecolor{meso}{HTML}{ECE4F3}
+\definecolor{mesoedge}{HTML}{6A4C93}
+\begin{document}
+\begin{tikzpicture}[
+  stage/.style={rounded corners=4pt, line width=0.9pt, align=center,
+                text width=5.4cm, inner sep=7pt, minimum height=1.5cm},
+  io/.style={font=\bfseries, align=center},
+  flow/.style={-{Stealth[length=8pt,width=7pt]}, line width=1.4pt, black!70},
+  side/.style={-{Stealth[length=7pt,width=6pt]}, line width=1.0pt, black!60},
+  note/.style={font=\small, align=left, text width=4.2cm, text=black},
+  node distance=1.6cm]
+
+  % Main chain, top to bottom
+  \node[io] (in) {chemical constitution};
+  \node[stage, fill=micro, draw=microedge, below=1.1cm of in] (qm) {%
+    {\color{microedge}\bfseries\large Quantum mechanics}\\[2pt]
+    {\small\itshape electrons and nuclei}};
+  \node[stage, fill=meso, draw=mesoedge, below=of qm] (sm) {%
+    {\color{mesoedge}\bfseries\large Statistical mechanics\\
+     and molecular simulation}\\[2pt]
+    {\small\itshape atoms and molecules}};
+  \node[stage, fill=macro, draw=macroedge, below=of sm] (ce) {%
+    {\color{macroedge}\bfseries\large Continuum engineering\\ science}\\[2pt]
+    {\small\itshape bulk material and devices}};
+  \node[io, below=1.1cm of ce] (out) {product performance};
+
+  \draw[flow] (in) -- (qm);
+  \draw[flow] (qm) -- (sm)
+    node[midway, right=6pt, note] {molecular geometry\\ and interaction energy};
+  \draw[flow] (sm) -- (ce)
+    node[midway, right=6pt, note] {material properties\\ and constitutive laws};
+  \draw[flow] (ce) -- (out);
+
+  % Side branches
+  \draw[side] ([yshift=6pt]sm.west) -- ++(-1.4,0)
+    node[left, align=right, font=\small, text=black] {molecular details\\ and mechanisms};
+  \node[align=left, font=\small, right=1.0cm of ce] (proc) {processing\\ conditions};
+  \draw[side] (proc) -- (ce);
+
+  % Feedback loop: morphology from the continuum level back to simulation
+  \draw[side, rounded corners=4pt]
+    ([yshift=-4pt]ce.west) -- ++(-0.7,0) |- ([yshift=-12pt]sm.west)
+    node[pos=0.25, left, align=right, font=\small, text=black] {material\\ morphology};
+
+  % Scale axis
+  \draw[-{Stealth[length=7pt,width=6pt]}, line width=0.8pt, black!40]
+    ($(qm.north west)+(-5.0,0)$) -- ($(ce.south west)+(-5.0,0)$)
+    node[midway, sloped, above, font=\small, black!60]
+      {increasing length and time scales};
+\end{tikzpicture}
+\end{document}

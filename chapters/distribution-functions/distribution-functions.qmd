@@ -1,0 +1,1069 @@
+# Distribution Functions in Classical Monatomic Liquids {#sec-distribution-functions}
+## Introduction and Physical Interpretations
+
+So far, we have discussed some basic statistical mechanics. Later, we
+will and show how we can compute properties using "mean field" theories.
+These theories all discount any type of structure that the material may
+have, or they assume "perfect" structure. By making this assumption, we
+can "smear out" molecular interactions and come up with the resulting
+thermodynamics of the system. We know, however, that real materials do
+have order and structure, particularly on short length scales. What we
+would like to do now is show how we can account for this structure to
+compute the properties of a relatively simple fluid: a classic,
+monatomic liquid.
+
+The basic idea behind this chapter is that, elucidation of the structure
+of fluids is important to understanding fluid behavior. Although liquids
+often exist at densities comparable to solids, the liquid state lacks
+the well--defined long--range order of crystalline solids. Dense fluids
+do not exhibit the dynamic chaos of dilute gases, but the movement of a
+molecule in a dense fluid is *correlated* with the location of its
+neighbors. Such correlations lead to *local* and *short--ranged order*.
+This order is responsible for many of the properties of fluids.
+
+Consider @fig-fluid-density, which represents a snapshot of a
+collection of spherical molecules, with an arbitrary particle picked as
+a reference.
+
+![Typical arrangement of a fluid of spherical particles. The density at a given radius $r$ with respect to a reference particle is shown.](figures/fluid_density.jpeg){#fig-fluid-density height="2in" fig-alt="Typical arrangement of a fluid of spherical particles. The density at a given radius r with respect to a reference particle is shown."}
+
+At a distance $r$ from the reference particle, the density of other
+particles, $\rho(r)$, will depend on time. However, on average the
+density will be a quantity dependent *only upon distance, $r$*.
+
+We can immediately recognize several qualitative features from
+@fig-fluid-density. First, $\rho(r)$ must tend toward zero
+as $r$ goes to zero, since additional particles cannot occupy the same
+location as the reference particle. Second, at large $r$, the influence
+of the reference particle is zero, and $\rho(r)$ must approach $\rho$,
+the macroscopic density. Third, at intermediate separations, $\rho(r)$
+may be less than or exceed $\rho$, depending on whether the distance $r$
+corresponds to distances of repulsion or attraction between particles.
+This means that physically, we expect $\rho(r)$ to look like that shown
+in @fig-rho-general, where the horizontal line labeled $\rho$
+is the average bulk density.
+
+![Schematic of the function $\rho (r)$ for a fluid.](figures/rho_general.jpeg){#fig-rho-general width="3.5in" fig-alt="Schematic of the function (r) for a fluid."}
+
+Now, we define a function $g(r) = \rho(r) / \rho$. The behavior of
+$g(r)$ is such that $$g(r) \rightarrow 1 \: as \: r \rightarrow \infty$$
+$$g(r) \rightarrow 0 \: as \: r \rightarrow 0$$ $g(r)$ is called the
+*radial distribution function*. We will develop an expression for $g(r)$
+formally, but the above physical picture should always be kept in mind
+during the development.
+
+It is $g(r)$ that one refers to when we speak of the "structure" of a
+liquid. $g(r)$ depends not only on $r$, but also on $\rho$ and $T$. We
+will shortly see how macroscopic properties of a fluid can be described
+in terms of $g(r)$ in conjunction with a pairwise intermolecular
+potential function, $\mathcal{V}(r)$. For example, we will show how the
+internal energy of a monatomic fluid can be written as
+$$U = \frac{3}{2} N k_B T + \frac{N \rho}{2} \int_0^\infty \mathcal{V}(r) g(r) 4
+\pi r^2 dr$$ By inspection, we can see where the terms in the proceeding
+equation come from. The first term is the kinetic energy contribution
+normally attributed to a monatomic gas. The second term represents a
+configurational energy; the integrand is simply the intrinsic
+intermolecular energy at separation $r$ multiplied by the density of
+particles at that separation. It turns out that many other properties
+can also be derived in terms of $\mathcal{V}$ and $g(r)$. Evaluation of
+these expressions is often done using *integral equation theories*,
+which we will discuss a bit later.
+
+## Development of Equations Describing Distribution Functions
+
+We will now derive the $n$--particle density and $n$--particle
+distribution function in the canonical ensemble. We take as our system a
+fluid of $N$ molecules in a system volume = $V$ at system temperature =
+$T$. The *probability density* in configuration space is
+$$
+\rho(\vect{r}_1, \cdots, \vect{r}_N) =
+\frac{\exp \left [ -\beta \mathcal{V}(\vect{r}_1, \cdots, \vect{r}_N) \right ]}
+{\int d\vect{r}_1 \cdots d\vect{r}_N \exp \left [ -\beta \mathcal{V}(\vect{r}_1,
+\cdots, \vect{r}_N) \right ]}
+$$ or $$
+\rho(\vect{r}_1, \cdots, \vect{r}_N) = \frac{\exp \left [-\beta \mathcal{V}(\vect{r}_1, \cdots, \vect{r}_N) \right]}{Z(N,V,T)}
+$$ {#eq-pcf1} The *probability* of finding particle 1 at position
+$\vect{r}_1$ to $\vect{r}_1 + d\vect{r}_1$, particle 2 at position
+$\vect{r}_2$ to $\vect{r}_2 + d\vect{r}_2$, $\cdots$, particle $N$ at
+position $\vect{r}_N$ to $\vect{r}_N + d\vect{r}_N$ is $$
+\mathcal{P}(\vect{r}_1, \cdots, \vect{r}_N) = \rho(\vect{r}_1, \cdots, \vect{r}_N)
+d\vect{r}_1 \cdots \vect{r}_N
+$$ Now we define a function $$
+\rho^{1 \cdots n}(\vect{r}_1,\cdots, \vect{r}_n) = \int \rho(\vect{r}_1,\cdots,\vect{r}_N) d\vect{r}_{n+1} d\vect{r}_{n+2} \cdots d\vect{r}_{N}
+$$ such that the probability of finding particle 1 at
+position $\vect{r}_1$ to $\vect{r}_1 + d\vect{r}_1$, particle 2 at position
+$\vect{r}_2$ to $\vect{r}_2 + d\vect{r}_2$, $\cdots$ particle $n$ at
+position $\vect{r}_n$ to $\vect{r}_n + d\vect{r}_n$ is $$
+\rho^{1 \cdots n}(\vect{r}_1, \cdots, \vect{r}_n) d \vect{r}_1 \cdots d\vect{r}_n
+$$ Note that the above definitions all keep track of the
+*identity* of the particles. In practice, we are more interested in the
+probability of finding *any* particle at $\vect{r}_1$ to
+$\vect{r}_1 + d\vect{r}_1$, *any* particle at $\vect{r}_2$ to
+$\vect{r}_2 + d\vect{r}_2$, $\cdots$, *any* particle at $\vect{r}_n$ to
+$\vect{r}_n + d\vect{r}_n$ irrespective of their identities. The
+probability density for this is $$
+N (N-1) \cdots (N-n+1) \rho^{1 \cdots n}(\vect{r}_1,\cdots, \vect{r}_N) =
+\frac{N!}{(N-n)!} \rho^{1 \cdots n}(\vect{r}_1, \cdots, \vect{r}_n)
+$$ where $N$ is the number of ways of choosing the
+location of the first particle, $N-1$ ways for particle 2, etc., $N-n+1$
+ways of choosing particle $n$.
+$\rho^{1\cdots n}\vect{r}_1,\cdots,\vect{r}_n$ is again the probability
+density of a particular set of $n$ particles at $\vect{r}_1$ to
+$\vect{r}_1 + d\vect{r}_1$, $\cdots$, $\vect{r}_n$ to
+$\vect{r}_n + d\vect{r}_n$.
+
+Having defined all these terms, we can now formally define the
+$n$--particle density by $$
+\rho^{(n)}_N(\vect{r}_1, \cdots, \vect{r}_n) = \frac{N!}{(N-n)!} \frac{\int d
+\vect{r}_{n+1} \cdots d \vect{r}_N \exp[-\beta \mathcal{V}(\vect{r}_1,\cdots,\vect{r}_N)]}{Z(N,V,T)}
+$$ {#eq-pcf2} Notice that $\rho^{(n)}_N$ is a function of $n$
+positions in space. The *probability* of finding a configuration with a
+particle at $\vect{r}_1$ to $\vect{r}_1 + d\vect{r}_1$, $\cdots$, and a
+particle at $\vect{r}_n$ to $\vect{r}_n + d\vect{r}_n$ is thus
+$$
+\mathcal{P}^{(n)}_N(\vect{r}_1,\cdots,\vect{r}_n) = \rho^{(n)}_N(\vect{r}_1,\cdots,\vect{r}_n) d\vect{r}_1 \cdots \vect{r}_n
+$$ The normalization condition is $$
+\int \rho^{(n)}_N (\vect{r}_1, \cdots, \vect{r}_n) d\vect{r}_1 \cdots \vect{r}_n
+= \frac{N!}{(N-n)!}
+$$
+
+To fix concepts, let's consider the special case of an ideal gas. Here,
+we know that $\mathcal{V}(\vect{r}_1, \cdots , \vect{r}_N) = 0$ and
+$Z(N,V,T) = V^N$. So $$
+\rho^{(n),ig}_N(\vect{r}_1,\cdots, \vect{r}_n) = \frac{N!}{(N-n)!} \times
+\frac{1}{V^n}
+$$ $$
+\rho^{(n),ig}_N(\vect{r}_1,\cdots, \vect{r}_n)  =\rho^n \frac{N!}{N^n (N-n)!} = \rho^n \left ( 1 - \mathcal{O}(\frac{n}{N})
+\right )
+$$
+
+We now define the $n$--particle distribution function $$
+g_N^{(n)}(\vect{r}_1,\cdots, \vect{r}_n) = \frac{\rho_N^{(n)}(\vect{r}_1,\cdots,\vect{r}_n)}{\rho^n}
+$$ {#eq-pcf3} Physically, $g_N^{(n)}$ measures the extent to which
+the fluid deviates from complete randomness (i.e. from above we see that
+$g_N^{(n),ig} \approx 1$).
+
+## The Pair Distribution Function
+
+We now consider a special distribution function, the *pair distribution
+function*. In the $NVT$ ensemble, we define it as
+$$g_N^{(2)}(\vect{r}_1,\vect{r}_2) = \frac{\rho_N^{(2)}(\vect{r}_1,\vect{r}_2)}{\rho^2}$$ $$
+= \frac{N (N-1)}{\rho^2} 
+\frac{\int \exp [-\beta \mathcal{V}(\vect{r}_1, \cdots,
+\vect{r}_N)] d\vect{r}_3 \cdots d \vect{r}_N}
+{Z(N,V,T)}
+$$ {#eq-pcf4} The normalization condition is $$
+\int \rho_N^{(2)}(\vect{r}_1,\vect{r}_2) d \vect{r}_1 d \vect{r}_2 = 
+\rho^2 \int g_N^{(2)} (\vect{r}_1,\vect{r}_2) d\vect{r}_1 d \vect{r}_2
+ = N(N-1)
+$$
+
+What happens to $g^{(2)}_N$ in the limit of large separations? We expect
+that structural correlations disappear; the structure becomes
+indistinguishable from an ideal gas *at the same density*. That is,
+$$\lim_{|\vect{r}_1 - \vect{r}_2| \rightarrow \infty} g^{(2)}_N (\vect{r}_1,\vect{r}_2) = \frac{\rho_N^{ig (2)} (\vect{r}_1,\vect{r}_2)}{\rho^2}$$
+$$
+= \frac{\rho^2 \frac{N (N-1)}{N^2}}{\rho^2} = 1 - \frac{1}{N}
+$$ {#eq-pcf5} As expected, this approaches 1 for a large system.
+
+Now in a *homogeneous* system, the structure is the same
+around any point. $g^{(2)}_N(\vect{r}_1,\vect{r}_2)$ only depends on the
+relative position *vector* $\vect{r}_2 - \vect{r}_1$. Thus
+$$g^{(2)}(\vect{r}_1,\vect{r}_2) = g^{(2)}(\vect{r}_1,\vect{r}_1 + \vect{r}_2 -
+\vect{r}_1)$$ $$
+\equiv g^{(2)}(\vect{r}_2 - \vect{r}_1) \equiv g^{(2)}(\vect{r}_{12})
+$$ {#eq-pcf6} Eqn @eq-pcf6 is valid *only* for a homogeneous environment.
+
+In a *homogeneous and isotropic* system, the structure only
+depends on the magnitude of the intermolecular separation; the direction
+is unimportant. Thus
+$$g^{(2)}_N(\vect{r}_1,\vect{r}_2) \equiv g(|\vect{r}_2 - \vect{r}_1|)$$
+$$
+= g(r_{12}) = g(r)
+$$ {#eq-pcf7} where eqn @eq-pcf7 is again only valid if the medium is homogeneous
+*and* isotropic.
+
+### Physical Interpretation of $g(r)$
+
+Let's provide some physical meaning to the equations we have developed.
+Let us define the probability of finding a molecule at $\vect{r}_1$ to
+$\vect{r}_1 + d\vect{r}_1$ *and* a molecule at $\vect{r}_2$ to
+$\vect{r}_2 + d\vect{r}_2$ as:
+$$\rho^2 g_N^{(2)}(\vect{r}_1,\vect{r}_2) d\vect{r}_1 d \vect{r}_2$$ If we
+wish to know the probability of finding a *particular* molecule at
+$\vect{r}_1$ to $\vect{r}_1 + d\vect{r}_1$ and another *particular*
+molecule at $\vect{r}_2$ to $\vect{r}_2 + d\vect{r}_2$, the probability is:
+$$\frac{\rho^2}{N (N-1)} g_N^{(2)}(\vect{r}_1,\vect{r}_2) d\vect{r}_1 d \vect{r}_2$$ Now, consider the probability of finding a particular molecule at
+$\vect{r}_2$ to $\vect{r}_2 + d \vect{r}_2$, *provided that a particular
+molecule has already been placed* at $\vect{r}_1$ to
+$\vect{r}_1 + d\vect{r}_1$. It is just the last expression divided by
+$d \vect{r}_1 / \int d \vect{r}_1$. That is:
+$$\frac{\rho^2}{N (N-1)} \frac{ g_N^{(2)}(\vect{r}_1,\vect{r}_2) d\vect{r}_1 d
+\vect{r}_2}{d \vect{r}_1 / \int d \vect{r}_1}$$ Given this result, we can
+write the expected number of molecules in volume element $\vect{r}_2$ to
+$\vect{r}_2 + d\vect{r}_2$, provided a particular molecule has been placed
+at $\vect{r}_1$. This will simply be equal to the last expression (the
+probability of such an event as described here) times $(N-1)$, the
+number of molecules available, given that one molecule has been placed
+at $\vect{r}_1$. Thus, the number of particles is
+$$\frac{\rho^2 (N-1)}{N (N-1)} \frac{ g_N^{(2)}(\vect{r}_1,\vect{r}_2) d\vect{r}_1 d \vect{r}_2}{d \vect{r}_1 / \int d \vect{r}_1}$$
+
+Now, we note three things about this.
+
+1.  $\int d \vect{r}_1 = V$
+
+2.  $N/V = \rho$
+
+3.  For a given $\vect{r}_1$, $d \vect{r}_2 = d(\vect{r}_2 - \vect{r}_1) = d \vect{r}_{12}$
+
+Thus, the expected number of molecules in volume element $\vect{r}_{12}$
+to $\vect{r}_{12} + d \vect{r}_{12}$ defined relative to position
+$\vect{r}_{12}$ provided we have placed a molecule at $\vect{r}_{12}$ is
+$$\rho g^{(2)}_N(\vect{r}_1,\vect{r}_2) d\vect{r}_{12}$$ or, we can say
+that the expected *density* in volume element $\vect{r}_{12}$ to
+$\vect{r}_{12} + d \vect{r}_{12}$ around position $\vect{r}_1$, where we
+have placed a molecule at $\vect{r}_1$ is
+$$\rho g_N^{(2)}(\vect{r}_1,\vect{r}_2)$$ In a homogeneous and isotropic
+medium, therefore, we may finally write $$
+\rho(r) \equiv \rho g(r)
+$$ {#eq-pcf8}
+
+Eqn @eq-pcf8 is
+shown schematically in @fig-rho-of-r
+
+![Local density for a homogeneous, isotropic fluid.](figures/rho_of_r.jpeg){#fig-rho-of-r width="3in" fig-alt="Local density for a homogeneous, isotropic fluid."}
+
+We see that $\rho(r)$ is the local density of molecules within a
+spherical shell of radius $r$ to $r + dr$, centered at a given molecule
+in the fluid, and averaged over all configurations.
+
+We can look at this in another way. The probability of finding a given
+molecule at $\vect{r}_1$ to $\vect{r}_1 + d\vect{r}_1$ and a given molecule
+at $\vect{r}_2$ to $\vect{r}_2 + d\vect{r}_2$ is again
+$$\frac{\rho^2}{N (N-1)} g_N^{(2)}(\vect{r}_1,\vect{r}_2) d\vect{r}_1 d
+\vect{r}_2$$ Given a particular molecule at $\vect{r}_1$, the probability
+of finding a given *pair* of molecules at a distance $r$ to $r + dr$
+from one another is
+$$\frac{\rho^2}{N (N-1)} \int_{r \leq |\vect{r}_{12}| \leq r+dr}
+g_N^{(2)}(\vect{r}_1,\vect{r}_2) d\vect{r}_1 d \vect{r}_{12}$$ where we
+recall that, given a molecule at $\vect{r}_1$, $d \vect{r}_{12}
+= d(\vect{r}_2 - d\vect{r}_1) = d\vect{r}_2$. For a homogeneous and
+isotropic system, we can write $$\int_{r \leq |\vect{r}_{12}| \leq r+dr}
+    g_N^{(2)}(\vect{r}_1,\vect{r}_2) d\vect{r}_1 d \vect{r}_{12} =$$
+$$V \int_{r \leq |\vect{r}_{12}| \leq r+dr}
+    g_N^{(2)}(\vect{r}_1,\vect{r}_2) d \vect{r}_{12}$$
+$$= V \int_{r \leq | r_{12}| \leq r+dr} \;
+    4 \pi r^2_{12} \; g(r_{12}) d r_{12}$$ Simplifying further
+$$= V 4 \pi r^2 \; g(r) dr = \frac{N^2}{\rho^2} \frac{1}{V} 4 \pi r^2
+    g(r) dr$$ So we see then that the probability of finding a pair of
+molecules at a distance $r$ to $r + dr$ from one another is
+$$\frac{N}{N-1} \frac{1}{V} \; g(r) 4 \pi r^2 dr$$
+
+We now wish to find out what is the typical behavior of $g(r)$.
+
+![Schematic of a Lennard–Jones pair potential.](figures/lennard_jones_gofr.jpeg){#fig-lennard-jones-gofr height="3.5in" fig-alt="Schematic of a Lennard–Jones pair potential."}
+
+For a Lennard-Jones fluid, the potential looks like that shown in
+@fig-lennard-jones-gofr. Recall that the Lennard-Jones
+potential energy function is
+$$\mathcal{V}^{LJ}_{pair} = 4 \epsilon \left [ \left ( \frac{\sigma}{r} \right
+)^{12} - \left ( \frac{\sigma}{r} \right )^6 \right ]$$ Let us now see
+how $g(r)$ looks as a function of density for Lennard-Jonesium.
+
+For a gas, there is very little structure, as can be seen in
+@fig-gofr-gas.
+
+![Typical form of $g(r)$ for a gas. Note the absence of any real order.](figures/gofr_gas.jpeg){#fig-gofr-gas height="3.5in" fig-alt="Typical form of g(r) for a gas. Note the absence of any real order."}
+
+For a liquid, there is short--range order (see
+@fig-gofr-liquid).
+
+![Typical form of $g(r)$ for a liquid. We see short–range order out to at least $3\sigma$.](figures/gofr_liquid.jpeg){#fig-gofr-liquid height="3.5in" fig-alt="Typical form of g(r) for a liquid. We see short–range order out to at least 3."}
+
+For a crystal, there is long--range order. For example, an fcc--crystal
+has peaks at $r/ \sigma = 1.12$, $r/ \sigma = 1.58$,
+$r \ \sigma = 2.24$, etc. $g(r)$ for such a crystal would look like that
+shown in @fig-gofr-crystal.
+
+![Typical form of $g(r)$ for a crystal. Very sharp peaks indicate regular order. At large distances, the very many peaks merge to a continuum.](figures/gofr_crystal.jpeg){#fig-gofr-crystal height="3.5in" fig-alt="Typical form of g(r) for a crystal. Very sharp peaks indicate regular order. At large distances, the very many peaks merge to a continuum."}
+
+## Experimental Measurement of $g(r)$
+
+The pair distribution function can be measured experimentally using
+either x--ray or neutron scattering. Schematically, such an experiment
+looks like that shown in
+@fig-gofr-scatter.
+
+![The basic idea behind the experiment to measure $g(r)$](figures/gofr_scatter.jpeg){#fig-gofr-scatter height="3in" fig-alt="The basic idea behind the experiment to measure g(r)"}
+
+One measures a so--called "structure factor", $S(\vect{k})$, which equals
+$$
+S(\vect{k}) = N \frac{I(\theta)}{I(0)}
+$$ {#eq-measureg1} where $N$ is the number of scatterers, $I(\theta)$ is
+the diffracted intensity at an angle $\theta$, and $I(0)$ is the
+diffracted intensity in the limit of $\theta \rightarrow 0$.
+
+It turns out that one can directly relate $g(r)$ and $S(\vect{k})$
+through geometric arguments. The final result is $$
+S(\vect{k}) = 1 + \rho \int g(\vect{r}) e^{-i \vect{k}\cdot \vect{r}} d\vect{r}
+$$ {#eq-measureg2}
+
+For an isotropic fluid, $S(\vect{k}) = S(k)$, so $$
+S(k) = 1 + \rho \int_0^\infty 4 \pi r^2 \frac{\sin(kr)}{kr} g(r) dr
+$$ {#eq-measureg3}
+
+We see that $S(\vect{k}) - 1$ is just the Fourier transform of
+$g(\vect{r})$. So to obtain $g(\vect{r})$ we simply measure $S(\vect{k})$
+and take the Fourier transform
+$$\rho g(\vect{r}) = \frac{1}{(2\pi)^3} \int \exp (i \vect{k} \cdot \vect{r})
+[S(\vect{k}) - 1] d\vect{k}$$ For an isotropic fluid, where
+$g(\vect{r}) = g(r)$, we get $$
+\rho g(\vect{r}) = \frac{1}{(2 \pi)^3} \int_0^\infty 4 \pi k^2
+\frac{\sin(kr)}{kr} [S(k)-1] dk
+$$ {#eq-measureg4}
+
+Typical results from liquid and solid measurements of $S(k)-1$ are shown
+in @fig-sofk.
+
+![Representative structure factors for Al.](figures/sofk.jpeg){#fig-sofk height="4in" fig-alt="Representative structure factors for Al."}
+
+$S(k)$ will exhibit peaks at $k \approx 2 \pi / \Delta r$, where
+$\Delta r$ is the distance between successive peaks in $g(r)$. The
+small--$k$ region of $S(k)$ is called the "small angle" region. It
+contains information about structural features with *large*
+characteristic lengths. The large--$k$ ("wide angle") region of $S(k)$
+contains information about short--range structure. To get $g(r)$ in
+liquids, wide--angle experiments must be done using x--ray, neutron, or
+electron diffraction experiments.
+
+As an example, we may consider the measurements of C. J. Pings on liquid
+argon at -130 -- -110 $^o$ C.[^df-1] Such experiments can be used to test
+theories, equations of state, and potential energy expressions.
+
+## Thermodynamics From the Radial Distribution Function
+
+We mentioned earlier that if we know the structure and interaction
+potentials (assumed to be pairwise additive) of a fluid, we could
+calculate all of its thermodynamic properties. We now proceed to derive
+expressions for some of these quantities. We will try to use physical
+arguments whenever possible; more general derivations can be found in
+standard textbooks.
+
+### Internal Energy
+
+Let us start by deriving an expression for the internal energy. The
+excess internal energy is defined as $$
+U^{ex}(N,V,T) = U(N,V,T) - U^{ig}(N,V,T)
+$$ We see that $$
+U^{ex}(N,V,T) \equiv < \mathcal{V}(\vect{r}_1, \cdots, \vect{r}_N)>
+$$
+
+Now, we assume the potential is represented by a pairwise expression,
+$\mathcal{V}_{pair}(\vect{r})$. $g(r)$ gives the probability of finding
+another molecule in a given volume element at a fixed distance from a
+particular molecule. The potential energy between this pair is
+$\mathcal{V}_{pair}(\vect{r})$. The differential number of molecules
+$dN_{\vect{r}}$ in an element of spherical volume
+$d\vect{r} = 4 \pi r^2 d\vect{r}$ at a distance between $r$ and $r + dr$
+from the central molecule is $$d N_{\vect{r}} = \rho g(r) 4 \pi r^2 dr$$
+This is shown schematically in
+@fig-gofr-shell
+
+![Depiction of the number of molecules in a differential element about a reference molecule](figures/gofr_shell.jpeg){#fig-gofr-shell height="3in" fig-alt="Depiction of the number of molecules in a differential element about a reference molecule"}
+
+The potential energy of this differential system is
+$$\mathcal{V}_{pair}(r) \rho g(r) 4 \pi r^2 dr$$ For *all* distances from
+the reference molecule, the total potential energy is
+$$\int_0^\infty \mathcal{V}(r) \rho g(r) 4 \pi r^2 dr$$ where we have
+dropped the "pair" subscript for convenience.
+
+To obtain the *total* potential energy of the system, we would sum over
+all molecules, letting each one be the reference. Each integral would be
+the same as the above expression. Thus, we would expect that the total
+internal energy would be obtained by multiplying the above expression by
+$N$, the total number of molecules. However, this would over count,
+since each pair interaction would be counted twice. Consequently,
+$U^{ex}$ is obtained from $$
+U^{ex} = 2 \pi N \rho \int_0^\infty \mathcal{V}(r) g(r) r^2 dr
+$$ {#eq-pcf9}
+
+The total internal energy, including the ideal gas term and any internal
+contributions, is $$U = 3/2 N k_B T + U^{int} + U^{ex}$$ Eqn
+@eq-pcf9 is the
+same result we obtained from physical arguments at the start of our
+discussion of fluid structure.
+
+### Pressure
+
+We can formally derive an expression for the pressure (an equation of
+state, if you will) starting from the virial theorem, which we derived
+earlier. Consider the thermodynamic quantity $PV$. This quantity has
+units of energy and is extensive; thus we can obtain an expression for
+the configurational part of $PV$ by adding contributions from successive
+"shells" as we did with the internal energy.
+
+We know that the total expression for $PV$ is
+$$PV = k_B T V \left ( \frac{\partial \ln Q}{\partial V} \right )_{T,N} =
+(PV)^{ig} + (PV)^{ex}$$ where $(PV)^{ig} = N k_B T$. The excess part,
+$(PV)^{ex}$, is a measure of the effect of intermolecular forces. If the
+forces are attractive, the product will be negative (reduces $PV$),
+whereas repulsive forces increase $PV$.
+
+The excess part must arise from the force $- d \mathcal{V}/ d r$ acting
+between a particular molecule and all others $d N_r$ in a shell at a
+distance $r$ from the reference molecule. As before the total force is
+$$- \left ( \frac{ d \mathcal{V}}{d r} \right ) \rho g(r) 4 \pi r^2 dr$$
+and the total pressure is the total force divided by the areas at $r$,
+$4 \pi r^2$. We then multiply this total pressure by the volume enclosed
+by the sphere of radius $r$ $(4/3 \pi r^3)$ to get the $(PV)^{ex}$
+contribution for the reference molecule interacting with all other
+molecules in a differential shell at $r$. We then integrate over all $r$
+and multiply by $N/2$ (to avoid double counting) to get the total
+$(PV)^{ex}$ term: $$
+(PV)^{ex} = \frac{N}{2} \int_0^\infty -\frac{d \mathcal{V}}{d r} \rho g(r)
+\frac{4}{3} \pi r^3 dr
+$$ {#eq-pcf10}
+
+Finally, we can write
+$$PV = N k_B T - \frac{2 \pi}{3} N \rho \int_0^\infty \frac{d \mathcal{V}}{d r}
+g(r) r^3 dr$$ or $$
+P = \rho k_B T - \frac{2 \pi \rho^2}{3} \int_0^\infty \frac{d \mathcal{V}}{d r}
+g(r) r^3 dr
+$$ {#eq-pcf11}
+
+Eqn @eq-pcf11
+is the so--called "pressure equation"; we see again that a knowledge of
+$\mathcal{V}$ and $g(r)$ yields the $PVT$ properties of a fluid.
+
+### Compressibility Equation {#sec-compressibility-eq}
+
+Other properties can also be expressed in this way. A particularly
+interesting and important expression is the *compressibility equation*.
+This can be derived starting with the grand canonical ensemble and by
+defining a lower--order radial distribution function for the $\mu V T$
+ensemble. The result for the isothermal compressibility, $\kappa_T$, is
+$$
+\rho k_B T \kappa_T = 1 + \rho \int_0^\infty 4 \pi r^2 [g^{(2)}(r) - 1] dr
+$$ {#eq-pcf12} It is remarkable that the compressibility equation does
+not presuppose pairwise additivity! In this sense, eqn
+@eq-pcf12 is
+more fundamental than the pressure equation, eqn
+@eq-pcf11.
+
+The function $g(r) - 1$ is often called the *total correlation
+function*, and is given the symbol $h(r)$. $h(r)$ approaches zero as
+$r \rightarrow \infty$, indicating no correlation of position between a
+pair of molecules. We will come back to $h(r)$ later.
+
+### Potential of Mean Force -- The Reversible Work Theorem
+
+The radial distribution function is related to the Helmholtz free energy
+by a remarkable theorem: $$
+g(r) = e^{-\beta w(r)}
+$$ {#eq-pomf1} where $w(r)$ is the reversible work for a process in
+which two tagged particles are moved through the system from infinite
+separation to a relative separation $r$. Clearly,
+$$w(r) = w(r; \beta,\rho)$$ Since the process of bringing the particles
+together is done reversibly at constant $NVT$, $w(r)$ is the change in
+the Helmholtz free energy for the process. This theorem can be proved
+directly by formally calculating the average force between the pair of
+particles and relating this to $g(r)$. Rather than do this, we start out
+by assuming eqn @eq-pomf1 is true.
+
+To be consistent with our earlier nomenclature, we re--write eqn
+@eq-pomf1 as
+$$g^{(2)}_N(\vect{r}_1,\vect{r}_2) \equiv \exp[-\beta w_N^{(2)}(\vect{r}_1,\vect{r}_2)]$$ From the definition of $g_N^{(2)}(\vect{r}_1,\vect{r}_2)$,
+$$g_N^{(2)}(\vect{r}_1,\vect{r}_2) = \frac{N (N-1)}{\rho^2} \frac{
+\int \exp [-\beta \mathcal{V}(\vect{r}_1, \cdots, \vect{r}_N)] d\vect{r}_3 \cdots
+\vect{r}_N}{Z(N,V,T)}$$ we get that $$
+w_N^{(2)}(\vect{r}_1,\vect{r}_2) = -\frac{1}{\beta} \ln \left [\frac{N
+(N-1)}{N^2}\frac{V^2}{Z(N,V,T)} \right ] - 
+\frac{1}{\beta} \ln \int \exp \left [ -\beta \mathcal{V}(\vect{r}_1, \cdots,
+\vect{r}_N) \right ] d\vect{r}_3 \cdots d \vect{r}_N
+$$
+
+In a homogeneous system, we can take the position $\vect{r}_1$ as our
+reference point, and then we get $$
+w_N^{(2)}(\vect{r}_{12}) = -\frac{1}{\beta} \ln \left [\frac{N
+(N-1)}{N^2}\frac{V^2}{Z(N,V,T)} \right ] - 
+\frac{1}{\beta} \ln \int \exp \left [ -\beta \mathcal{V}(\vect{r}_{12}, \cdots,
+\vect{r}_{1N}) \right ] d\vect{r}_{13} \cdots d \vect{r}_{1N}
+$$ Taking the gradient with respect to $\vect{r}_{12}$
+yields
+$$\nabla_{\vect{r}_{12}} w_N^{(2)} = -\frac{1}{\beta} (-\beta) \times$$
+$$\frac{ \int \left [ \nabla_{ \vect{r}_{12}} \mathcal{V}(\vect{r}_{12}, \cdots,
+\vect{r}_{1N}) \right ] \exp [-\beta \mathcal{V}(\vect{r}_{12}, \cdots, \vect{r}_{1N}) ] d \vect{r}_{13} \cdots d \vect{r}_{1N}}
+{\int \exp[-\beta \mathcal{V}(\vect{r}_{12}, \cdots, \vect{r}_{1N}) ] d \vect{r}_{13} \cdots d \vect{r}_{1N}}$$
+
+Schematically, we can see that for a system having pairwise additive
+forces,
+$\nabla_{\vect{r}_{12}} \mathcal{V}(\vect{r}_{12},\cdots, \vect{r}_{1N}) = 
+\nabla_{\vect{r}_{12}} \mathcal{V}(\vect{r}_{12})$ is just the force acting
+on atom 1 due to the influence of atom 2. We will call this force
+$\vect{F}_{12}$
+
+![Definition of $\vect{F}_{12}$](figures/pomf_F12.jpeg){#fig-pomf-F12 width="3in" fig-alt="Definition of F12"}
+
+Given this definition, we have $$
+\nabla_{\vect{r}_{12}} w_N^{(2)} (\vect{r}_{12}) = \frac{ \int \vect{F}_{12} 
+\exp [-\beta \mathcal{V}(\vect{r}_{12}, \cdots, \vect{r}_{1N})] d\vect{r}_{13}
+\cdots d \vect{r}_{1N}}
+{\int \exp [-\beta \mathcal{V}(\vect{r}_{12}, \cdots, \vect{r}_{1N})] d\vect{r}_{13}
+\cdots d \vect{r}_{1N}}
+$$ {#eq-pomf2}
+
+We now clearly see from eqn
+@eq-pomf2
+that $w_N^{(2)} \equiv -k_B T \ln g_N^{(2)} (\vect{r}_{12})$. $w_N^{(2)}$
+can be viewed as a potential that generates the force of interaction
+between two molecules at a fixed position $\vect{r}_{12}$ relative to one
+another in the fluid, *averaged* over all configurations of the
+remaining $(N-2)$ molecules. Hence the name *potential of mean force*
+for $w_N^{(2)}(\vect{r}_{12})$.
+
+What is the behavior of $w_N^{(2)}(\vect{r}_{12})$? Consider the simple
+case of a hard sphere fluid. The pair potential of a hard sphere fluid
+looks like that shown in
+@fig-pomf-hard-sphere.
+
+![Pair potential for hard spheres](figures/pomf_hard_sphere.jpeg){#fig-pomf-hard-sphere height="3in" fig-alt="Pair potential for hard spheres"}
+
+$g(r)$ and $w_N^{(2)}(r)$ are shown schematically in
+@fig-pomf-gofr-and-pomf.
+
+![Representative plots of $g(r)$ and $w_{N}^{(2)}(r)$ for a hard sphere fluid](figures/pomf_gofr_and_pomf.jpeg){#fig-pomf-gofr-and-pomf height="4in" fig-alt="Representative plots of g(r) and wN(2)(r) for a hard sphere fluid"}
+
+It is remarkable that $w_n^{(2)}(\vect{r}_{12})$ can be *attractive* over
+some separation ranges even for a pair potential that is purely
+repulsive! Why is this? $w_N^{(2)}$ is a free energy, as opposed to an
+energy. The "pounding" of the rest of the spheres around the pair can
+create a net effective attraction (see
+@fig-pomf-pound).
+
+![Physical reason why the potential of mean force can exhibit “attractive” regions even for a repulsive potential. Neighboring molecules “pound” the pair, forcing them together](figures/pomf_pound.jpeg){#fig-pomf-pound height="3in" fig-alt="Physical reason why the potential of mean force can exhibit “attractive” regions even for a repulsive potential. Neighboring molecules “pound” the pair, forcing them together"}
+
+## Getting Thermodynamics From $g(r)$
+
+We have seen that the thermodynamics of a fluid can be obtained from a
+distribution function and an expression for the potential energy. If we
+can assume pairwise additivity of potentials, $g(r)$ is the relevant
+distribution function. If we would like to develop predictive
+capabilities in our statistical mechanical theories, we need to find a
+way of getting at $g(r)$. Clearly, *we need a theory for $g(r)$*.
+
+One way to estimate $g(r)$ focuses attention on the potential of mean
+force, $w(r)$. We separate $w(r)$ into two parts, namely
+$$
+w(r) = \mathcal{V}(r) + \Delta w(r)
+$$ The pair potential, $\mathcal{V}(r)$, describes the
+reversible work to move the particles in a vacuum. Thus, $\Delta w(r)$
+is the contribution to $w(r)$ due to the surrounding particles in the
+system. That is, $\Delta w(r)$ is the change in Helmholtz free energy of
+the "solvent" due to moving particles 1 and 2 from
+$|\vect{r}_1 - \vect{r}_2| = \infty$ to $|\vect{r}_1 - \vect{r}_2 | = r$.
+
+We can think of this in another way. As the density of a fluid becomes
+small, the interaction between molecules fixed at a distance $r$ apart
+is not affected by the other $(N-2)$ particles. Thus, the potential of
+mean force must be equivalent to the pair potential in this limit. That
+is, in the low density limit $$
+\lim_{\rho \rightarrow 0} \Delta w(r) = 0
+$$ As a result $$
+g(r) = e^{-\beta \mathcal{V}(r)}[1 + \mathcal{O}(\rho)]
+$$
+
+For higher densities, we must handle the deviations of $\Delta w(r)$
+from zero. To do this, we will estimate $\Delta w(r)$ in terms of
+$\rho g(r)$ and $\mathcal{V}(r)$. Such an approach yields integral
+equations for $g(r)$ that are essentially mean field theories (see
+chapter on Mean Field Theories). Before tackling this subject, let's
+examine the low density limit.
+
+### Low Density Limit of the Pair Distribution Function {#sec-low-density-gr}
+
+We will begin by writing the second virial coefficient in terms of a
+pair potential. To do this, we start with the energy equation we derived
+earlier (eqn @eq-pcf9). Writing it in a slightly different form we get
+$$
+U_{ex} / N = (\rho / 2) \int g(r) \mathcal{V}(r) d \vect{r}
+= (\rho / 2) \int e^{-\beta \mathcal{V}(r)} \mathcal{V}(r) [1 + \mathcal{O}(\rho)]
+$$ where we have used the low density limit for $g(r)$,
+and again $U_{ex}$ is defined as $U - U^{ig}$. Notice that
+$$
+U_{ex} / N = \frac{\partial (\beta A_{ex} / N)}{\partial \beta}
+$$ where $A_{ex}$ is the excess Helmholtz free energy
+relative to an ideal gas. That is, $$-\beta A_{ex} = \ln (Q/Q^{ig})$$
+Using this, we integrate our expression with respect to $\beta$ to get
+$$
+-\beta A_{ex} / N = (\rho / 2) \int [\exp \{-\beta \mathcal{V}(r)\} - 1] +
+\mathcal{O}(\rho) d\vect{r}
+$$ From this expression for the free energy, we can obtain
+the pressure $P$ via the identity $$
+\rho^2 \frac{ \partial (\beta A_{ex} / N)}{\partial \rho} = \beta P - \rho
+$$ Carrying out the differentiation yields
+$$
+\beta P = \rho + \rho^2 B_2(T) + \mathcal{O}(\rho^3)
+$$ {#eq-vcoeff1} where
+$$B_2(T) = -\frac{1}{2} \int [\exp \{-\beta \mathcal{V}(r) \} - 1] d \vect{r}$$
+$B_2(T)$ is called the *second virial coefficient*. Eqn
+@eq-vcoeff1 should look familiar; it is the first three
+terms of the virial equation of state. Remarkably, we see that $B_2(T)$
+can be determined from knowledge of the pair potential energy. For a
+homogeneous and isotropic system, we can use scalars for the separation
+of particles 1 and 2. The result is $$
+B_2(T) = -2 \pi \int_0^\infty [\exp \{-\beta \mathcal{V}(r) \} - 1] r^2
+dr
+$$
+
+We can get the same result by starting directly from the pressure
+equation. The pressure equation, eqn
+@eq-pcf11,
+was shown to be
+$$P = \rho k_B T - \frac{2 \pi \rho^2}{3} \int_0^\infty \frac{d \mathcal{V}}{d r}
+g(r) r^3 dr$$ Inserting the low density form of $g(r)$ into this
+equation yields $$
+\frac{\beta P}{\rho} \approx 1 - \frac{2 \pi \beta}{3} \rho \int_0^\infty
+\exp [-\beta \mathcal{V}_{pair}(r)] r^3 \frac{\partial \mathcal{V}}{dr} dr
+$$ One can then show that $$
+\frac{\beta P}{\rho} = 1 - 2 \pi \rho \int_0^\infty [\exp \{-\beta \mathcal{V}(r) \} - 1] r^2 dr
+$$ or $$
+\frac{\beta P}{\rho} = 1 + B_2(T) \rho
+$$ {#eq-vcoeff2} where $$
+B_2(T) = -2 \pi \int_0^\infty [\exp \{-\beta \mathcal{V}(r) \} - 1] r^2 dr
+$$ {#eq-vcoeff3} We have truncated the virial expansion, eqn
+@eq-vcoeff2, at the second term. Eqn
+@eq-vcoeff3 is the same result we obtained earlier.
+
+The equation for the second virial coefficient is often written as
+$$B_2(T) = -\frac{1}{2} \int f(\vect{r}) d\vect{r}$$ where
+$$f(r) = \exp[-\beta \mathcal{V}(r)] - 1$$ is the *Mayer f--function*. This
+function decays rapidly to zero with increasing $r$ for short--ranged
+potentials. You can see this if you plot $f(r)$ versus reduced
+temperature, $T^* = k_B T / \epsilon$.
+
+Second virial coefficients can be measured experimentally by noting the
+deviations of dilute gases from ideal behavior. Such measurements then
+yield a great deal of information on the nature of intermolecular
+forces. For example, let's consider a Lennard--Jones pairwise potential.
+Introducing a reduced length, $r^* = r/\sigma$, the second virial
+coefficient for a Lennard--Jones fluid is $$
+B_2(T^*) = -2 \pi \sigma^3 \int_0^\infty \left ( \exp [-\frac{4}{T^*} (r^{*
+-12} - r^{* -6}) ] - 1 \right ) r^{*2} d r^*
+$$ {#eq-vcoeff4} Eq @eq-vcoeff4 shows that the dimensionless quantity
+$B^*_2(T^*) = B_2(T^*) / \sigma^3$ is a *universal function of $T^*$*;
+it is independent of the choice of $\epsilon$ or $\sigma$. This is an
+example of the *law of corresponding states*. We see that the integrand
+in eqn @eq-vcoeff4 is negative for $r^* < 1$ and positive for
+$r^* > 1$. When $T^* \ll 1$, the attractive part of the potential
+dominates the integrand, with a consequent lowering of the pressure
+below the ideal gas result. When $T^* \gg 1$, the repulsive part of the
+integrand is dominant, which raises the pressure above the ideal gas
+result. It follows that $B_2(T^*)$ is *negative* when the reduced
+temperature is low, and positive when it is high. The temperature at
+which $B_2(T)$ passes through zero is called the *Boyle temperature*.
+
+### Integral Equation Approach -- BGY Equation
+
+Recall that the pair correlation function, $g(r)$, was written as
+$$g(r) = \frac{N!}{\rho^2 (N-2)!} \frac{\int \exp [-\beta \mathcal{V}] d\vect{r}_3
+\cdots d\vect{r}_N}{Z(N,V,T)}$$ We cannot solve the integral in this
+equation analytically, so we must make an approximation or evaluate it
+numerically. By assuming pairwise additivity, expanding $\mathcal{V}$, and
+differentiating the last equation with respect to $\vect{r}_1$, we can
+obtain the following expression $$
+k_B T \frac{\partial g_{12}}{\partial \vect{r}_1} + \frac{\partial \mathcal{V}_{12}}{\partial \vect{r}_1} g_{12} + \rho \int \frac{\partial \mathcal{V}_{13}}{\partial \vect{r}_1} g^{(3)} d \vect{r}_3 = 0
+$$ {#eq-bgy1} The double subscript notation is used to identify
+interacting particles. Thus, $\mathcal{V}_{12}$ represents the pair
+potential between particles 1 and 2, and $g_{12}$ is the pair
+correlation function based on $\mathcal{V}_{12}$. Notice that eqn
+@eq-bgy1 is
+*recursive*, since it relates the pair correlation function, $g^{(2)}$
+to the triplet correlation function, $g^{(3)}$.
+
+Recall that we derived expressions for the general correlation function
+$$g^{(n)} = \rho^{(n)}/ \rho^3$$ where $\rho^3$ is the triplet joint
+probability density function. In general, we can write the recursion
+formula as $$
+k_B T \frac{ \partial g^{(n)}}{\partial \vect{r}_1} + \sum_{j=2}^n \frac{
+\partial \mathcal{V}_{1j}}{\partial \vect{r}_1} g^{(n)} + \rho \int \frac{
+\partial \mathcal{V}_{1,n+1}}{\partial \vect{r}_1} g^{(n+1)} d \vect{r}_{n+1} = 0
+$$ {#eq-bgy2} Clearly from eqn
+@eq-bgy2, we
+can see that lower order correlation functions are given in terms of an
+integral over the next higher order correlation function. Carried to the
+limit, we would get $N-1$ such coupled equations for an $N$--component
+system. That is, we would have one equation for
+$g^{(2)}, g^{(3)}, \cdots g^{(N)}$. These recursive formulas are exact
+for pairwise additive systems, but cannot be solved because we can't
+calculate the higher order terms.
+
+To solve, we need some way of relating $g^{(n)}$ and $g^{(n+1)}$. Such a
+relation is called a *closure* relation. Given a closure relation at
+some level, we could then solve all of the equations for $g^{(n)}$ below
+the closure level. The simplest closure approximation was proposed by
+Kirkwood in the 1930s. $$
+g^{(3)}_{1,2,3} = g^{(2)}_{12} \times g^{(2)}_{13} \times g^{(2)}_{23}
+$$ The Kirkwood closure relation can be seen to be the
+product of independent pair--wise "probabilities". That is, if 1,2, and
+3 were completely independent of one another, then
+$g^{(3)}_{123} = g^{(1)}_1 \times g^{(1)}_2 \times g^{(1)}_3$, (i.e. the
+product of separate "probabilities"). The closure assumed here is that
+the *pairs* are essentially independent entities. The Kirkwood closure
+is also equivalent to the assumption that the potential of mean force
+for a triplet of molecules is pairwise additive. That is,
+$$w^{(3)}_{123} = w^{(2)}_{12} + w^{(2)}_{13} + w^{(2)}_{23}$$ When the
+Kirkwood closure relation is used in eqn
+@eq-bgy1, the
+result is $$
+k_B T \frac{ \partial g^{(2)}_{12}}{\partial \vect{r}_1} + \frac{ \partial
+\mathcal{V}_{12}}{\partial \vect{r}_1} g^{(2)}_{12} + \rho \int \frac{ \partial
+\mathcal{V}_{13}}{\partial \vect{r}_1} g^{(2)}_{12} g^{(2)}_{23} g^{(2)}_{13} d
+\vect{r}_3 = 0
+$$ {#eq-bgy3} Eqn @eq-bgy3 is called the Born, Green, Yvon (BGY) equation. It
+is *closed* in that it involves only pair correlation functions and a
+pair potential. If we have a model for $\mathcal{V}_{ij}$, the pair
+correlation functions can be solved for, using similar equations for
+$g^{(2)}_{23}$ and $g^{(2)}_{13}$. Such solutions are done numerically,
+but they require far less computational power to solve than does the
+direct evaluation of $Z(N,V,T)$. However, the Kirkwood closure relation
+is not very exact, and the calculated properties at high densities can
+be off significantly. Since the function to be obtained in eqn
+@eq-bgy3 is
+under an integral sign, an equation such as this one is called an
+*integral equation*.
+
+### Another Approach -- The Direct Correlation Function
+
+In the late 1950s, a new class of integral equations was developed
+through use of the *direct* correlation function. To see how these work,
+we introduce another correlation function $$
+h(\vect{r}_1,\vect{r}_2) = g^{(2)}(\vect{r}_1,\vect{r}_2) - 1
+$$ {#eq-oz1} For a homogeneous, isotropic fluid,
+$h(r_{12}) = g(r_{12}) - 1$. $h(r_{12})$ is a measure of the total
+influence of molecule 1 on molecule 2 at a distance $r_{12}$ (i.e. the
+*total correlation* between 1 and 2.
+
+In 1914 [^df-2], Ornstein and Zernike proposed a division of $h(r_{12})$
+into two parts, a direct part and an indirect part. The direct part is
+given by a function $c(r_{12})$, and is called the *direct correlation
+function*. The indirect part is the influence propagated directly from
+molecule 1 to a third molecule, 3, which in turn exerts an influence on
+2, (directly or indirectly) through other particles. This effect is
+weighted by the density and averaged over all positions of molecules 3.
+Pictorially, we can think of it as shown in
+@fig-oz-direct.
+
+![Direct and total correlation function](figures/oz_direct.jpeg){#fig-oz-direct height="3in" fig-alt="Direct and total correlation function"}
+
+The idea is that 1 is correlated with 2 through a *direct* correlation
+plus 1 is directly correlated to 3, which is correlated to 2 directly or
+indirectly through other particles. $$
+h(r_{12}) = c(r_{12}) + \rho \int c(r_{13}) h(r_{32}) d \vect{r}_3
+$$ {#eq-oz2}
+
+Eqn @eq-oz2 is
+known as the Ornstein--Zernike (OZ) equation. In essence, it is a
+definition of the direct correlation function, $c(\vect{r})$ in terms of
+the total correlation function, $h(\vect{r})$. Just as was done
+previously, recursive use of the OZ equation leads to
+$$h(r_{12}) = c(r_{12}) + \rho \int c(r_{13}) c(r_{32}) d \vect{r}_3 +$$
+$$\rho^2 \int \int c(r_{13}) c(r_{34}) c(r_{42}) d \vect{r}_3 d \vect{r}_4 +
+\cdots$$ Pictorially, we represent this as in
+@fig-oz-recursive.
+
+![Pictorial representation of the OZ equation](figures/oz_recursive.jpeg){#fig-oz-recursive height="3in" fig-alt="Pictorial representation of the OZ equation"}
+
+At this point, you might be asking "What is the value of introducing
+$c(r)$?" It turns out that $c(r)$ has the same range as a pair
+potential. That is, it decays to zero fairly rapidly, but exhibits
+non--zero behavior from zero to distances commensurate with the
+potential range. *$c(r)$ is much shorter--ranged than $h(r)$*. For a
+Lennard--Jones liquid, @fig-oz-cofr demonstrates schematically the behavior.
+
+![$c(r)$ and $h(r)$ for a Lennard–Jones fluid. The undulations in $h(r)$ are due to indirect correlations](figures/oz_cofr.jpeg){#fig-oz-cofr height="3in" fig-alt="c(r) and h(r) for a Lennard–Jones fluid. The undulations in h(r) are due to indirect correlations"}
+
+We see that the undulations in $h(r)$ are due to *indirect*
+correlations.
+
+The next question we need to address is: What about molecular liquids?
+That is, what if we don't just have spheres but structured molecules? In
+this case, both intramolecular and intermolecular correlations between
+sites must be considered. An extension of the OZ equation to molecular
+fluids forms the basis of the Reference Interaction Site Model (RISM) of
+Chandler and Andersen (1972).
+
+### Solving the OZ Equation -- The Percus--Yevick and Hyper--netted Chain Approximations
+
+The Ornstein--Zernike equation is an integral equation in two unknown
+functions, $h(r)$ and $c(r)$
+$$h(r_{12}) = c(r_{12}) + \rho \int c(r_{13}) h(r_{32}) d \vect{r}_3$$ If
+we can come up with a smart way of relating $c(r)$ and $h(r)$, we can
+convert the OZ equation into an integral equation in one unknown
+function. By solving that equation, we can obtain the structure of the
+fluid (i.e. get $h(r)$ and thus $g(r)$) at a given $\rho$ and $T$. From
+this, we can get the fluid's thermodynamic properties. Such an
+additional equation relating $h(r)$ and $c(r)$ provides *closure* to the
+OZ equation. Together, the closure relation and the OZ equation
+constitute an *integral equation theory* for the fluid
+structure.
+
+Before discussing two of the most useful closure relations, the
+Percus--Yevick (PY) and hyper--netted chain (HNC) equations, we need to
+define an additional correlation function. We define the function $y(r)$
+as $$y(r_{ij}) \equiv g(r_{ij}) e^{\beta \mathcal{V}_{ij}}$$ We will say
+more about the utility of $y(r)$ in a minute.
+
+The PY and HNC equations were originally derived using different methods
+than those used here. The PY equation was originally derived using field
+theoretic techniques. The HNC equation was derived using graphical
+techniques and by ignoring certain terms. The term "hyper--netted" chain
+refers to the graphs retained in the final expression. The PY equation
+can also be obtained graphically; both methods are involved and will not
+be discussed here. In the 1960s, the PY and HNC equations were derived
+using the theory of functionals. [^df-3] Functional calculus can also be
+used to derive most other integral equations. [^df-4] Rather than use these
+involved techniques, we will derive the PY equation using physical
+arguments, and just state the HNC equation. The approach follows closely
+that of McQuarrie. [^df-5]
+
+The direct correlation function was introduced to represent the direct
+correlation between 2 particles in a system containing $(N-2)$ other
+particles. It is reasonable to represent the direct correlation function
+by a difference $$c(r) = g_{total}(r) - g_{indirect}(r)$$ where
+$g_{total}(r)$ is just the radial distribution function itself. That is
+$$g_{total}(r) = \exp[-\beta w(r)]$$ where $w(r)$ is the potential of
+mean force.
+
+$g_{indirect}(r)$ is therefore the radial distribution function
+*without* the direct interaction $\mathcal{V}_{pair}(r)$ included.
+$$g_{indirect}(r) = \exp [ - \beta(w(r) - \mathcal{V})]$$ Thus, we make the
+approximation that
+$$c(r) \approx \exp[ - \beta w(r)] - \exp [ -\beta (w(r) - \mathcal{V})]$$
+or equivalently $$
+c(r) \approx g(r) - \exp[\beta \mathcal{V}(r)] g(r)
+$$ *This is the Percus--Yevick closure
+approximation.*
+
+Using our definition of $y(r) = \exp[ \beta \mathcal{V}(r)] g(r)$ we can
+write the PY closure more simply as
+$$c(r) = [1 - \exp(\beta \mathcal{V}(r))] g(r)$$
+$$= [1 - \exp(\beta \mathcal{V}(r))] [h(r) + 1]$$
+$$= [\exp (- \beta \mathcal{V}(r)) - 1] y(r)$$ The Mayer--f function is
+defined as $$f(r) = \exp(-\beta \mathcal{V}(r)) - 1$$ we finally can write
+$$
+c(r) = f(r) y(r)
+$$ {#eq-py1} Substituting this into the OZ equation we obtain the
+*Percus--Yevick equation*: $$
+y(r_{12}) = 1 + \rho \int f(r_{12}) y(r_{13}) h(r_{23}) d \vect{r}_3
+$$ {#eq-py2}
+
+Eqn @eq-py2 only
+involves $g(r)$ and $\mathcal{V}(r)$. It is a nonlinear,
+integro--differential equation that can be solved, although with some
+difficulty, numerically.[^df-6] It can be solved analytically for the hard-
+sphere potential.
+
+### The PY Solution For Hard Spheres
+
+Hard spheres are a favorite system to examine because results can be
+obtained analytically. Interestingly, many physical systems exhibit
+behavior that can be explained by analyzing hard sphere behavior, so we
+will briefly discuss the hard sphere fluid.
+
+There is only one potential parameter to describe a hard sphere fluid,
+namely $d$, the hard sphere diameter. The structure of the fluid is
+determined entirely by the density, $\rho$, or equivalently by the
+*packing fraction*, defined as the ratio of the volume of molecules to
+the volume of the system: $$\eta = \rho \frac{\pi}{6} d^3$$
+
+::: {.callout-tip title="Question"}
+What is the upper limit on the packing fraction?
+:::
+
+Right! An
+FCC crystal with all molecules in contact:
+$$\eta_{max} = \frac{\pi \sqrt{2}}{6} = \frac{\pi}{3 \sqrt{2}} = 0.74$$
+
+A hard sphere system exhibits a fluid--solid phase transition
+(crystallizes) around a packing fraction
+$$\eta_{f-s} = 0.49; \; \rho d^3 = 0.95$$ There is no gas--liquid phase
+transition. Can you see why?
+
+Now, let's use the PY equation to get the structure, and hence
+thermodynamics, of our hard sphere system. Our discussion follows that
+of Hansen and McDonald.[^df-7] Recall that the PY closure relation is
+$$c(r) = [\exp (-\beta \mathcal{V}_{pair}(r)) - 1] y(r)$$ Thus for a HS
+system, $$c(r) = -y(r); \; r < d$$ $$c(r) = 0; \; r > d$$ Remembering
+our definition of $y(r)$, $$y(r) = g(r) \exp[\beta \mathcal{V}_{pair}(r)]$$
+$$g(r) = y(r) \exp[-\beta \mathcal{V}_{pair}(r)]$$ we see that
+$$h(r) = -1; \; r < d$$ $$h(r) = y(r) - 1; \; r > d$$
+
+So let's look at the OZ equation $$
+h(r_{12}) = c(r_{12}) + \rho \int c(r_{13}) h(r_{32}) d \vect{r}_3
+$$ Applying this to the case when $r_{12} > d$, we can get
+the combinations for particles 1, 2, and 3 shown in
+@fig-oz-hardsphere-combo.
+
+![Different combinations available for hard spheres 1, 2, and 3](figures/oz_hardsphere_combo.jpeg){#fig-oz-hardsphere-combo width="4in" fig-alt="Different combinations available for hard spheres 1, 2, and 3"}
+
+Substituting $c$ and $h$ in terms of $y$, we get the following integrals
+$$y(r_{12}) = 0 + \rho \int_{A} [-y(r_{13})] (-1) d\vect{r}_3 +$$
+$$\rho \int_{C} [-y(r_{13})][y(r_{32}) - 1] d\vect{r}_3 + 0 + 0$$ The
+last two zero terms arise from integrating $c(r_{13})$ when
+$r_{13} > d$.
+
+Simplifying we get
+$$y(r_{12}) - 1 = \rho \int_{A} y(r_{13}) d\vect{r}_3 +$$
+$$\rho \int_C y(r_{13}) d\vect{r}_3 - \rho \int_C y(r_{13}) y(r_{32}) d\vect{r}_3$$
+
+$$= \rho \int_{r_{13} < d} y(r_{13}) d\vect{r}_3 - \rho \int_C y(r_{13})
+y(r_{32}) d\vect{r}_3$$
+
+If we then define $\vect{r}_{12} = \vect{r}$,
+$\vect{r}_{13} = \vect{r}^\prime$, and
+$\vect{r}_{32} = \vect{r} - \vect{r}^\prime$, the OZ equation can be
+written
+$$y(r) = 1 + \rho \int_{r^\prime < d} y(r^\prime) d\vect{r}^\prime -$$
+$$
+\rho \int_{r^\prime < d;|\vect{r} - \vect{r}^\prime| > d} y(r^\prime) y(|\vect{r}
+- \vect{r}^\prime|) d\vect{r}^\prime
+$$ {#eq-pyhard1} Eqn @eq-pyhard1 is an integral equation in terms of the function
+$y(r)$. It has been solved with Laplace transform methods.[^df-8] The
+result is
+$$c(r) = -y(r) = -\lambda_1 - 6 \eta \lambda_2 \left ( \frac{r}{d} \right ) -
+\frac{1}{2} \eta \lambda_1 \left ( \frac{r}{d} \right )^3; \; r < d$$
+$$c(r) = 0; \; r > d$$ where
+$\lambda_1 = \frac{ (1 + 2 \eta)^2}{(1 - \eta)^4}$,
+$\lambda_2 = - \frac{(1 +
+\frac{1}{2} \eta )^2}{(1 - \eta)^4}$, $\eta = \frac{\pi}{6} \rho d^3$,
+the packing fraction.
+
+Now, how do we get the thermodynamics of our system from this? There are
+two ways.
+
+1.  Start with the pressure equation. You can easily show that for hard
+    spheres, the pressure equation
+    $$P = \rho k_B T - \frac{2 \pi \rho^2}{3} \int_0^\infty \frac{d \mathcal{V}}{d r}
+    g(r) r^3 dr$$ can be written as
+    $$\frac{\beta P^{HS}}{\rho} = 1 + \frac{2}{3} \pi \rho d^3 \lim_{r \rightarrow
+    d^+} g_{HS}(r) \equiv 1 + \frac{2}{3} \pi \rho d^3 g_{HS}(d^+)$$
+    where $g_{HS}(d^+)$ is the pair distribution function at contact.
+
+    Using the PY solution
+    $$g(d^+) = y(d) = \lambda_1 + 6 \eta \lambda_2 + \frac{1}{2} \eta \lambda_1 =
+    \frac{1 + \frac{1}{2} \eta}{(1 - \eta)^2}$$ Hence we may write
+    $$\frac{\beta P^v}{\rho} = 1 + 4 \eta g(d^+) = 1 + 4 \eta \frac{(1 +
+    \frac{1}{2} \eta)}{(1 - \eta)^2}$$ where the superscript $v$ refers
+    to the pressure obtained from the *virial* equation, another name
+    for the pressure equation.
+
+    Finally we may write $$
+\frac{\beta {^v}}{\rho} = \frac{ 1 + 2 \eta + 3 \eta^2}{(1 - \eta)^2}
+$$ {#eq-pyhard2}
+
+    We see that indeed the thermodynamics are described solely in terms
+    of the packing fraction.
+
+2.  Alternatively, one can start with the compressibility equation, eqn
+    @eq-pcf12, and get an expression for the isothermal
+    compressibility. By integrating $\kappa_T$ from the ideal gas (zero
+    density) state to $\rho$, one can get the pressure. The result is
+    $$
+\frac{\beta P^c}{\rho} = \frac{1 + \eta + \eta^2}{(1 - \eta)^3}
+$$ {#eq-pyhard3}
+
+Notice that $P^c$ and $P^v$ are not equivalent! The differences increase
+with increasing density. Eqns
+@eq-pyhard2 and
+@eq-pyhard3 give the same values for the second and third
+virial coefficients, but give incorrect and different values for the
+higher virial coefficients. Why? The only approximation invoked has been
+the PY closure relation; this closure relation has introduced some
+thermodynamic inconsistency into the problem, hence two values which are
+thermodynamically equivalent ($P^c$ and $P^v$) are not equal. And so it
+goes with integral equations -- the equations are exact but to solve
+them we must make approximations which make the results inexact. This is
+one of the main advantages of molecular simulations over integral
+equation theories: the simulations can solve models essentially exactly
+(to within numerical accuracy). Of course, they take much more computer
+power than integral equation theories. Integral equation theory was most
+useful when computing power was limited; it has made important
+contributions to liquid theory and still provides a good mathematical
+framework for understanding liquids.
+
+By examining the virial expansion for hard spheres written in terms of
+the packing fraction, Carnahan and Starling[^df-9], devised a simple and
+accurate equation of state for hard spheres. The virial expansion for
+hard spheres is $$
+\frac{\beta P}{\rho} = 1 + \sum_{i=1}^{\infty} \mathcal{B}_i \eta^i
+$$ {#eq-pyhard4} where
+$$\mathcal{B}_i = \left ( \frac{6}{\pi d^3} \right )^i B_{i+1}$$ $B_i$
+being the $i$th virial coefficient.
+
+The first seven terms of the expansion are
+$$\frac{\beta P}{\rho} = 1 + 4 \eta + 10 \eta^2 + 18.365 \eta^3$$
+$$+ 28.24 \eta^4 + 39.5 \eta^5 + 56.5 \eta^6 + \cdots$$
+
+Because they were good chemical engineers, Carnahan and Starling found a
+closed form that approximates the infinite series by noting the
+following:
+
+- $\mathcal{B}_1$ and $\mathcal{B}_2$ are both integers.
+
+- $\mathcal{B}_3$ is pretty close to 18.
+
+- Suppose that $\mathcal{B}_i$ for all $i$ is given by $$
+\mathcal{B}_i = a_1i^2 + a_2i + a_3
+$$ {#eq-pyhard5} Using $\mathcal{B}_1 = 4$, $\mathcal{B}_2 = 10$ and
+  $\mathcal{B}_3 = 18$, the solution to eqn
+  @eq-pyhard5 is $a_1 = 1$, $a_2 = 3$ and $a_3 = 0$.
+
+- The formula then predicts $\mathcal{B}_4 = 28$, $\mathcal{B}_5 = 40$ and
+  $\mathcal{B}_6 = 54$, which agrees well with the exact expression.
+
+- The virial expression that results,
+  $$\frac{\beta P}{\rho} = 1 + \sum_{i=1}^\infty (i^2 + 3i) \eta^i$$ may
+  be written as a linear combination of the first and second derivatives
+  of the geometric series $\sum_{i=1}^\infty \eta^i$. It can therefore
+  be summed *explicitly*. The result is known as the Carnahan Starling
+  equation of state: $$
+\frac{\beta P}{\rho} = \frac{1 + \eta + \eta^2 - \eta^3}{(1 - \eta)^3}
+$$ {#eq-pyhard6}
+
+"Exact" results for the equation of state of hard spheres have been
+obtained through computer simulations. Eqn
+@eq-pyhard6 provides an excellent fit to these exact results
+over the entire fluid range. You will notice that it is essentially an
+average of the results obtained from the PY equation using the pressure
+and virial equations:
+$$\frac{\beta P^{CS}}{\rho} = \frac{\beta}{\rho} (\frac{2}{3} P^c +
+\frac{1}{3} P^v)$$.
+
+The Carnahan Starling equation of state is widely used in perturbation
+theories, which unfortunately we won't have time to go into here.
+However, we already saw one perturbation theory: the van der Waals
+equation of state involved a perturbation theory using the ideal gas as
+a reference fluid. Most perturbation theories use the hard sphere fluid
+as the reference.
+
+[^df-1]: C. J. Pings, Chem. Eng. Ed.; *4*, 18-23 (1970)
+
+[^df-2]: Ornstein, L.S.; Zernike, F. (1914). \"Accidental deviations of
+    density and opalescence at the critical point of a single
+    substance\". Proceedings of the Royal Netherlands Academy of Arts
+    and Sciences. 17: 793--806
+
+[^df-3]: J. K. Percus, *Phys. Rev. Lett.* 8, 462, (1962)
+
+[^df-4]: See, l. Verlet, *Physica*, 30, 95, (1964)
+
+[^df-5]: McQuarrie, D. A. *Statistical Mechanics*, (1973)
+
+[^df-6]: See, Gillian, M. J. *Mol. Phys.*, 38, 1781, (1979)
+
+[^df-7]: J. P. Hansen, I. R. McDonald, "Theory of Simple Liquids",
+    Academics, 1986
+
+[^df-8]: Thiele, E. *J. Chem. Phys.*, 39, 474, 1963
+
+[^df-9]: N. F. Carnahan, K. E. Starling, *J. Chem. Phys.*, 51, 653, (1969)

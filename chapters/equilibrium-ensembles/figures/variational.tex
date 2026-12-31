@@ -1,0 +1,27 @@
+% Figure 4.2 (fig-int-const): a system with fixed N, V, E divided by an
+% internal constraint into subsystems A and B, with N_A + N_B = N,
+% V_A + V_B = V, E_A + E_B = E. Used for the variational statement of the
+% Second Law.
+% Redrawn in TikZ from the 2022 xfig figure (variational.jpeg).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  lab/.style={font=\small},
+  wall/.style={line width=1.6pt, black!85},
+  inner/.style={line width=2.2pt, macroedge},
+  sub/.style={font=\small, align=center}]
+
+  \fill[micro!45] (0,0) rectangle (6,3);
+  \draw[wall] (0,0) rectangle (6,3);
+  \draw[inner] (3.4,0) -- (3.4,3);
+
+  \node[lab, above=3pt] at (3,3) {Total system: $N$, $V$, $E$};
+  \node[sub] at (1.7,1.5) {\textbf{Subsystem A}\\[4pt] $N_A$\\ $V_A$\\ $E_A$};
+  \node[sub] at (4.7,1.5) {\textbf{Subsystem B}\\[4pt] $N_B$\\ $V_B$\\ $E_B$};
+
+  \draw[pointer] (4.6,-0.75) node[lab, right] {internal constraint}
+    -- (3.45,-0.05);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,29 @@
+% Figure 2.10 (fig-metrop-move): a trial move in Metropolis MC. Atom i may
+% move anywhere in the shaded square R of half-width delta r_max centered on
+% it; the dashed circle is one possible trial position. Six atoms, as in the
+% text. Redrawn in TikZ from the 1997 xfig figure.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[atom/.style={line width=0.9pt, black!80, fill=white}]
+  \def\r{0.5} \def\dr{1.25}
+  \coordinate (i) at (3.3,2.45);
+  \draw[line width=1pt, black!80] (0,0) rectangle (6,6);
+  % Local region R
+  \fill[micro] ($(i)-(\dr,\dr)$) rectangle ($(i)+(\dr,\dr)$);
+  \draw[dashed, line width=0.9pt, microedge] ($(i)-(\dr,\dr)$) rectangle ($(i)+(\dr,\dr)$);
+  \node[anchor=north west, text=microedge] at ($(i)+(-\dr,\dr)$) {$\mathcal{R}$};
+  % Other atoms
+  \foreach \p in {(1.0,4.9),(3.0,4.3),(5.1,5.0),(1.0,1.0),(5.0,1.6)}
+    \draw[atom] \p circle (\r);
+  % Atom i, its trial position, and the half-width of R
+  \draw[atom, line width=1.2pt] (i) circle (\r);
+  \node at ($(i)+(0,0.2)$) {$i$};
+  \fill (i) circle (1.3pt);
+  \draw[dashed, line width=0.9pt, macroedge] ($(i)+(0.75,0.6)$) circle (\r);
+  \draw[pointer, macroedge] ($(i)+(0.2,0.16)$) -- ($(i)+(0.62,0.5)$);
+  \draw[-{Stealth[length=5pt,width=4pt]}, line width=0.8pt] (i) -- ($(i)+(0,-\dr)$);
+  \node[right, font=\small] at ($(i)+(0,-0.85)$) {$\delta r_\text{max}$};
+\end{tikzpicture}
+\end{document}

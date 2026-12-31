@@ -1,0 +1,10 @@
+# Schedule {.unnumbered}
+
+*Placeholder. The topic-level syllabus is drafted separately (see
+`STATUS.md`, Next steps), then used to fill in this page. This page maps
+lectures and projects onto the book's sections; the book itself stays
+organized by topic (see `DECISIONS.md`, decision 1d).*
+
+| Week | Lecture | Sections | Core / Project |
+|---|---|---|---|
+| | | | |

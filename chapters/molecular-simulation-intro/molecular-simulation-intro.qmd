@@ -1,0 +1,1529 @@
+---
+engine: markdown
+filters:
+  - live
+pyodide:
+  packages:
+    - numpy
+---
+
+# Simulation Basics {#sec-simulation-intro}
+
+> The first principles of the universe are atoms and empty space;
+> everything else is merely thought to exist.\
+> *--- Democritus, as reported by Diogenes Laertius*
+
+## Why Simulate? {#sec-why-simulate}
+
+In @sec-ensembles we saw that once the Hamiltonian of a system is
+fixed, so is every one of its equilibrium properties. They all follow
+from the partition function, and for a classical system the hard part
+of the partition function is the configurational integral
+(@eq-config-int). For an ideal gas the configurational integral is
+simply $V^N$. For a liquid it cannot be evaluated analytically. The integral runs over
+$3N$ coordinates, and because the molecules interact, it does not
+separate into a product of simpler integrals. Theories of liquids, such
+as those of @sec-distribution-functions and @sec-mean-field, get
+around this with approximations, and when a theory disagrees with
+experiment it can be hard to tell whether the fault lies with the
+approximations or with the model of the interactions.
+
+A simulation takes a different route. It evaluates the statistical
+mechanics of a model numerically, with no approximation beyond the
+model itself, and with numerical and statistical errors that can be
+estimated and made smaller by running longer. This gives simulation its
+place between theory and experiment (@fig-connection-sim) and it is
+why simulation is sometimes called the third pillar of science,
+alongside theory and experiment. Comparing a
+simulation with experiment tests the model, that is, the force field of
+@sec-interactions. Comparing a simulation with a theory that uses the
+same model tests the theory, since the model is no longer in question.
+A simulation also shows what neither can show directly, such as how
+individual molecules are arranged and how they move.
+
+![How simulation connects models with experiment and theory. Comparing simulation results with experiment tests the model, and comparing them with an approximate theory for the same model tests the theory. Based on a scheme in Allen and Tildesley [@allentildesley1987].](figures/connection_sim){#fig-connection-sim width="90%" fig-alt="Flow diagram. At the top, an orange box labeled Real material (actual molecules) has an arrow labeled build a model pointing right to a blue box labeled Model (force field). An arrow leads down from Real material to an orange Experiment box (measured properties). Two arrows lead down from Model, one to a purple Simulation box (exact results for the model) and one to a blue Theory box (approximate results for the model). At the bottom, arrows from Experiment and Simulation meet at a box labeled tests the model, and arrows from Simulation and Theory meet at a box labeled tests the theory."}
+
+@fig-simulation-io shows what goes into a simulation and what comes
+out. The inputs are a model of the molecules and their interactions,
+the conditions that define an ensemble (for example $N$, $V$, and $T$),
+a method for sampling configurations, and a starting configuration.
+The outputs are averages, such as the energy, the pressure, and the
+structure of the fluid, each with an estimate of its uncertainty, and,
+from molecular dynamics, the way the molecules move in time.
+
+![What goes into a molecular simulation and what comes out of it.](figures/simulation_io){#fig-simulation-io width="95%" fig-alt="Diagram with four blue input boxes on the left, each with an arrow into a central purple box labeled Molecular simulation: Force field (molecules and interactions), Ensemble (state point, for example N, V, T), Sampling method (MD or MC), and Starting configuration (positions and velocities). Three arrows lead from the simulation box to orange output boxes on the right: Averages (energy, pressure, and so on, with error bars), Structure (how molecules are arranged), and Dynamics (how molecules move, from MD)."}
+
+Two things limit what a simulation can do. The first is the model,
+which we discussed at length in @sec-interactions. The second is
+computer time. A drop of water holds about $10^{21}$ molecules, while
+a typical simulation follows a few thousand to a few million of them
+for nanoseconds to microseconds. This chapter is about the methods that
+let such a small and short simulation stand in for a macroscopic
+sample. We look first at how the molecules are placed in a simulation
+box (@sec-setup) and at the reduced units used for the Lennard-Jones
+fluid, the test system of this and the next several chapters
+(@sec-reduced-units). We then look at how the box is made to behave as
+if it had no walls (@sec-pbc), how the infinite sum over interacting
+pairs is cut down to a finite one (@sec-truncation), and how the pairs
+that matter are found quickly (@sec-neighbor-lists).
+
+## Setting Up a Simulation {#sec-setup}
+
+Suppose we have chosen a force field and an ensemble. What do we
+actually do? We place $N$ model molecules in a region of space, called
+the *simulation box*, usually a cube of edge length $L$ and volume $V = L^3$.
+The positions of all the sites in the box are a configuration, a single
+point in the configuration space of @sec-gen-coords. We then have to
+generate a long sequence of configurations (in molecular dynamics, of points in phase
+space) that visits them with the probabilities of the ensemble.
+
+There are two ways to do this, and we have already met both briefly. The
+Einstein-solid demonstration of @sec-second-law moved quanta between
+oscillators at random, a first taste of *Monte Carlo* (MC) sampling.
+Monte Carlo generates configurations at random and accepts or rejects
+each one so that configurations appear with their Boltzmann
+probabilities. The demonstrations of @sec-virial and
+@sec-n-fluctuations used *molecular dynamics* (MD), which integrates
+the equations of motion and follows a trajectory, as we did for a
+single hard disk in a cavity in @sec-trajectories. If the system is
+ergodic (@sec-ergodicity-mixing), averages along the trajectory equal
+ensemble averages. Molecular dynamics is the subject of
+@sec-molecular-dynamics, and Monte Carlo is the subject of
+@sec-monte-carlo. Both use the techniques described in the rest of
+this chapter.
+
+### Starting Configurations {#sec-initial-config}
+
+The final results should not depend on the starting configuration,
+but a simulation has to start somewhere, and a good start saves time.
+Almost any configuration we build by hand, such as a perfect crystal
+lattice at liquid conditions, is a very improbable one in the ensemble
+we want to sample. Every simulation therefore begins with an
+*equilibration* period, during which the system relaxes away from its
+starting configuration toward configurations that are representative
+of the probability density of the ensemble. This is the relaxation we
+watched in the gas-decay demonstration of @sec-ergodicity-mixing, where
+molecules that start in one part of a container spread through all of
+it, and that @sec-mixing-flow explained as the result of mixing.
+Configurations from the equilibration period describe the relaxation,
+not the ensemble, so averages must not include them, and the closer
+the start is to a typical configuration, the less computer time is
+wasted. We discuss how to tell when equilibration is over in the
+chapters on molecular dynamics and Monte Carlo. Here we look at how to
+build the starting configuration itself.
+
+<!-- Moved from the Monte Carlo chapter (sec-mc-technical), 2026-12-18,
+and revised for both MD and MC. -->
+
+@fig-starting-configs sketches the two simplest starts in two
+dimensions. The traditional start for a simple fluid is a crystal
+lattice, most often face-centered cubic (fcc). An fcc lattice of
+$n \times n \times n$ unit cells holds $4n^3$ sites, which is why so
+many early simulations used 108, 256, 500, or 864 atoms.[^msi-fcc] A lattice guarantees that no two
+molecules overlap, and at liquid temperatures it melts. The
+demonstrations in @sec-virial and @sec-n-fluctuations started this
+way, from a square lattice with random velocities. Melting is not
+instantaneous, though, and traces of the crystal can linger, so it is worth
+confirming that they are gone before computing averages from a
+simulation. One way to do this is by checking that the pair
+distribution function no longer shows the crystal's peaks (more on
+this later).
+
+The box size follows from the number of molecules and the number
+density $\rho = N/V$, as $L = (N/\rho)^{1/3}$, and it is small. Liquid
+argon at its normal boiling point (87 K) has a density of 1.40
+g/cm^3^, or 21.1 atoms per nm^3^. A box of 500 argon atoms is then only
+2.9 nm (29 Å) on a side, about eight atomic diameters across. Yet even
+this tiny system has $N(N-1)/2 = 124\,750$ pairs of atoms, and so far
+the only way we know to compute its energy is to evaluate the
+potential for every one of them. Already we can see that molecular
+simulations are expensive, even for small systems. We return to both
+problems, the small size and the cost, in @sec-pbc and
+@sec-neighbor-lists.
+
+An alternative to a lattice is to place the molecules at random,
+rejecting any molecule that lands closer than some distance to one
+already placed. This works at low density, but it becomes slow at
+liquid densities, where most trial positions land on top of a molecule
+that is already there, and above some density it fails altogether. A
+common remedy is to allow some close contacts and then remove them with
+a short *energy minimization*. One of the simplest energy minimization methods is *steepest
+descent*. Every atom is moved a small distance along the force on it,
+which points downhill in energy,
+$$
+\vect{r}_i \leftarrow \vect{r}_i + \lambda \vect{F}_i, \qquad
+\vect{F}_i = -\frac{\partial \mathcal{V}}{\partial \vect{r}_i}
+$$ {#eq-steepest-descent}
+and the step is repeated until the forces are small. The step size
+$\lambda$ is adjusted as the minimization goes: it grows after a step
+that lowers the energy, and a step that raises the energy is undone
+and tried again with a smaller $\lambda$. Simulation codes also offer
+faster methods, such as conjugate gradients, but the idea is the same.
+
+A minimization finds a local minimum of the potential energy, usually
+one close to where it started. That is a configuration at zero temperature, not a typical configuration of a
+liquid, so for a starting configuration we stop as soon as the close
+contacts are gone and let the simulation itself bring the system to
+the right temperature. @fig-starting-configs (b) shows the result.
+
+For molecules, a minimization also relaxes bond lengths, bond angles,
+and torsions. It finds only the nearest minimum, though. The stiff
+bonds and angles settle within a few steps, but a torsion does not
+cross its barrier, so a butane molecule built in the gauche form stays
+gauche (compare the rigid and relaxed gauche–trans energies in
+@sec-ff-more).
+
+![Two ways to build a starting configuration, sketched in two dimensions with 64 atoms in boxes of the same size. (a) An $8 \times 8$ square lattice, the two-dimensional counterpart of the $n \times n \times n$ lattices used in three dimensions. (b) The same number of atoms inserted at random with a minimum separation, then moved apart by a short energy minimization.](figures/starting_configs){#fig-starting-configs width="75%" fig-alt="Two square boxes of 64 disks side by side, every disk wholly inside its box. Box (a) holds the disks in a regular eight by eight square grid. Box (b) holds the same number of disks in a disordered arrangement with no overlaps and small, irregular gaps."}
+
+<!-- Source: figures/starting_configs.py -->
+
+The demonstration below lets you try both steps. It inserts 100
+Lennard-Jones "atoms" (disks) at random into a two-dimensional box, rejecting any
+atom closer than a distance you choose to an atom already placed, and
+then minimizes the energy by steepest descent when you click *Start*.
+Atoms with a neighbor closer than $0.9\sigma$ are drawn in orange. The
+box is periodic, as in the demonstrations of @sec-ensembles. We explain
+periodic boundaries in @sec-pbc. You can minimize with only the
+repulsive part of the potential, which removes the overlaps and stops,
+or with the full Lennard-Jones potential, which also pulls the atoms
+together through its attractive part.
+
+:::: {.content-visible when-format="html"}
+```{ojs}
+//| echo: false
+// Shared demo controls (DECISIONS.md, decision 5n).
+import {startButton, pauseTick, demoPanel} from "/demo-controls.js"
+```
+
+```{ojs}
+//| echo: false
+viewof minRmin = Inputs.range([0, 1], {value: 0.5, step: 0.05,
+  label: html`Smallest distance allowed at insertion (units of <i>σ</i>)`})
+```
+
+```{ojs}
+//| echo: false
+viewof minPot = Inputs.radio(
+  ["Repulsive part only", "Full Lennard-Jones"],
+  {value: "Repulsive part only", label: "Potential"})
+```
+
+```{ojs}
+//| echo: false
+// Start / Pause / Resume (decision 5n).
+viewof minRun = startButton()
+```
+
+```{ojs}
+//| echo: false
+viewof minNew = Inputs.button("New random insertion")
+```
+
+```{ojs}
+//| echo: false
+// Random insertion and steepest-descent minimization of 100 atoms in a
+// two-dimensional periodic box at 0.8 atoms per sigma^2, in reduced
+// units (sigma = epsilon = 1). Insertion gives up after 200,000 trial
+// positions. "Repulsive part only" is the Lennard-Jones potential cut
+// at its minimum, 2^(1/6), and shifted up by epsilon, so it is purely
+// repulsive; "Full Lennard-Jones" is cut at 2.5 and shifted to zero
+// there, so the energy is continuous and the minimizer can settle.
+function minMake(seed, rmin) {
+  const Nwant = 100, L = Math.sqrt(Nwant / 0.8), maxTries = 200000;
+  let a = seed >>> 0;
+  const rand = () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const x = new Float64Array(Nwant), y = new Float64Array(Nwant);
+  let N = 0, tries = 0;
+  while (N < Nwant && tries < maxTries) {
+    tries++;
+    const tx = rand() * L, ty = rand() * L;
+    let ok = true;
+    for (let k = 0; k < N; k++) {
+      let dx = tx - x[k], dy = ty - y[k];
+      dx -= L * Math.round(dx / L);
+      dy -= L * Math.round(dy / L);
+      if (dx * dx + dy * dy < rmin * rmin) { ok = false; break; }
+    }
+    if (ok) { x[N] = tx; y[N] = ty; N++; }
+  }
+  const fx = new Float64Array(N), fy = new Float64Array(N);
+  const nearest = new Float64Array(N);
+  function evaluate(full) {
+    const rc2 = full ? 6.25 : Math.pow(2, 1 / 3);
+    // Shifted so the energy is continuous at the cutoff.
+    const shift = full ? -4 * (Math.pow(2.5, -12) - Math.pow(2.5, -6)) : 1;
+    fx.fill(0); fy.fill(0); nearest.fill(Infinity);
+    let U = 0;
+    for (let i = 0; i < N - 1; i++) {
+      for (let j = i + 1; j < N; j++) {
+        let dx = x[i] - x[j], dy = y[i] - y[j];
+        dx -= L * Math.round(dx / L);
+        dy -= L * Math.round(dy / L);
+        const r2 = dx * dx + dy * dy;
+        const r = Math.sqrt(r2);
+        if (r < nearest[i]) nearest[i] = r;
+        if (r < nearest[j]) nearest[j] = r;
+        if (r2 < rc2) {
+          const inv6 = 1 / (r2 * r2 * r2);
+          U += 4 * (inv6 * inv6 - inv6) + shift;
+          const f = 24 * (2 * inv6 * inv6 - inv6) / r2;
+          fx[i] += f * dx; fy[i] += f * dy;
+          fx[j] -= f * dx; fy[j] -= f * dy;
+        }
+      }
+    }
+    let fmax = 0;
+    for (let i = 0; i < N; i++) fmax = Math.max(fmax, Math.hypot(fx[i], fy[i]));
+    return {U, fmax};
+  }
+  // Steepest descent with an adaptive step, as in GROMACS: move every
+  // atom along its force, the largest move being h. Keep the move and
+  // grow h if the energy went down; otherwise undo it and shrink h.
+  let h = 0.01, cur = null;
+  const x0 = new Float64Array(Nwant), y0 = new Float64Array(Nwant);
+  function step(full) {
+    if (!cur || cur.full !== full) cur = {...evaluate(full), full};
+    if (cur.fmax === 0) return cur;
+    const lam = h / cur.fmax;
+    x0.set(x); y0.set(y);
+    const gx = Float64Array.from(fx), gy = Float64Array.from(fy);
+    for (let i = 0; i < N; i++) {
+      x[i] += lam * gx[i]; y[i] += lam * gy[i];
+      x[i] -= L * Math.floor(x[i] / L);
+      y[i] -= L * Math.floor(y[i] / L);
+    }
+    const next = evaluate(full);
+    if (next.U < cur.U) { cur = {...next, full}; h = Math.min(1.2 * h, 0.1); }
+    else { x.set(x0); y.set(y0); cur = {...evaluate(full), full}; h *= 0.2; }
+    return cur;
+  }
+  return {N, L, x, y, nearest, tries, evaluate, step, h: () => h};
+}
+```
+
+```{ojs}
+//| echo: false
+// Run the minimization, 5 steps per frame. A new insertion distance or
+// a click on "New random insertion" starts over, paused. The potential
+// is read through its view, so switching it continues from the
+// current configuration. When this cell runs again, the old run must
+// end for good: otherwise it waits in its paused loop and, being
+// already converged, turns the button off as soon as it is clicked.
+minState = {
+  const run = viewof minRun, pot = viewof minPot;
+  run.stop();
+  let alive = true;
+  invalidation.then(() => { alive = false; });
+  const sim = minMake(2027 + minNew, minRmin);
+  const isFull = () => pot.value === "Full Lennard-Jones";
+  let full = isFull(), it = 0;
+  let e = sim.evaluate(full);
+  const u0 = e.U / sim.N;
+  const history = [{it: 0, u: u0}], changes = [];
+  const snap = () => {
+    let close = 0, rmin = Infinity;
+    for (let i = 0; i < sim.N; i++) {
+      if (sim.nearest[i] < 0.9) close++;
+      rmin = Math.min(rmin, sim.nearest[i]);
+    }
+    return {
+      L: sim.L, N: sim.N, tries: sim.tries, it, u0, u: e.U / sim.N,
+      fmax: e.fmax, close, rmin, history, changes, full,
+      disks: Array.from({length: sim.N}, (_, i) => ({
+        x: sim.x[i], y: sim.y[i], close: sim.nearest[i] < 0.9}))};
+  };
+  yield snap();
+  while (alive) {
+    if (!run.value) { await pauseTick(); continue; }
+    if (isFull() !== full) {
+      full = isFull();
+      changes.push({it});
+    }
+    for (let s = 0; s < 5; s++) { e = sim.step(full); it++; }
+    history.push({it, u: e.U / sim.N});
+    if (e.fmax < 1e-3) run.stop();
+    yield snap();
+  }
+}
+```
+
+```{ojs}
+//| echo: false
+minPlots = {
+  const s = minState;
+  const size = 300, px = size / s.L;  // pixels per sigma
+  const box = Plot.plot({
+    width: size + 2, height: size + 2, margin: 1,
+    x: {domain: [0, s.L], axis: null}, y: {domain: [0, s.L], axis: null},
+    marks: [
+      Plot.frame({stroke: "#333333", strokeWidth: 1.5,
+                  strokeDasharray: "4,3"}),
+      Plot.dot(s.disks, {x: "x", y: "y", r: 0.5 * px,
+        fill: (d) => d.close ? "#FBE5D0" : "#DCE9F5",
+        stroke: (d) => d.close ? "#C0661A" : "#2C6AA8",
+        strokeWidth: 1}),
+    ],
+  });
+  const chart = Plot.plot({
+    width: 420, height: 300, marginLeft: 60,
+    x: {domain: [0, Math.max(100, s.it)], label: "Step", grid: true},
+    y: {type: "symlog", label: "Energy per atom, U/(Nε)", grid: true,
+        tickFormat: "~g"},
+    marks: [
+      Plot.ruleX(s.changes, {x: "it", stroke: "#888888",
+                             strokeDasharray: "4,3"}),
+      Plot.line(s.history, {x: "it", y: "u", stroke: "#2C6AA8",
+                            strokeWidth: 2}),
+    ],
+  });
+  const g = (v) => Math.abs(v) >= 1e4 ? v.toExponential(2) : v.toFixed(3);
+  const placed = s.N < 100
+    ? html`<b style="color:#C0661A">Insertion failed:</b> only ${s.N}
+        of 100 atoms placed after ${s.tries.toLocaleString()} trial
+        positions.`
+    : html`All 100 atoms placed in ${s.tries.toLocaleString()} trial
+        positions.`;
+  const status = s.it === 0
+    ? html`Click <b>Start</b> to minimize.`
+    : s.fmax < 1e-3
+      ? html`Converged after ${s.it} steps (largest force below 0.001).`
+      : html`Step ${s.it}.`;
+  return html`<div style="display:flex; flex-wrap:wrap; gap:16px;
+    align-items:flex-start">${demoPanel("a", box)}${demoPanel("b", chart)}</div>
+    <div style="margin-top:6px; font-size:0.95em; line-height:1.5">
+    ${placed}<br>
+    Energy per atom: <b>${g(s.u)}</b> (after insertion: ${g(s.u0)}).
+    Closest pair: ${s.rmin.toFixed(3)}<i>σ</i>.
+    Atoms with a neighbor closer than 0.9<i>σ</i>: ${s.close}.<br>
+    ${status}</div>`;
+}
+```
+
+::: {.demo-caption}
+Removing close contacts by energy minimization. (a) The 100 atoms in their periodic box, drawn with diameter $\sigma$. Orange atoms have a neighbor closer than $0.9\sigma$. (b) The potential energy per atom at each step of the steepest-descent minimization, on a scale that is logarithmic for large values. A dashed vertical line marks each switch of potential.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+of random insertion and energy minimization. The reader chooses the
+smallest distance allowed when atoms are inserted at random into a
+two-dimensional box, sees how many trial positions the insertion needs
+and how high the starting energy is, and then watches a steepest-descent
+minimization remove the close contacts.
+:::
+::::
+
+::: {.callout-tip title="Question"}
+In the demonstration, compare an insertion distance of 0 with one of
+$0.9\sigma$, and then try $1.0\sigma$. What does each cost? Then
+minimize with the repulsive potential until it stops, switch to the
+full Lennard-Jones potential, and click *Start* again. What happens to
+the atoms, and why would this be a poor starting configuration for a
+liquid?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+With no minimum distance, insertion takes only 100 trial positions, but
+some atoms land almost on top of one another and the energy per atom
+starts near $10^{10}\epsilon$. The minimization still removes every
+close contact within about 60 steps, although it takes several hundred
+more for the forces to become small. At $0.9\sigma$ the starting energy
+is only a few $\epsilon$ per atom, but the insertion needs thousands of
+trial positions. At $1.0\sigma$ it fails, because random placement
+jams long before the box is full: there is room for every atom, but not
+in the places random insertion puts them. With the full potential, the
+atoms pull together into dense clusters separated by empty space, and
+the energy drops well below zero. That is a minimum of the potential
+energy, a configuration of the system at zero temperature, not a
+typical configuration of a liquid at the temperature we want. This is
+why a minimization used to build a starting configuration only removes
+the overlaps.
+
+With either potential, the atoms eventually stop moving. They have
+reached a minimum of the potential energy, the configuration the
+system would have at 0 K, and the forces on them are close to zero. We
+would normally stop the minimizer at that point, which is what the
+demonstration does when the largest force falls below $0.001$.
+:::
+
+For molecular liquids, mixtures, and solutions, programs such as
+Packmol [@martinez2009] insert whole molecules and then move them by an
+optimization of the same kind, but one that penalizes only atoms closer
+than a chosen tolerance rather than minimizing an energy. Large
+biomolecular and polymer systems are built with specialized tools,
+which we take up in a later chapter. There are other ways as well, and
+most simulation packages include their own tools for building starting
+configurations.
+
+The most efficient start of all is the end of an earlier simulation
+at similar conditions. A run at 300 K can start from the final
+configuration of a run at 310 K, and a simulation of a mixture can
+start from one at a nearby composition, with a few molecules swapped.
+
+Molecular dynamics also needs starting velocities. These are usually
+drawn at random from the Maxwell–Boltzmann distribution
+(@eq-mb-dist-momentum) at the desired
+temperature, with the total momentum then set to zero so that the
+system as a whole does not drift through space. Because the forces
+between molecules come in equal and opposite pairs, the equations of
+motion conserve the total linear momentum, so it stays zero for the
+whole simulation. The total angular momentum is a different matter,
+as we will see in @sec-pbc.
+
+[^msi-fcc]: One could use other numbers of atoms and leave some
+    lattice sites empty, but most of the time people filled the whole
+    lattice.
+
+::: {.callout-tip title="Question"}
+Many classic simulations of the Lennard-Jones fluid used 108, 256, or
+500 atoms, and many recent ones use 2048 or 4000. Explain the first
+three numbers. Which other "round" numbers would you expect, and what
+starting structure does 4000 suggest?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+An fcc unit cell contains four sites, so an fcc crystal of $n^3$ unit
+cells contains $4n^3$ sites. With $n = 3$, 4, and 5 this gives 108,
+256, and 500. The sequence continues with 864, 1372, 2048, 2916,
+4000, and so on, so 2048 ($n = 8$) and 4000 ($n = 10$) are fcc
+starting lattices as well.
+:::
+
+## Reduced Units {#sec-reduced-units}
+
+The Lennard-Jones potential has two parameters, $\sigma$ and
+$\epsilon$, and the atoms have one mass $m$. Every property of a
+Lennard-Jones fluid can therefore be written in units made from these
+three, and the results then apply to every substance the potential
+describes. These are the *reduced units* that we used for the
+two-dimensional Lennard-Jones fluid of @sec-virial and
+@sec-n-fluctuations, marked with an asterisk (@tbl-reduced-units). We
+use them in the rest of this chapter.
+
+| Quantity | Reduced form |
+|:--------------------|:----------------------------------------|
+| Distance | $r^* = r / \sigma$ |
+| Energy | $E^* = E / \epsilon$ |
+| Temperature | $T^* = k_\text{B} T / \epsilon$ |
+| Number density | $\rho^* = \rho \sigma^3$ |
+| Pressure | $P^* = P \sigma^3 / \epsilon$ |
+| Time | $t^* = t / \tau$, with $\tau = \sigma (m / \epsilon)^{1/2}$ |
+
+: Reduced Lennard-Jones units. {#tbl-reduced-units}
+
+For argon, with $\sigma = 3.405$ Å, $\epsilon / k_\text{B} = 119.8$ K,
+and $m = 39.95$ g/mol, the unit of temperature is 119.8 K, the unit of
+time is $\tau = 2.16$ ps, and the unit of pressure is 41.9 MPa. A
+reduced density of $\rho^* = 0.8$ corresponds to 1.34 g/cm^3^.
+
+Reduced units are more than a convenience. Two substances described by
+the Lennard-Jones potential with different $\sigma$ and $\epsilon$
+have the same reduced properties at the same reduced state, which is a
+molecular version of the law of corresponding states that the van der
+Waals equation expresses (@sec-mean-field). A simulation in reduced
+units is done once for all of them. The numbers are also of order 1,
+which makes errors easy to spot. For these reasons, and because the
+Lennard-Jones fluid is fast to simulate and well understood, we use it
+in reduced units for the demonstrations of this chapter and the next
+several.
+
+Because it is so well studied, the Lennard-Jones fluid is also a test
+of a simulation code. Equations of state fitted to many simulations
+give its pressure and energy at any state point with an accuracy
+better than that of most single simulations. The equation of Johnson,
+Zollweg, and Gubbins [@johnson1993] is widely used, and those of Kolafa and
+Nezbeda [@kolafa1994]
+and of Thol and coworkers [@thol2016] are more accurate. These equations describe the full potential, so
+a simulation compared with them must include the tail corrections
+described in @sec-truncation. NIST also publishes
+reference energies for fixed Lennard-Jones configurations, like those
+for SPC/E water in @sec-ff-more.
+
+Reduced units are less useful for molecular models. A force field with
+many atom types has many values of $\sigma$ and $\epsilon$, and
+charges besides, so no single set of units reduces all of them. Those
+simulations are done in real units, usually kJ/mol or kcal/mol, Å or
+nm, and ps. These are not SI units, and they are chosen for the same
+reason as reduced units, to keep the numbers of order 1. A computer
+stores each number in floating point, with a fixed number of
+significant digits and a limited range of exponents. Numbers far from
+1, and products and powers of them, can fall outside that range,
+especially in the single precision that many GPU codes use for speed,
+and the calculation then fails or quietly loses accuracy. That is why
+a bond length is given as 0.15 nm rather than
+$1.5 \times 10^{-10}$ m.[^msi-units]
+
+[^msi-units]: GROMACS, for example, can store the Lennard-Jones
+    repulsion of each pair of atom types as one coefficient,
+    $4\epsilon\sigma^{12}$. For argon in SI units this is about
+    $1.6 \times 10^{-134}$ J m^12^, far below the smallest number
+    single precision can hold, about $10^{-38}$, so it would be stored
+    as zero. In kJ/mol and nm the same coefficient is
+    $9.7 \times 10^{-6}$ kJ mol^−1^ nm^12^.
+
+::: {.callout-tip title="Question"}
+A Lennard-Jones simulation at $T^* = 0.75$ and $\rho^* = 0.84$ is close
+to the triple point. What temperature and density are these for argon?
+What would they be for methane, modeled as a single Lennard-Jones site
+with $\sigma = 3.73$ Å, $\epsilon / k_\text{B} = 148$ K, and
+$m = 16.04$ g/mol?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+For argon, $T = 0.75 \times 119.8 = 89.9$ K, and $\rho = 0.84 /
+\sigma^3 = 0.84 / (3.405 \times 10^{-8}\ \text{cm})^3 = 2.13 \times
+10^{22}$ cm^−3^, or 1.41 g/cm^3^. The measured triple point of argon
+is 83.8 K, with a liquid density of 1.42 g/cm^3^. For methane,
+$T = 0.75 \times 148 = 111$ K, and $\rho = 0.84 / (3.73 \times
+10^{-8}\ \text{cm})^3 = 1.62 \times 10^{22}$ cm^−3^, or 0.43 g/cm^3^.
+The reduced state is the same, and so, if both substances followed the
+Lennard-Jones potential exactly, would every reduced property.
+:::
+
+## Periodic Boundary Conditions {#sec-pbc}
+
+A small box has a lot of surface. Picture $N$ molecules in a cube, $n$
+on a side, so that $N = n^3$. The molecules in the outer layer, next to
+at least one face of the cube, number $n^3 - (n - 2)^3$. The 500 argon
+atoms of @sec-initial-config are about eight atoms across, so more
+than half of them would sit in the outer layer. For $N = 1000$ that is
+488 molecules, almost half the system, and even for a million
+molecules about 6% sit at the surface. If the box
+had walls, a large share of the molecules would feel them, and the
+simulation would describe a small droplet or a thin film rather than
+the bulk fluid we want.
+
+*Periodic boundary conditions* remove the surface. The simulation box
+is surrounded on all sides by copies of itself, *images*, that fill
+all of space (@fig-periodic-boundaries a). Each image contains the same
+molecules in the same positions, and they move together. When a
+molecule leaves the box through one face, its image enters through the
+opposite face, so the number of molecules in the box stays the same.
+No molecule ever meets a wall, and every molecule sees bulk
+surroundings.
+
+![Periodic boundary conditions in two dimensions. (a) The simulation box (solid) is surrounded by images of itself (dashed), each holding a copy of every molecule in the same place. As the orange molecule leaves the box through one face, its copy from the neighboring image enters through the opposite face. (b) The minimum image convention. Molecule 1 interacts with the image of molecule 2 that is closest to it (solid arrow), here in the image to the left, rather than with molecule 2 in the box itself (dashed line). With a cutoff $r_c \le L/2$ (shaded circle), at most one image of each molecule can lie within the cutoff.](figures/periodic_boundaries){#fig-periodic-boundaries width="100%" fig-alt="Two panels, each a three by three grid of square boxes with a solid central box and dashed image boxes. Panel (a): every box holds the same pattern of four blue disks and one orange disk; the orange disk in the central box sits on its right edge with an arrow pointing right, labeled leaves, and the orange copy in the box to the left sits just outside the central box's left edge, labeled enters. Panel (b): a blue disk labeled 1 in the central box is surrounded by a shaded circle labeled r c. An orange disk labeled 2 sits near the right edge of the central box, joined to 1 by a long dashed line. Faded orange copies of 2 sit in every image box; the copy just across the left edge, labeled minimum image of 2, lies inside the circle and is joined to 1 by a short solid arrow."}
+
+The demonstration below shows periodic boundaries at work. It runs a
+small molecular dynamics simulation of 36 Lennard-Jones disks in the
+central box, drawn in full color, and draws the first and second
+shells of images around it in lighter colors. One disk is orange so
+that you can follow it. Click *Start* and watch a disk that reaches a
+face of the central box. It does not hit a wall. It passes into the
+neighboring image and turns light, while its copy from the image on
+the other side enters the central box and turns dark. Every image box
+holds the same arrangement at every moment, so the pattern repeats
+across the whole picture.
+
+:::: {.content-visible when-format="html"}
+```{ojs}
+//| echo: false
+// Start / Pause / Resume (decision 5n).
+viewof imgRun = startButton()
+```
+
+```{ojs}
+//| echo: false
+viewof imgReset = Inputs.button("Start over")
+```
+
+```{ojs}
+//| echo: false
+// Two-dimensional Lennard-Jones fluid, as in the virial demonstration
+// of Chapter 4 but smaller: 36 disks at 0.5 disks per sigma^2 and
+// T* = 1, in reduced units, cut off at 2.5 sigma, velocity Verlet with
+// time step 0.005 and velocity rescaling after every step. The central
+// box is drawn with its first and second shells of periodic images
+// (a 5 x 5 tiling); every copy of a disk sits at the same place in its
+// own box. Disk 0 is drawn in orange so it can be followed.
+imgDemo = {
+  imgReset;
+  const run = viewof imgRun;
+  run.stop();
+  const N = 36, side = 6, L = Math.sqrt(N / 0.5), T = 1.0;
+  const rc2 = 2.5 * 2.5, dt = 0.005, stepsPerFrame = 4;
+  let a = 2027;
+  const rand = () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const gauss = () =>
+    Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+  const x = new Float64Array(N), y = new Float64Array(N);
+  const vx = new Float64Array(N), vy = new Float64Array(N);
+  const fx = new Float64Array(N), fy = new Float64Array(N);
+  // Start on a 6 x 6 square lattice with Gaussian velocities.
+  for (let k = 0; k < N; k++) {
+    x[k] = (k % side + 0.5) * L / side;
+    y[k] = (Math.floor(k / side) + 0.5) * L / side;
+    vx[k] = gauss();
+    vy[k] = gauss();
+  }
+  function forces() {
+    fx.fill(0);
+    fy.fill(0);
+    for (let i = 0; i < N - 1; i++) {
+      for (let j = i + 1; j < N; j++) {
+        let dx = x[i] - x[j], dy = y[i] - y[j];
+        dx -= L * Math.round(dx / L);  // minimum image
+        dy -= L * Math.round(dy / L);
+        const r2 = dx * dx + dy * dy;
+        if (r2 < rc2) {
+          const inv6 = 1 / (r2 * r2 * r2);
+          const f = 24 * (2 * inv6 * inv6 - inv6) / r2;
+          fx[i] += f * dx; fy[i] += f * dy;
+          fx[j] -= f * dx; fy[j] -= f * dy;
+        }
+      }
+    }
+  }
+  // Remove any drift, then rescale the velocities to temperature T.
+  function thermostat() {
+    let mx = 0, my = 0, v2 = 0;
+    for (let i = 0; i < N; i++) { mx += vx[i]; my += vy[i]; }
+    mx /= N;
+    my /= N;
+    for (let i = 0; i < N; i++) {
+      vx[i] -= mx;
+      vy[i] -= my;
+      v2 += vx[i] * vx[i] + vy[i] * vy[i];
+    }
+    const s = Math.sqrt((2 * N - 2) * T / v2);
+    for (let i = 0; i < N; i++) { vx[i] *= s; vy[i] *= s; }
+  }
+  function step() {
+    for (let i = 0; i < N; i++) {
+      vx[i] += 0.5 * dt * fx[i];
+      vy[i] += 0.5 * dt * fy[i];
+      x[i] += dt * vx[i];
+      y[i] += dt * vy[i];
+      x[i] -= L * Math.floor(x[i] / L);  // back into the box
+      y[i] -= L * Math.floor(y[i] / L);
+    }
+    forces();
+    for (let i = 0; i < N; i++) {
+      vx[i] += 0.5 * dt * fx[i];
+      vy[i] += 0.5 * dt * fy[i];
+    }
+    thermostat();
+  }
+  thermostat();
+  forces();
+  // Drawing: a 5 x 5 tiling of boxes, the central one solid.
+  const tile = 96, W = 5 * tile, px = tile / L;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${W}`)
+    .attr("width", W).attr("height", W).style("max-width", "100%");
+  const copies = [];
+  for (let i = -2; i <= 2; i++) {
+    for (let j = -2; j <= 2; j++) {
+      const shell = Math.max(Math.abs(i), Math.abs(j));
+      svg.append("rect").attr("x", (i + 2) * tile)
+        .attr("y", (2 - j) * tile).attr("width", tile)
+        .attr("height", tile)
+        .attr("fill", shell === 0 ? "#EEF4FA" : "none")
+        .attr("stroke", shell === 0 ? "#333333" : "#BBBBBB")
+        .attr("stroke-width", shell === 0 ? 2 : 1)
+        .attr("stroke-dasharray", shell === 0 ? null : "4,3");
+      for (let k = 0; k < N; k++) copies.push({k, i, j, shell});
+    }
+  }
+  // Central box in full color, first shell lighter, second lighter still.
+  const opacity = [1, 0.4, 0.18];
+  const dots = svg.append("g").selectAll("circle").data(copies)
+    .join("circle").attr("r", 0.5 * px)
+    .attr("fill", (d) => d.k === 0 ? "#FBE5D0" : "#DCE9F5")
+    .attr("stroke", (d) => d.k === 0 ? "#C0661A" : "#2C6AA8")
+    .attr("stroke-width", 1)
+    .attr("opacity", (d) => opacity[d.shell]);
+  // Clip to the tiling, so disks at the outer edge do not spill over.
+  svg.append("clipPath").attr("id", "img-clip").append("rect")
+    .attr("width", W).attr("height", W);
+  dots.attr("clip-path", "url(#img-clip)");
+  const draw = () => dots
+    .attr("cx", (d) => (x[d.k] + (d.i + 2) * L) * px)
+    .attr("cy", (d) => W - (y[d.k] + (d.j + 2) * L) * px);
+  draw();
+  let frame;
+  const tick = () => {
+    if (run.value) {
+      for (let s = 0; s < stepsPerFrame; s++) step();
+      draw();
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+  invalidation.then(() => cancelAnimationFrame(frame));
+  return svg.node();
+}
+```
+
+::: {.demo-caption}
+A molecular dynamics simulation with periodic boundaries. The central box (solid outline, full color) holds the 36 disks of the simulation. The first and second shells of periodic images (dashed outlines) hold copies of the same disks in the same places, drawn lighter the farther they are from the central box. The orange disk is one molecule and its images.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an animated demonstration of
+periodic boundaries: a small molecular dynamics simulation of
+Lennard-Jones disks, drawn with two shells of periodic images around
+the central box, so the reader can watch molecules leave the box
+through one face while their images enter through the opposite face.
+:::
+::::
+
+In a program, a molecule that leaves the box is put back by shifting
+each coordinate by a whole number of box lengths. For a coordinate $x$
+in a box that runs from 0 to $L$,
+$$
+x \leftarrow x - L \left\lfloor \frac{x}{L} \right\rfloor
+$$ {#eq-pbc-wrap}
+where $\lfloor \cdot \rfloor$ rounds down to the nearest integer. Some
+programs also keep the coordinates unwrapped, so that each molecule
+keeps a continuous path. That is what is needed to compute how far a
+molecule has moved, and so to compute a diffusion coefficient.
+Wrapped coordinates can always be recovered from unwrapped ones, but not the other way
+around.
+
+Periodic boundaries change what the equations of motion conserve. The
+infinite periodic system looks the same after every molecule is
+shifted by the same amount, so the total linear momentum is still
+conserved, and a simulation started with zero total linear momentum keeps
+it. However, the periodic system does not look the same after it is
+rotated, so the total angular momentum is *not* conserved. Two things
+change it. Two molecules that interact through a minimum image push on
+each other along the line to the image, not along the line between
+them in the box, so the pair exerts a net torque. And when a molecule
+is put back in the box by @eq-pbc-wrap, its position jumps by $L$, and
+its contribution $\vect{r}_i \times \vect{p}_i$ to the angular
+momentum jumps with it. Simulations with periodic boundaries therefore
+do not try to hold the angular momentum fixed.
+
+### The Minimum Image Convention {#sec-minimum-image}
+
+With periodic boundaries, molecule 1 interacts not only with molecule 2
+but with every image of molecule 2 as well. If the potential is cut off
+at a distance $r_c$, as in @sec-truncation, and if
+$$
+r_c \le \frac{L}{2}
+$$ {#eq-min-image-rc}
+then at most one image of molecule 2 lies within $r_c$ of molecule 1,
+the closest one, called the *minimum image*
+(@fig-periodic-boundaries b). Each
+pair then interacts once, through its minimum image. The separation
+vector to the minimum image is found by subtracting whole box lengths
+from each component of the separation,
+$$
+\Delta x \leftarrow \Delta x - L \, \operatorname{round}\left(
+\frac{\Delta x}{L} \right)
+$$ {#eq-min-image}
+and likewise for $\Delta y$ and $\Delta z$. Here
+$\operatorname{round}$ gives the nearest integer, so the result always
+lies between $-L/2$ and $L/2$. The virial code of @sec-virial used
+this approach. If $r_c$ were
+larger than $L/2$, two images of the same molecule could both lie
+within the cutoff, and the minimum image alone would miss one of them.
+So when choosing a box size and a cutoff, we should make sure that
+@eq-min-image-rc holds.
+
+The demonstration below shows a two-dimensional periodic box and its
+eight nearest images. Drag molecule 1 (blue) or molecule 2 (orange), or
+any of their images. A molecule dragged out of the box comes back in
+through the opposite face, as @eq-pbc-wrap requires. The arrow shows
+the separation to the minimum image of molecule 2 (@eq-min-image), and
+the circle shows the cutoff. Images of molecule 2 inside the circle
+are outlined in black. Click *Start* to set molecule 2 moving at a
+constant velocity, so you can watch it, and its minimum image, cross
+the faces of the box.
+
+:::: {.content-visible when-format="html"}
+```{ojs}
+//| echo: false
+viewof pbcRc = Inputs.range([0.1, 0.9], {value: 0.4, step: 0.01,
+  label: html`Cutoff, <i>r<sub>c</sub></i> / <i>L</i>`})
+```
+
+```{ojs}
+//| echo: false
+// Start / Pause / Resume (decision 5n): molecule 2 drifts at constant
+// velocity.
+viewof pbcRun = startButton()
+```
+
+```{ojs}
+//| echo: false
+viewof pbcReset = Inputs.button("Start over")
+```
+
+```{ojs}
+//| echo: false
+// A periodic box of side L = 1 and its eight nearest images, drawn with
+// d3 so that every copy of a molecule can be dragged. Positions are in
+// units of L, with y pointing up. Dragging sets the molecule's position
+// to the pointer's, wrapped back into the box (eq-pbc-wrap). The cutoff
+// slider and the Start button are read through their views, so neither
+// resets the positions; "Start over" does.
+pbcDemo = {
+  pbcReset;
+  const run = viewof pbcRun, rcIn = viewof pbcRc;
+  run.stop();
+  const T = 130, W = 3 * T;            // pixels per box length
+  const sx = (x) => (x + 1) * T;       // box coordinates to pixels
+  const sy = (y) => W - (y + 1) * T;
+  const wrap = (u) => u - Math.floor(u);
+  const mols = [
+    {id: 0, x: 0.30, y: 0.50, fill: "#DCE9F5", stroke: "#2C6AA8"},
+    {id: 1, x: 0.85, y: 0.62, fill: "#FBE5D0", stroke: "#C0661A"}];
+  const vel = {x: 0.12, y: 0.05};      // molecule 2, box lengths per s
+  const shifts = [];
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) shifts.push({i, j});
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${W}`)
+    .attr("width", W).attr("height", W)
+    .style("max-width", "100%").style("touch-action", "none")
+    .style("user-select", "none");
+  svg.append("defs").append("marker").attr("id", "pbc-arrow")
+    .attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5)
+    .attr("markerWidth", 7).attr("markerHeight", 7)
+    .attr("orient", "auto-start-reverse")
+    .append("path").attr("d", "M0,0 L10,5 L0,10 z")
+    .attr("fill", "#222222");
+  for (const {i, j} of shifts) {
+    const c = i === 0 && j === 0;
+    svg.append("rect").attr("x", sx(i)).attr("y", sy(j + 1))
+      .attr("width", T).attr("height", T)
+      .attr("fill", c ? "#EEF4FA" : "none")
+      .attr("stroke", c ? "#333333" : "#AAAAAA")
+      .attr("stroke-width", c ? 2 : 1)
+      .attr("stroke-dasharray", c ? null : "5,4");
+  }
+  const cut = svg.append("circle").attr("fill", "#2C6AA8")
+    .attr("fill-opacity", 0.08).attr("stroke", "#2C6AA8")
+    .attr("stroke-width", 1.5);
+  const direct = svg.append("line").attr("stroke", "#666666")
+    .attr("stroke-width", 1.2).attr("stroke-dasharray", "5,4");
+  const arrow = svg.append("line").attr("stroke", "#222222")
+    .attr("stroke-width", 2).attr("marker-end", "url(#pbc-arrow)");
+  // One circle per molecule per box; the copy in the central box is
+  // drawn solid, the images faded.
+  const copies = [];
+  for (const m of mols) for (const s of shifts) copies.push({m, ...s});
+  const drag = d3.drag()
+    .container(svg.node())
+    .subject((event) => ({x: event.x, y: event.y}))
+    .on("drag", (event, d) => {
+      d.m.x = wrap(event.x / T - 1);
+      d.m.y = wrap((W - event.y) / T - 1);
+      draw();
+    });
+  const dots = svg.append("g").selectAll("circle").data(copies)
+    .join("circle").attr("r", 9)
+    .attr("fill", (d) => d.m.fill).attr("stroke", (d) => d.m.stroke)
+    .attr("opacity", (d) => d.i === 0 && d.j === 0 ? 1 : 0.5)
+    .style("cursor", "grab").call(drag);
+  const labels = svg.append("g").selectAll("text").data(mols)
+    .join("text").text((m) => m.id + 1).attr("font-size", 13)
+    .attr("font-weight", 600).attr("text-anchor", "middle")
+    .attr("pointer-events", "none");
+  const readout = html`<div style="font-size:0.95em; line-height:1.6;
+    margin-top:6px"></div>`;
+  function draw() {
+    const rc = rcIn.value;
+    const [a, b] = mols;
+    // Direct separation, then the minimum image (eq-min-image).
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const mx = dx - Math.round(dx), my = dy - Math.round(dy);
+    cut.attr("cx", sx(a.x)).attr("cy", sy(a.y)).attr("r", rc * T);
+    direct.attr("x1", sx(a.x)).attr("y1", sy(a.y))
+      .attr("x2", sx(b.x)).attr("y2", sy(b.y))
+      .attr("visibility", Math.abs(dx - mx) + Math.abs(dy - my) > 0.5
+            ? "visible" : "hidden");
+    const r = Math.hypot(mx, my), shorten = r > 0 ? 11 / (r * T) : 0;
+    arrow.attr("x1", sx(a.x)).attr("y1", sy(a.y))
+      .attr("x2", sx(a.x + mx * (1 - shorten)))
+      .attr("y2", sy(a.y + my * (1 - shorten)));
+    // Images of molecule 2 within the cutoff of molecule 1.
+    let inside = 0;
+    dots.attr("cx", (d) => sx(d.m.x + d.i)).attr("cy", (d) => sy(d.m.y + d.j))
+      .attr("stroke-width", (d) => {
+        if (d.m.id !== 1) return 1.5;
+        const r2 = Math.hypot(d.m.x + d.i - a.x, d.m.y + d.j - a.y);
+        if (r2 < rc) { inside++; return 3; }
+        return 1.5;
+      })
+      .attr("stroke", (d) => {
+        if (d.m.id !== 1) return d.m.stroke;
+        const r2 = Math.hypot(d.m.x + d.i - a.x, d.m.y + d.j - a.y);
+        return r2 < rc ? "#222222" : d.m.stroke;
+      });
+    labels.attr("x", (m) => sx(m.x)).attr("y", (m) => sy(m.y) - 13);
+    const f = (v) => v.toFixed(2);
+    let note = "";
+    if (rc > 0.5 && inside > 1) {
+      note = html`<br><b style="color:#C0661A">r<sub>c</sub> > L/2:</b>
+        ${inside} images of molecule 2 are inside the cutoff, and the
+        minimum image convention counts only one of them.`;
+    } else if (rc > 0.5) {
+      note = html`<br><b style="color:#C0661A">r<sub>c</sub> > L/2:</b>
+        move molecule 2 to find a place where two of its images are
+        inside the cutoff.`;
+    }
+    readout.replaceChildren(html`<span>
+      Direct separation: (${f(dx)}, ${f(dy)}) <i>L</i>, distance
+      ${f(Math.hypot(dx, dy))} <i>L</i>.<br>
+      Minimum image: (${f(mx)}, ${f(my)}) <i>L</i>, distance
+      <b>${f(r)} <i>L</i></b>.
+      Images of 2 within <i>r<sub>c</sub></i>: <b>${inside}</b>.
+      ${note}</span>`);
+  }
+  draw();
+  rcIn.addEventListener("input", draw);
+  let last = performance.now(), frame;
+  const tick = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (run.value) {
+      mols[1].x = wrap(mols[1].x + vel.x * dt);
+      mols[1].y = wrap(mols[1].y + vel.y * dt);
+      draw();
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+  invalidation.then(() => {
+    cancelAnimationFrame(frame);
+    rcIn.removeEventListener("input", draw);
+  });
+  return html`<div>${svg.node()}${readout}</div>`;
+}
+```
+
+::: {.demo-caption}
+Periodic boundaries and the minimum image in two dimensions. The simulation box (solid) and its eight nearest images (dashed), with lengths in units of the box length $L$. The arrow runs from molecule 1 to the minimum image of molecule 2, and the dashed line, when shown, to molecule 2 in the box itself. The shaded circle has radius $r_c$. Images of molecule 2 inside it are outlined in black.
+:::
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive demonstration
+of periodic boundaries. The reader drags two molecules around a
+two-dimensional periodic box and its images, sees each molecule wrap
+back into the box when it crosses a face, and watches the minimum-image
+separation and the number of images within a chosen cutoff, including
+what goes wrong when the cutoff is longer than half the box.
+:::
+::::
+
+::: {.callout-tip title="Question"}
+In the demonstration, set the cutoff to $0.6L$. Where must molecule 2
+be, relative to molecule 1, for two of its images to lie inside the
+cutoff? Why can this never happen when $r_c \le L/2$?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+Two images of molecule 2 that differ by one box length in $x$ are a
+distance $L$ apart, so both can lie within $r_c$ of molecule 1 only if
+$2 r_c > L$. With $r_c = 0.6L$ this happens when molecule 2 is close to
+half a box length from molecule 1 along $x$ (or $y$). If molecule 2
+is directly to the right of molecule 1 at a distance near $0.5L$, its
+image in the box to the left is about $0.5L$ to the left of molecule 1,
+and both are inside the cutoff. With $r_c \le L/2$, the two images would both have to be
+exactly $L/2$ away, on the edge of the cutoff, so at most one of them
+is ever inside it.
+:::
+
+::: {.callout-tip title="Question"}
+In a cubic box with $L = 10$ Å, molecule 1 is at $(1, 1, 1)$ Å and
+molecule 2 at $(8, 2, 9)$ Å. What is the separation vector to the
+minimum image of 2, and how far apart are the two molecules? With a
+cutoff of 6 Å, would they interact?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+The direct separation is $(7, 1, 8)$ Å. Applying @eq-min-image to each
+component gives $7 - 10 \operatorname{round}(0.7) = -3$, $1 - 10
+\operatorname{round}(0.1) = 1$, and $8 - 10 \operatorname{round}(0.8)
+= -2$, so the minimum-image separation is $(-3, 1, -2)$ Å and the
+distance is $\sqrt{14} = 3.74$ Å, not the $10.7$ Å of the direct
+separation. They interact. A 6 Å cutoff, however, is larger than
+$L/2 = 5$ Å, which breaks @eq-min-image-rc, so this box is too small
+for that cutoff.
+:::
+
+### Box Shapes
+
+A cube is the simplest box, but not the only one. Any shape that fills
+space when it is repeated can be used. Rectangular, or *orthorhombic*,
+boxes (three unequal edges at right angles), longer in one direction,
+are used for interfaces, such as a liquid slab in contact with its
+vapor. They are also used in several nonequilibrium molecular dynamics
+methods that we discuss later. Crystals are simulated in boxes shaped
+like their unit cell, usually several cells on a side. These can be
+orthorhombic or *triclinic* (a parallelepiped with unequal edges and
+angles). Constant-pressure simulations of solids let the
+box change shape as well as size. Biomolecular simulations often use a
+*rhombic dodecahedron*, which has about 71% of the volume of a cube
+with the same distance between images. For a roughly spherical protein
+in water, that reduces the number of water molecules needed to
+solvate the protein by almost a third, a significant saving in
+computer time. For these boxes, @eq-min-image is applied to the
+separation measured along the box edges, in fractions of each edge,
+rather than in $x$, $y$, and $z$, and the condition $r_c \le L/2$
+becomes $r_c$ no more than half the shortest distance between opposite
+faces of the box.
+
+### What Periodicity Costs
+
+Periodic boundaries replace a finite system with walls by an infinite,
+perfectly periodic one. That is a reasonable model of a bulk fluid,
+but it is still not the real thing, and it has the following drawbacks:
+
+- *Nothing longer than the box can be modeled.* A density fluctuation or sound wave
+  longer than $L$ cannot exist in the simulation, and structure, such
+  as the pair distribution function, can only be computed out to
+  $L/2$.[^msi-gr-range] Near a critical point, where
+  correlations become very long, simulations must be analyzed with
+  finite-size scaling methods.
+- *There may be artificial correlations.* Each molecule interacts with its own
+  images, at a distance $L$. For short-ranged interactions and a box
+  larger than twice the cutoff, this does not affect the energy, but
+  it does affect motion. A moving molecule sets the fluid around it
+  flowing, and that flow interacts with the same flow around each of
+  its images. The result is that diffusion in a small box is too
+  slow, as we saw for SPC/Fw water in @sec-water-models. Yeh and
+  Hummer [@yeh2004] showed that the error falls off as $1/L$ and
+  derived a correction for the diffusion coefficient, which we discuss
+  when we compute diffusion coefficients. Long-ranged
+  Coulomb interactions also feel the periodic lattice, which Ewald
+  methods account for.
+- *Some properties may be size dependent.* Even in the bulk, averages depend slightly on $N$.
+  For simple liquids, the energy and the pressure are usually close to
+  their large-$N$ values with a few hundred molecules, but transport
+  properties, free energies, and properties near phase transitions can
+  need much larger systems or explicit corrections.
+
+The practical rule is to check. Running the same state point at two
+or three system sizes shows whether a result depends on $N$, and for
+some properties the dependence itself can be extrapolated to infinite
+size. We return to finite-size effects when we compute properties.
+
+[^msi-gr-range]: Strictly, the pair distribution function can be
+    computed farther out. A spherical shell of radius larger than $L/2$
+    extends past the faces of the minimum-image cell into its corners,
+    and Theodorou and Suter [@theodorou1985] derived the volume
+    correction for the part of each shell that lies inside the cell.
+    With it, $g(r)$ in a cubic box can be computed out to the
+    half-diagonal of the box, $\sqrt{3}L/2 \approx 0.866L$, and the
+    same approach works for any parallelepiped box. Most programs stop
+    at $L/2$, where no correction is needed.
+
+## Truncating the Potential {#sec-truncation}
+
+The potential energy of a configuration is a sum over pairs of sites,
+and with periodic boundaries the sum includes every image of every
+site. It has to be cut down to something finite. For the Lennard-Jones
+potential and other interactions that decay as fast as $r^{-6}$, the
+standard approach is to ignore all pairs farther apart than a cutoff
+distance $r_c$. For the Lennard-Jones fluid, $r_c = 2.5\sigma$ to
+$3\sigma$ is common, and for molecular force fields 9 to 14 Å
+(@sec-ff-more). With @eq-min-image-rc satisfied, each pair is then
+counted at most once.
+
+Cutting off the potential raises two questions: what to do at the
+cutoff, where the potential jumps from its value at $r_c$ to zero, and
+what to do about the energy of all the pairs beyond it.
+
+### Truncated, Shifted, and Switched Potentials
+
+The simplest choice is a *truncated* potential,
+$$
+\mathcal{V}_\text{t}(r) =
+\begin{cases}
+\mathcal{V}(r), & r < r_c \\
+0, & r \ge r_c
+\end{cases}
+$$ {#eq-v-truncated}
+For the Lennard-Jones potential at $r_c = 2.5\sigma$, the jump at the
+cutoff is $\mathcal{V}(r_c) = -0.0163\epsilon$, small for one pair but
+not for the many pairs that cross the cutoff in every step. In Monte
+Carlo, which needs only energies, the jump does no harm, although it
+adds an impulsive term to the pressure. In molecular dynamics it causes a bigger problem, because the force is infinite at the jump and the integrator
+cannot follow it, so the total energy is not conserved. An energy
+minimizer has trouble with the jump as well. The full Lennard-Jones
+option in the minimization demonstration of @sec-initial-config uses
+a truncated and shifted potential for this reason. With a plain
+truncation, the minimizer stalls, because a step that carries a pair
+across the cutoff changes the energy by a jump that the forces know
+nothing about.
+
+The usual fix for molecular dynamics is the *truncated and shifted*
+potential, which subtracts the value at the cutoff,
+$$
+\mathcal{V}_\text{ts}(r) =
+\begin{cases}
+\mathcal{V}(r) - \mathcal{V}(r_c), & r < r_c \\
+0, & r \ge r_c
+\end{cases}
+$$ {#eq-v-shifted}
+The energy is now continuous, but the force still jumps at $r_c$. A
+*force-shifted* potential removes that jump as well,
+$$
+\mathcal{V}_\text{fs}(r) =
+\begin{cases}
+\mathcal{V}(r) - \mathcal{V}(r_c) - (r - r_c)
+\left.\dfrac{d\mathcal{V}}{dr}\right|_{r_c}, & r < r_c \\
+0, & r \ge r_c
+\end{cases}
+$$ {#eq-v-force-shifted}
+at the price of changing the potential at every distance, not only
+near the cutoff. A *switched* potential leaves $\mathcal{V}(r)$
+unchanged out to a distance $r_\text{on}$ and then multiplies it by a
+smooth function $S(r)$ that falls from 1 at $r_\text{on}$ to 0 at $r_c$,
+$$
+\mathcal{V}_\text{sw}(r) = S(r) \, \mathcal{V}(r), \qquad
+r_\text{on} \le r < r_c
+$$ {#eq-v-switched}
+CHARMM's switch from 10 to 12 Å, mentioned in @sec-ff-more, is of this
+kind. Programs differ in exactly what they switch, the energy or the
+force, and in the form of $S(r)$. @fig-potential-cut compares the four
+schemes near the cutoff.
+
+![The Lennard-Jones potential and four ways of cutting it off. (a) The full potential, with the part beyond a cutoff $r_c = 2.5\sigma$ dashed. (b) A close-up near the cutoff. The truncated potential jumps from $-0.0163\epsilon$ to zero at $r_c$. The truncated and shifted potential is continuous, but its slope, and so the force, still jumps there. The force-shifted potential has neither jump, at the cost of changing the potential at every distance. The switched potential matches the full one out to $r_\text{on} = 2.0\sigma$ and goes smoothly to zero between $r_\text{on}$ and $r_c$ (shaded). (c) The force, $F = -d\mathcal{V}/dr$, for the same schemes. The truncated and the truncated and shifted potentials have the same force (dashed orange on blue), which jumps from $-0.039\epsilon/\sigma$ to zero at $r_c$. The force-shifted force goes to zero smoothly. So does the switched force, but within the switching region it is more strongly attractive than the full force.](figures/potential_cut){#fig-potential-cut width="100%" fig-alt="Two plots of potential energy against distance in units of sigma. Panel (a) shows the Lennard-Jones well, with its minimum of minus one epsilon near 1.12 sigma, drawn solid out to a dotted vertical line at r c equals 2.5 sigma and dashed beyond it. Panel (b) zooms in on distances from 1.85 to 2.9 sigma and energies from minus 0.095 to zero. The dashed full potential approaches zero slowly. The truncated curve follows it and then jumps to zero at r c. The truncated-and-shifted curve lies above it and reaches zero at r c with a nonzero slope. The force-shifted curve lies higher still and meets zero smoothly. The switched curve follows the full potential up to r on equals 2.0 sigma, then bends up to meet zero smoothly at r c; the region between r on and r c is shaded. Panel (c) shows the forces over the same distances. The full force is dashed. The truncated and truncated-and-shifted forces coincide, following the full force and then jumping to zero at r c. The force-shifted force rises smoothly to zero at r c. The switched force follows the full force to r on, then dips to a more attractive minimum near 2.05 sigma before rising smoothly to zero at r c."}
+
+<!-- Source: figures/potential_cut.py -->
+
+Every one of these choices changes the model. A Lennard-Jones fluid cut
+off at $2.5\sigma$ and shifted is a different fluid from the full
+Lennard-Jones fluid, with different properties. Its critical
+temperature, for example, is $T^*_c = 1.085$, compared with
+$T^*_c = 1.316$ for the full potential with tail corrections
+[@smit1992; @potoff1998]. Even the shift matters: Smit found that
+shifting the truncated potential lowers its critical temperature
+noticeably below that of the truncated potential alone
+[@smit1992]. A result for "the
+Lennard-Jones fluid" therefore means little unless the cutoff and the
+way it was applied are stated, which is the point of @sec-ff-more for
+force fields in general.
+
+### Tail Corrections {#sec-tail-corrections}
+
+The pairs beyond the cutoff still contribute to the energy and the
+pressure of the real fluid, and that contribution can be estimated.
+Far from a given molecule, the fluid around it is nearly uniform: the
+pair distribution function $g(r)$, which gives the density at distance
+$r$ relative to the average density $\rho$, is close to 1. (We met
+$g(r)$ briefly in @sec-model-potentials and treat it fully in
+@sec-distribution-functions.) A spherical shell of radius $r$ and
+thickness $dr$ then holds $4 \pi r^2 \rho \, g(r) \, dr$ molecules, and
+the energy of all the pairs beyond the cutoff is
+$$
+\mathcal{V}_\text{tail} = \frac{N}{2} \int_{r_c}^\infty 4 \pi r^2
+\rho \, g(r) \, \mathcal{V}(r) \, dr \approx 2 \pi N \rho
+\int_{r_c}^\infty r^2 \mathcal{V}(r) \, dr
+$$ {#eq-tail-energy}
+where the factor $1/2$ counts each pair once and the approximation
+sets $g(r) = 1$ for all $r \geq r_c$. The pressure correction follows in the same way from
+the virial expression of @sec-virial. For the Lennard-Jones potential
+both integrals can be done exactly, giving
+$$
+\frac{\mathcal{V}_\text{tail}}{N} = \frac{8}{3} \pi \rho \epsilon
+\sigma^3 \left[ \frac{1}{3} \left( \frac{\sigma}{r_c} \right)^9 -
+\left( \frac{\sigma}{r_c} \right)^3 \right]
+$$ {#eq-lj-tail-energy}
+$$
+P_\text{tail} = \frac{16}{3} \pi \rho^2 \epsilon \sigma^3 \left[
+\frac{2}{3} \left( \frac{\sigma}{r_c} \right)^9 - \left(
+\frac{\sigma}{r_c} \right)^3 \right]
+$$ {#eq-lj-tail-pressure}
+The NIST benchmark of @sec-ff-more includes this energy
+correction. For a liquid at $\rho^* = 0.8$ with $r_c = 2.5\sigma$, the
+corrections are $-0.43\epsilon$ per molecule for the energy and
+$-0.68$ in reduced units for the pressure. The energy correction is
+nearly 10% of the total, but the pressure of a liquid is a small
+difference between large terms, and a correction of this size can be
+as large as the pressure itself. Tail corrections are simple to add,
+and for homogeneous fluids they should always be included or their
+omission stated.
+
+The corrections are only as good as the assumption $g(r) = 1$ beyond
+$r_c$, so the cutoff must be long enough for the structure of the fluid
+to have died out. This should be checked, because in some liquids the
+structure lasts well beyond a typical cutoff. In ionic liquids, for
+example, the alternation of positive and negative ions shows up in
+$g(r)$ out to a nanometer or more. The corrections are harder to justify
+for inhomogeneous systems. At a liquid–vapor interface or in a pore, the
+density beyond the cutoff depends on direction, so a correction
+derived for a uniform fluid does not strictly apply. Many researchers
+apply it anyway, arguing that as a mean-field estimate it is better
+than none. Properties such as surface tension and coexistence
+densities are much more sensitive to the cutoff than bulk properties
+are, and for them longer cutoffs or long-range methods are needed.
+
+Tail corrections are added to a truncated potential, so the energy
+they correct is that of @eq-v-truncated. With a shifted potential, the
+shift must also be added back for every pair inside the cutoff before
+the result can be compared with the full potential.
+
+None of this works for the Coulomb potential. It decays only as
+$r^{-1}$, the integral in @eq-tail-energy does not converge, and
+simply cutting off the Coulomb interaction gives wrong energies and
+wrong structure (@sec-coulomb). Charged and polar systems need Ewald
+methods, which are the subject of @sec-long-range.
+
+::: {.callout-tip title="Question"}
+Use @eq-lj-tail-energy to estimate how large the cutoff must be for
+the energy tail correction at $\rho^* = 0.8$ to be smaller than
+$0.01\epsilon$ per molecule. Why do simulations not simply use a
+cutoff that large?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+At large $r_c$ the $r_c^{-3}$ term dominates, so
+$|\mathcal{V}_\text{tail}/N| \approx (8/3)\pi \rho^* (\sigma/r_c)^3$.
+Setting this to 0.01 gives $(r_c/\sigma)^3 \approx 670$, or
+$r_c \approx 8.8\sigma$. The number of neighbors within the cutoff
+grows as $r_c^3$, so this cutoff would make each energy evaluation
+about $(8.8/2.5)^3 \approx 44$ times more expensive than one at
+$2.5\sigma$, and the box would have to be at least $17.6\sigma$ on a
+side (@eq-min-image-rc). A short cutoff with a tail correction is much
+cheaper, and for a homogeneous fluid it is nearly as accurate.
+:::
+
+## Neighbor Lists {#sec-neighbor-lists}
+
+The cutoff limits which pairs interact, but it does not by itself make
+the calculation fast. A program that loops over all pairs, as the
+virial code of @sec-virial did, still computes $N(N-1)/2$ distances to
+find the few that lie within $r_c$. For 1000 molecules that is about
+500 000 distances. At $\rho^* = 0.8$, though, each molecule has only
+about 52 neighbors within $2.5\sigma$, so more than 90% of the
+distances computed are thrown away. The cost of an all-pairs loop grows
+as $N^2$, while the number of interacting pairs grows only as $N$.
+*Neighbor lists* lower the cost of energy and force evaluations by
+skipping pairs that are far apart.
+
+A *Verlet list* [@verlet1967; @allentildesley1987] stores, for each molecule, the molecules
+within a distance $r_\ell = r_c + r_\text{skin}$, a little larger than
+the cutoff. The energy and forces are then computed only for pairs on
+the list. Molecules move only a small distance in each step, so the
+same list stays valid for many steps. It must be rebuilt before any
+molecule not on the list can come within $r_c$, which is guaranteed as
+long as no molecule has moved more than $r_\text{skin}/2$ since the
+last rebuild. (Two molecules approaching each other head-on can close
+their separation by twice the distance each one moves.) A skin of
+about $0.3\sigma$ is typical, and the list is then rebuilt every 10 to
+20 steps of molecular dynamics. If the skin is thicker, the list has
+to be rebuilt less often, but each list is longer, so more pairs have
+to be checked against the cutoff at every step. It is good practice,
+before running a large simulation campaign, to run some short tests
+with different values of $r_\text{skin}$, (a) to make sure that the
+results do not change with $r_\text{skin}$ and (b) to find the value
+that runs fastest. If the list is rebuilt by the rule above, the
+results cannot depend on the skin. Some programs, however, rebuild
+the list on a fixed schedule instead of checking how far the molecules
+have moved, and there a skin that is too thin silently misses pairs,
+which shows up as a drift in the energy.
+
+Building a Verlet list by checking all pairs still costs $N^2$. A
+*cell list* avoids this. The box is divided into cells whose sides are
+at least $r_c$ (at least $r_\ell$ when the cells are used to build a
+Verlet list), and each molecule is assigned to the cell that contains
+it, which takes one pass through the molecules. All the neighbors of a
+molecule within $r_c$ are then in its own cell or the 26 cells around
+it, so only those need to be searched. The cost of a cell search grows
+as $N$. The cells cover a volume of $27 r_c^3$, however, while the
+cutoff sphere covers only $(4/3)\pi r_c^3$, about 16% of it, so most
+of the distances checked are still wasted. Production codes combine the
+two methods. They use cells to build Verlet lists, and the lists to
+compute the forces, so both the building and the use scale as $N$.
+
+Monte Carlo uses the same ideas differently. A Monte Carlo move usually
+displaces one molecule, and its energy change involves only that
+molecule's neighbors, which a cell list finds directly. In large
+parallel simulations the same idea is taken one step further, and the
+box is divided into regions that are handled by different processors.
+
+The Python code below compares the two ways of finding interacting
+pairs for Lennard-Jones atoms at $\rho^* = 0.8$ with $r_c = 2.5\sigma$.
+[The code is collapsed to save space. Click the button below to see,
+run, and edit it.]{.content-visible when-format="html"} The code
+
+- places $4n^3$ atoms on a slightly disordered fcc lattice, for
+  $N = 500$, 864, 1372, and 2048;
+- computes the energy by looping over every pair, and again with a
+  cell list, checking each atom only against the atoms in its own cell
+  and the 26 cells around it;
+- checks that the two give the same energy;
+- counts the distances each method computes and the pairs that lie
+  inside the cutoff, and times both methods.
+
+Both methods are written as plain Python loops, so the times compare
+like with like.[^msi-numpy] @tbl-cell-list shows the results.
+
+| $N$ | All pairs | Cell list | Inside $r_c$ | Time, all pairs / cell list |
+|---:|---:|---:|---:|---:|
+| 500 | 124 750 | 124 750 | 13 115 | 1.0 |
+| 864 | 372 816 | 157 190 | 22 691 | 2.3 |
+| 1372 | 940 506 | 396 247 | 36 004 | 2.4 |
+| 2048 | 2 096 128 | 455 480 | 53 731 | 4.7 |
+
+: Distances computed for Lennard-Jones atoms at $\rho^* = 0.8$ with $r_c = 2.5\sigma$, by looping over all pairs and with a cell list, together with the number of pairs inside the cutoff and the ratio of the times taken (measured on a laptop; the times themselves depend on the computer). {#tbl-cell-list}
+
+<!-- Source: printed by the live cell below. If the cell changes, rerun
+it and update the table. Checked 2026-12-20. -->
+
+At $N = 500$ the box is only $8.55\sigma$ across, so it holds just
+$3 \times 3 \times 3$ cells. The 27 cells around any atom are then the
+whole box, and the cell list checks every pair, gaining nothing. As $N$
+grows, the all-pairs count grows as $N^2$ and the cell-list count
+roughly as $N$. At $N = 2048$ the cell list computes 4.6 times fewer
+distances than the all-pairs loop and runs about 4.7 times faster. The
+cell-list count rises in steps rather than smoothly, because the
+number of cells along each side must be a whole number. At $N = 1372$
+the box still holds only four cells per side, each a little larger
+than $r_c$. Both methods still compute many more distances than there
+are interacting pairs, and that waste is what a Verlet list built from
+the cells removes. In the browser the code takes several seconds to
+run.
+
+[^msi-numpy]: Written with vectorized NumPy instead, the all-pairs
+    calculation would run much faster in Python, because the loops
+    would run in compiled code. That changes the time for each
+    distance, but not how the number of distances grows with $N$.
+
+```{=html}
+<details class="code-reveal">
+<summary>To see, run, and edit the code (95 lines), click here</summary>
+```
+
+```{pyodide}
+# Energy of Lennard-Jones atoms from all pairs and from a
+# cell list: distances computed, and time taken.
+import math
+import time
+import numpy as np
+
+RHO = 0.8   # reduced density, rho* = rho sigma^3
+RC = 2.5    # cutoff, in units of sigma
+
+
+def fcc(n, seed=1):
+    """4 n^3 atoms on an fcc lattice at density RHO,
+    each nudged a little at random. Returns positions
+    (as a list of (x, y, z)) and the box length L."""
+    N = 4 * n**3
+    L = (N / RHO) ** (1 / 3)
+    basis = np.array([[0, 0, 0], [0.5, 0.5, 0],
+                      [0.5, 0, 0.5], [0, 0.5, 0.5]])
+    cells = np.indices((n, n, n)).reshape(3, -1).T
+    r = (cells[:, None, :] + basis).reshape(-1, 3)
+    rng = np.random.default_rng(seed)
+    r = r * (L / n) + 0.05 * rng.standard_normal(r.shape)
+    return [tuple(p) for p in r % L], L
+
+
+def pair(p, q, L):
+    """Lennard-Jones energy of one pair (epsilon = 1),
+    using the minimum image and cut off at RC."""
+    dx = p[0] - q[0]
+    dy = p[1] - q[1]
+    dz = p[2] - q[2]
+    dx -= L * round(dx / L)
+    dy -= L * round(dy / L)
+    dz -= L * round(dz / L)
+    r2 = dx * dx + dy * dy + dz * dz
+    if r2 >= RC * RC:
+        return 0.0
+    inv6 = 1.0 / r2**3
+    return 4.0 * (inv6 * inv6 - inv6)
+
+
+def all_pairs(pos, L):
+    """Energy from every pair. Returns the energy, the
+    number of distances computed, and the number of
+    pairs inside the cutoff."""
+    U, count, inside = 0.0, 0, 0
+    for i in range(len(pos) - 1):
+        for j in range(i + 1, len(pos)):
+            e = pair(pos[i], pos[j], L)
+            U += e
+            count += 1
+            # The energy is exactly zero only beyond RC.
+            inside += e != 0.0
+    return U, count, inside
+
+
+def cell_list(pos, L):
+    """Energy from a cell list: each atom is checked only
+    against atoms in its own cell and the 26 around it."""
+    m = int(L // RC)          # cells per side (at least 3)
+    size = L / m
+    cells = {}
+    for i, p in enumerate(pos):
+        key = tuple(int(c // size) % m for c in p)
+        cells.setdefault(key, []).append(i)
+    shifts = [(a, b, c) for a in (-1, 0, 1)
+              for b in (-1, 0, 1) for c in (-1, 0, 1)]
+    U, count = 0.0, 0
+    for (cx, cy, cz), members in cells.items():
+        for a, b, c in shifts:
+            key = ((cx + a) % m, (cy + b) % m, (cz + c) % m)
+            for i in members:
+                for j in cells.get(key, []):
+                    if j > i:     # count each pair once
+                        U += pair(pos[i], pos[j], L)
+                        count += 1
+    return U, count
+
+
+# Distances computed by each method, the pairs that
+# actually interact, and the time each method takes.
+print("    N   all pairs   cell list   inside r_c"
+      "   t(all)/t(cell)")
+for n in (5, 6, 7, 8):
+    pos, L = fcc(n)
+    t0 = time.perf_counter()
+    U1, c1, inside = all_pairs(pos, L)
+    t1 = time.perf_counter()
+    U2, c2 = cell_list(pos, L)
+    t2 = time.perf_counter()
+    # Both methods must give the same energy.
+    assert math.isclose(U1, U2, rel_tol=1e-9)
+    ratio = (t1 - t0) / (t2 - t1)
+    print(f"{len(pos):5d} {c1:11,d} {c2:11,d}"
+          f" {inside:12,d} {ratio:16.1f}")
+```
+
+```{=html}
+</details>
+```
+::: {.callout-tip title="Question"}
+With $r_c = 2.5\sigma$ and a skin of $0.3\sigma$ at $\rho^* = 0.8$,
+about how many molecules does each Verlet list hold, and how many pair
+distances does a force calculation for 1000 molecules compute with the
+list instead of without it?
+:::
+
+::: {.callout-note .answer title="Answer" collapse="true"}
+Each list holds the molecules within $2.8\sigma$, about $(4/3)\pi
+(2.8)^3 \times 0.8 \approx 74$. Counting each pair once, a force
+calculation then computes about $1000 \times 74 / 2 \approx 37\,000$
+distances, against $499\,500$ for all pairs, a saving of more than a
+factor of 13. The saving grows in proportion to $N$.
+:::
+
+The tools of this chapter, a box with periodic boundaries, a cutoff
+with its corrections, and a neighbor list, are shared by molecular
+dynamics and Monte Carlo. The next chapter puts them to work in
+molecular dynamics.

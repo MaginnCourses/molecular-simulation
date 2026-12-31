@@ -1,0 +1,160 @@
+% Figure 4.6 (fig-canonical): the canonical ensemble. A 4 x 4 array of
+% systems (cells), each with rigid, impermeable walls that conduct heat, so
+% every cell has the same N and V and they share one temperature T. The
+% whole array is isolated (thick outer wall), so its total energy is fixed,
+% but the energy of each cell fluctuates; the shading shows each cell's
+% energy at one instant (darker = more energy). Every cell holds the same
+% number of molecules (six).
+% Redrawn in TikZ from the 2022 xfig figure (canonical.jpeg). Molecule
+% positions were generated once with a fixed seed (random.seed(6)).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  lab/.style={font=\small, align=center},
+  inner/.style={line width=1.4pt, macroedge},
+  outer/.style={line width=2.4pt, black!85}]
+  % A shaded sphere, as in Fig 2.x (four_molecules.tex), smaller.
+  \def\r{0.085}
+  \newcommand{\ball}[2]{%
+    \foreach \k/\c in {0/microedge!55!black, 2/microedge!90!black,
+        4/microedge!88!white, 6/microedge!64!white, 8/microedge!40!white}
+      \fill[\c] ($(#1,#2)+(-0.042*\k*\r,0.048*\k*\r)$)
+        circle ({\r*(1-0.085*\k)});}
+  % Cells, shaded by their energy at one instant
+  \fill[microedge!20!white] (0.0,3.9000000000000004) rectangle ++(1.3,1.3);
+  \fill[microedge!34!white] (1.3,3.9000000000000004) rectangle ++(1.3,1.3);
+  \fill[microedge!12!white] (2.6,3.9000000000000004) rectangle ++(1.3,1.3);
+  \fill[microedge!28!white] (3.9000000000000004,3.9000000000000004) rectangle ++(1.3,1.3);
+  \fill[microedge!42!white] (0.0,2.6) rectangle ++(1.3,1.3);
+  \fill[microedge!16!white] (1.3,2.6) rectangle ++(1.3,1.3);
+  \fill[microedge!30!white] (2.6,2.6) rectangle ++(1.3,1.3);
+  \fill[microedge!22!white] (3.9000000000000004,2.6) rectangle ++(1.3,1.3);
+  \fill[microedge!26!white] (0.0,1.3) rectangle ++(1.3,1.3);
+  \fill[microedge!10!white] (1.3,1.3) rectangle ++(1.3,1.3);
+  \fill[microedge!38!white] (2.6,1.3) rectangle ++(1.3,1.3);
+  \fill[microedge!18!white] (3.9000000000000004,1.3) rectangle ++(1.3,1.3);
+  \fill[microedge!14!white] (0.0,0.0) rectangle ++(1.3,1.3);
+  \fill[microedge!32!white] (1.3,0.0) rectangle ++(1.3,1.3);
+  \fill[microedge!24!white] (2.6,0.0) rectangle ++(1.3,1.3);
+  \fill[microedge!44!white] (3.9000000000000004,0.0) rectangle ++(1.3,1.3);
+  % Molecules: six in every cell (same N)
+  \ball{0.926}{4.853}
+  \ball{0.636}{4.326}
+  \ball{0.180}{4.703}
+  \ball{0.622}{4.794}
+  \ball{0.937}{4.330}
+  \ball{0.268}{4.265}
+  \ball{2.077}{4.354}
+  \ball{2.374}{4.633}
+  \ball{1.669}{4.696}
+  \ball{1.819}{4.957}
+  \ball{2.086}{4.736}
+  \ball{2.237}{4.998}
+  \ball{2.807}{4.420}
+  \ball{3.346}{4.366}
+  \ball{3.607}{4.574}
+  \ball{2.977}{4.894}
+  \ball{3.511}{4.096}
+  \ball{3.701}{4.919}
+  \ball{4.710}{4.916}
+  \ball{4.828}{4.566}
+  \ball{4.465}{4.161}
+  \ball{4.196}{4.634}
+  \ball{4.882}{4.139}
+  \ball{4.261}{4.971}
+  \ball{0.757}{3.177}
+  \ball{0.915}{3.545}
+  \ball{0.274}{3.120}
+  \ball{0.770}{2.871}
+  \ball{0.615}{3.626}
+  \ball{0.299}{3.563}
+  \ball{1.559}{3.361}
+  \ball{2.337}{3.633}
+  \ball{2.320}{3.205}
+  \ball{1.609}{3.667}
+  \ball{2.363}{2.859}
+  \ball{1.511}{2.943}
+  \ball{3.128}{2.829}
+  \ball{3.713}{3.499}
+  \ball{3.468}{2.887}
+  \ball{3.294}{3.216}
+  \ball{2.850}{3.269}
+  \ball{3.636}{3.174}
+  \ball{4.233}{3.078}
+  \ball{4.819}{3.315}
+  \ball{4.454}{3.718}
+  \ball{4.442}{2.837}
+  \ball{4.117}{3.493}
+  \ball{4.819}{2.992}
+  \ball{0.711}{2.347}
+  \ball{0.456}{1.923}
+  \ball{0.293}{1.585}
+  \ball{1.104}{1.527}
+  \ball{1.045}{2.185}
+  \ball{0.792}{1.750}
+  \ball{1.897}{1.670}
+  \ball{2.288}{2.212}
+  \ball{2.220}{1.681}
+  \ball{1.568}{2.040}
+  \ball{1.590}{2.372}
+  \ball{1.611}{1.489}
+  \ball{2.844}{1.482}
+  \ball{3.559}{1.562}
+  \ball{2.904}{1.874}
+  \ball{2.951}{2.399}
+  \ball{3.310}{2.069}
+  \ball{3.232}{1.734}
+  \ball{4.209}{2.315}
+  \ball{4.261}{1.902}
+  \ball{4.840}{2.021}
+  \ball{4.563}{1.593}
+  \ball{4.522}{2.271}
+  \ball{4.925}{1.625}
+  \ball{1.044}{0.998}
+  \ball{0.984}{0.497}
+  \ball{0.417}{0.305}
+  \ball{0.529}{0.984}
+  \ball{0.639}{0.522}
+  \ball{0.283}{0.747}
+  \ball{2.156}{0.326}
+  \ball{2.126}{0.912}
+  \ball{1.561}{1.101}
+  \ball{1.810}{0.329}
+  \ball{1.584}{0.757}
+  \ball{2.393}{0.768}
+  \ball{3.637}{0.438}
+  \ball{2.781}{1.009}
+  \ball{3.208}{0.238}
+  \ball{3.141}{0.766}
+  \ball{2.798}{0.680}
+  \ball{3.714}{1.091}
+  \ball{4.718}{0.631}
+  \ball{4.146}{0.294}
+  \ball{5.010}{0.990}
+  \ball{4.492}{0.420}
+  \ball{4.592}{1.011}
+  \ball{4.755}{0.223}
+  % Walls between cells: rigid, impermeable, conduct heat
+  \foreach \k in {1,2,3} {
+    \draw[inner] (\k*1.3,0) -- (\k*1.3,5.2);
+    \draw[inner] (0,\k*1.3) -- (5.2,\k*1.3);}
+  % The whole ensemble is isolated
+  \draw[outer] (0,0) rectangle (5.2,5.2);
+  \draw[pointer] (5.2+0.9,3.9-0.05) node[lab, right] {walls between systems:\\rigid, impermeable,\\conduct heat}
+    -- (5.2-0.3,3.9+0.02);
+  \draw[pointer] (5.2+0.9,0.9) node[lab, right] {outer wall: isolates\\the whole ensemble\\(total energy fixed)}
+    -- (5.2+0.03,0.9);
+  % Shading key
+  \begin{scope}[shift={(5.2+1.0,-0.2)}]
+    % Stepped, not \shade: dvisvgm drops PDF shadings, leaving an empty box.
+    \foreach \i in {0,...,7}
+      \fill[microedge!\the\numexpr 8+5*\i\relax!white]
+        (0.2*\i,0) rectangle ++(0.2,0.25);
+    \draw[line width=0.4pt, black!50] (0,0) rectangle (1.6,0.25);
+    \node[font=\footnotesize, anchor=north west, align=left] at (-0.05,-0.02)
+      {energy of each system\\at one instant (lower $\to$ higher)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

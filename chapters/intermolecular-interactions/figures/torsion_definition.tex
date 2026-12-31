@@ -1,0 +1,80 @@
+% Figure 5.x (fig-torsion-definition): the dihedral (torsion) angle phi of
+% four atoms 1-2-3-4. (a) Perspective view: phi is the angle between the
+% plane of atoms 1, 2, 3 and the plane of atoms 2, 3, 4, measured about the
+% 2-3 bond. (b) Newman projection looking along the 2-3 bond from atom 2
+% (front, dot) to atom 3 (back, circle). IUPAC convention: phi is positive
+% when the front bond 2-1 turns clockwise to eclipse the back bond 3-4;
+% cis is 0 and trans is 180 degrees. Both panels are drawn at phi = 120.
+% Geometry for (a): bond 2-3 along y; bond angles 112 degrees; atom 4 at
+% (1.39 sin phi, 2.16, 1.39 cos phi). Looking along +y with z up, +x is to
+% the right, so (a) and (b) show the same conformation. The orange plane is
+% a parallelogram with sides parallel to bond 3-4, so the bond is seen to
+% lie in it (redrawn 2026-12-16).
+% Replaces the 2022 figure torsion_diagram.jpeg. Own figure (2026-12-15).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  atom/.style={circle, minimum size=0.42cm, inner sep=0pt, line width=0.8pt,
+    draw=microedge, fill=micro, font=\scriptsize\bfseries,
+    text=microedge},
+  bond/.style={line width=2pt, black!65},
+  plane/.style={line width=0.6pt, black!45, fill opacity=0.55},
+  ang/.style={line width=0.9pt, macroedge},
+  lab/.style={font=\small}]
+  % (a) Perspective view, oblique projection
+  \begin{scope}[x={(-0.75cm,-0.42cm)}, y={(1.25cm,0cm)}, z={(0cm,1.25cm)}]
+    \coordinate (a1) at (0,-0.56,1.39);
+    \coordinate (a2) at (0,0,0);
+    \coordinate (a3) at (0,1.6,0);
+    \coordinate (a4) at (1.204,2.16,-0.695);
+    % Plane of 1, 2, 3 (the x = 0 plane, above the 2-3 axis)
+    \fill[plane, fill=micro] (0,-1.5,0) -- (0,2.7,0) -- (0,2.7,1.9)
+      -- (0,-1.5,1.9) -- cycle;
+    \draw[plane, fill opacity=0] (0,-1.5,0) -- (0,2.7,0) -- (0,2.7,1.9)
+      -- (0,-1.5,1.9) -- cycle;
+    % Plane of 2, 3, 4, drawn as a parallelogram whose sides run parallel
+    % to the 3-4 bond, so the bond is seen to lie in it. The side vector
+    % is 1.367 times b3 = (1.204, 0.56, -0.695).
+    \fill[plane, fill=macro] (0,-1.5,0) -- (0,2.7,0) -- (1.645,3.465,-0.95)
+      -- (1.645,-0.735,-0.95) -- cycle;
+    \draw[plane, fill opacity=0] (0,-1.5,0) -- (0,2.7,0)
+      -- (1.645,3.465,-0.95) -- (1.645,-0.735,-0.95) -- cycle;
+    % The 2-3 axis, extended
+    \draw[guide] (0,-1.5,0) -- (0,2.7,0);
+    % Angle between the planes, at the left edge
+    \draw[ang, -{Stealth[length=5pt,width=4pt]}, variable=\t,
+      domain=0:118, samples=30]
+      plot ({sin(\t)}, -0.85, {cos(\t)});
+    \node[lab, text=macroedge] at ({1.25*sin(55)}, -0.85, {1.25*cos(55)})
+      {$\phi$};
+    % Bonds and atoms
+    \draw[bond] (a1) -- (a2) -- (a3) -- (a4);
+    \node[atom] at (a1) {1};
+    \node[atom] at (a2) {2};
+    \node[atom] at (a3) {3};
+    \node[atom] at (a4) {4};
+    \node[font=\small\bfseries] at (0,-2.0,2.3) {(a)};
+  \end{scope}
+  % (b) Newman projection along 2 -> 3
+  \begin{scope}[xshift=7.4cm, yshift=0.6cm]
+    \node[font=\small\bfseries] at (-1.9,1.7) {(b)};
+    \draw[line width=1pt, black!70, fill=white] (0,0) circle[radius=0.6cm];
+    % Back bond 3-4 at 120 degrees clockwise from the top
+    \draw[bond, black!45] ({0.6*sin(120)},{0.6*cos(120)})
+      -- ({1.5*sin(120)},{1.5*cos(120)});
+    \node[atom] at ({1.75*sin(120)},{1.75*cos(120)}) {4};
+    % Front bond 2-1 straight up, from the central dot
+    \draw[bond] (0,0) -- (0,1.5);
+    \node[atom] at (0,1.75) {1};
+    \fill[black!70] (0,0) circle[radius=0.07cm];
+    % phi, clockwise from the front bond to the back bond
+    \draw[ang, -{Stealth[length=5pt,width=4pt]}]
+      (0,0.95) arc[start angle=90, end angle=-30, radius=0.95cm];
+    \node[lab, text=macroedge] at (0.95,0.75) {$\phi$};
+    \node[lab, align=center, black!70] at (0,-1.55)
+      {front: atom 2 (dot)\\back: atom 3 (circle)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

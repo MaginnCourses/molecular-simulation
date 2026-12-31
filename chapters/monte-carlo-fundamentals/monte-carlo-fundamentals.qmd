@@ -1,0 +1,938 @@
+# Monte Carlo Fundamentals {#sec-monte-carlo}
+
+## Historical Background
+
+Monte Carlo simulations are used by scientists and engineers in many
+fields. A number of excellent books have been written on the subject,
+and the interested reader should consult these references [@allentildesley1987; @binder1987; @frenkel-smit2023].
+
+The name *Monte Carlo* was coined by Metropolis in 1947 to describe a
+class of numerical techniques developed by von Neumann, Ulam, and
+Metropolis at Los Alamos near the end of World War II. These techniques
+were used to simulate the diffusion of neutrons in fissionable material.
+The name arose because the methods employ random numbers in the
+calculations, and thus resemble games of chance. (Perhaps today the
+technique would be called "Las Vegas"\...)
+
+Long before this, statisticians used sampling methods to investigate
+problems. As an example, W. S. Gosset, who published under the name "Student,"
+used a sampling experiment to help work out the distribution that
+became his $t$ distribution [@student1908]. J. D. Bernal investigated the structure of liquids by packing
+steel balls at random in a container and counting the contacts
+between neighbors [@bernal1960]. The novel contribution of von Neumann and Ulam at Los Alamos
+was the realization that deterministic mathematical problems could be
+treated by finding a probabilistic analogue which is then solved by
+stochastic (i.e., random) sampling [@metropolis1949].
+
+The sampling experiments involve the generation of random numbers,
+followed by simple operations. This procedure is ideally suited for
+computers, and the arrival of the MANIAC computer at Los Alamos enabled
+Metropolis and co-workers to develop the Metropolis Monte Carlo method
+in 1953. This method is the subject of this chapter. At about the same
+time, Alder and Wainwright developed a molecular dynamics procedure,
+discussed elsewhere in this book.
+
+Prior to the arrival of the computer, people attempted to perform such
+stochastic experiments physically. These techniques are "hit-or-miss"
+Monte Carlo. An entertaining example from history is that of Georges-Louis
+Leclerc, Comte de Buffon, a French naturalist, who published a theorem in mathematical probability in
+1777. He showed that if a needle of length $\ell$ is thrown randomly onto
+a set of equally spaced parallel lines, $d$ apart ($d > \ell$), the
+probability that the needle will cross a line is $\frac{2 \ell}{\pi d}$
+(see @fig-buffon).
+
+![Schematic of Buffon’s theorem and Lazzarini’s experiment.](figures/buffon){#fig-buffon width="60%" fig-alt="Six evenly spaced horizontal lines a distance d apart, with eight short needles of length ell scattered across them at random angles. Four needles cross a line and are drawn in orange; four lie between lines and are drawn in blue. A legend reads crosses a line and misses."}
+
+Thus, a simple experiment could be done to estimate $\pi$. Several people
+tried it during the nineteenth century, but the most famous attempt came
+in 1901, when an Italian mathematician named Lazzarini claimed to have performed a stochastic experiment by spinning
+around and dropping a needle 3407 times. He estimated that
+$\pi = 3.1415929$. This is a remarkably good estimate of $\pi$ (the actual value is
+3.141592653...). Do you think Lazzarini was honest or "very lucky" [@lazzarini1994]?
+You can imagine how much easier this experiment is on a computer today.
+
+:::: {.content-visible when-format="html"}
+Try it yourself below. Each needle is drawn at a random position and
+angle, exactly as Buffon's theorem describes; needles that cross a line
+are shown in orange. Drag the sliders to change the number of needles or
+their length relative to the line spacing $d$ (fixed at 1 here), or click
+the button to re-drop the same number of needles and see how much the
+estimate of $\pi$ moves around, especially when the needle count is
+small, which is a first taste of why Lazzarini's result is suspicious.
+
+```{ojs}
+//| echo: false
+viewof needleCount = Inputs.range(
+  [10, 5000], {value: 300, step: 1, label: "Number of needles"}
+)
+```
+
+```{ojs}
+//| echo: false
+viewof needleLength = Inputs.range(
+  [0.1, 0.95], {value: 0.5, step: 0.05, label: "Needle length ℓ (d = 1)"}
+)
+```
+
+```{ojs}
+//| echo: false
+viewof redrop = Inputs.button("Drop needles again")
+```
+
+```{ojs}
+//| echo: false
+// Same center-based algorithm as molsim.buffon.drop_needles (decision 4l):
+// each needle's center falls uniformly within one gap between ruled
+// lines, and it crosses a line if its half-span along y reaches past
+// that gap's edge.
+needles = {
+  redrop; // referenced only so clicking the button re-rolls the drop
+  const lineSpacing = 1;
+  const nLines = 8;
+  const width = 20;
+  const height = nLines * lineSpacing;
+  const rows = [];
+  for (let i = 0; i < needleCount; i++) {
+    const xCenter = Math.random() * width;
+    const yCenter = Math.random() * height;
+    const angle = Math.random() * 2 * Math.PI;
+    const dx = 0.5 * needleLength * Math.cos(angle);
+    const dy = 0.5 * needleLength * Math.sin(angle);
+    const yInGap = yCenter % lineSpacing;
+    const crosses =
+      yInGap - Math.abs(dy) < 0 || yInGap + Math.abs(dy) > lineSpacing;
+    rows.push({
+      x1: xCenter - dx, y1: yCenter - dy,
+      x2: xCenter + dx, y2: yCenter + dy,
+      crosses,
+    });
+  }
+  return rows;
+}
+```
+
+```{ojs}
+//| echo: false
+crossingCount = needles.filter((n) => n.crosses).length
+```
+
+```{ojs}
+//| echo: false
+piEstimate =
+  crossingCount === 0
+    ? NaN
+    : (2 * needleLength * needleCount) / crossingCount
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640,
+  height: 320,
+  x: {domain: [0, 20], axis: null},
+  y: {domain: [0, 8], axis: null},
+  color: {
+    domain: [false, true],
+    range: ["steelblue", "orangered"],
+    legend: true,
+    label: "Crosses a line",
+  },
+  marks: [
+    ...d3.range(0, 9).map((i) =>
+      Plot.ruleY([i], {stroke: "black", strokeOpacity: 0.4})
+    ),
+    Plot.link(needles, {
+      x1: "x1", y1: "y1", x2: "x2", y2: "y2",
+      stroke: "crosses", strokeWidth: 1.5,
+    }),
+  ],
+})
+```
+
+::: {.demo-caption}
+A live version of Buffon's experiment, run in your browser. Needles crossing a ruled line are orange; others are blue.
+:::
+
+```{ojs}
+//| echo: false
+// Plain Unicode here, not LaTeX math ($...$): MathJax only typesets once
+// on page load, so math delimiters in OJS-inserted, reactively-updating
+// text never get picked up and show as literal dollar signs.
+md`${crossingCount} of ${needleCount} needles crossed a line. Estimated π ≈ **${piEstimate.toFixed(4)}**.`
+```
+::::
+
+:::: {.content-visible unless-format="html"}
+::: {.callout-note title="Online demo"}
+The online version of this book includes an interactive version of
+this experiment, in which you can drop thousands of needles and watch
+the estimate of $\pi$ change as you go. The companion notebook
+`buffon_needle.ipynb` runs it for millions of needles and shows how the
+error shrinks with the number of trials.
+:::
+::::
+
+One could envision estimating $\pi$ with another hit-or-miss experiment.
+Imagine placing a circular pan inside a square pan, such that the
+circular pan is inscribed in the square pan. Then, put the pan out in
+the rain. Of the total number of drops hitting the pans (we will call it
+$N_\text{trials}$), some fraction will land inside the circular pan
+($N_\text{hits}$; see @fig-rainMC).
+
+![Schematic of another hit-or-miss Monte Carlo method for estimating $\pi$. The number of raindrops falling in the circular pan relative to the total number falling in the square and circular pans is directly related to $\pi$.](figures/rainMC){#fig-rainMC width="35%" fig-alt="A circle inscribed in a square, with about 160 dots scattered at random over the square. Dots inside the circle are blue and the few in the corners outside it are orange."}
+
+Thus, $$\pi = 4 \frac{N_\text{hits}}{N_\text{trials}}$$ {#eq-pi-rain}
+
+Today, Monte Carlo simulation is one of the most powerful and commonly
+used techniques for analyzing complex problems. We have already seen two
+Monte Carlo methods for directly computing $\pi$, but the method can be
+used to solve much more complex problems, as we will see in the next
+section.
+
+## Monte Carlo as an Integration Method
+
+To formally introduce Monte Carlo techniques, let's first consider a way in which
+stochastic methods can be used to evaluate integrals. The so-called
+"sample mean method" is a method of determining integrals from
+stochastic "experiments". The basic problem is that we wish to evaluate
+the following integral $$
+I = \int_{x_1}^{x_2} f(x) dx
+$$ {#eq-mc-integral} where $f(x)$ is some arbitrary function, as shown in
+@fig-mcint1.
+
+![A generic one-dimensional definite integral.](figures/mcint1){#fig-mcint1 width="45%" fig-alt="Axes labeled f and x. A smooth curve f starts high, drops through a gentle step, and levels off. Dashed vertical lines at x_1 and x_2 mark the limits, and the area under the curve between them is shaded."}
+
+We can rewrite the integral as $$
+I = \int_{x_1}^{x_2} \left ( \frac{f(x)}{\rho(x)} \right ) \rho(x) dx
+$$ {#eq-mc-reweight} where $\rho(x)$ is an arbitrary probability density
+function. Then, we perform a number of trials, $N_\text{trials}$, in which we
+choose a random number $\xi$ from the distribution $\rho(x)$ in the
+range $(x_1,x_2)$ and evaluate $f$ at each step. Then,
+$$I = \avg[\rho(x)]{\frac{f(\xi)}{\rho(\xi)}}$$ {#eq-mc-sample-mean} where the
+brackets indicate that we have taken an average over the $N_\text{trials}$
+evaluations, and the subscript $\rho(x)$ indicates that we used
+$\rho(x)$ as our (normalized) distribution. Pictorially, this would look like
+@fig-mcint2.
+
+![How MC integration can be used to estimate an integral.](figures/mcint2){#fig-mcint2 width="45%" fig-alt="The same curve and limits x_1 and x_2 as the previous figure. Ten orange arrows below the axis, labeled random shots, point up at random positions between the limits, and a dotted line from each rises to an orange dot on the curve."}
+
+The simplest application would be to let $\rho(x)$ be a uniform
+distribution (@fig-mcint3)
+$$\rho(x) = \frac{1}{(x_2 - x_1)}, \; x_1 \leq x \leq x_2$$
+
+![Uniform density distribution on the limits of the integral to be evaluated.](figures/mcint3){#fig-mcint3 width="45%" fig-alt="Axes labeled rho of x and x. A thick horizontal segment at constant height runs from x_1 to x_2, with a shaded rectangle beneath it. A dashed line marks that height across the plot, and an arrow labels it 1 over x_2 minus x_1."}
+
+Then, the integral could be estimated from $$
+I \approx \frac{(x_2 - x_1)}{N_\text{trials}} \sum_{i=1}^{N_\text{trials}} f( \xi_i )
+$$ {#eq-mci1} The justification for @eq-mci1 comes
+from the Mean Value Theorem.
+
+To actually do this, one would carry out the following steps.
+
+1.  Generate a random number, $\zeta$, uniformly on the range (0,1), as
+    shown in @fig-mcint4.
+
+    ![Distribution of the random number $\zeta$.](figures/mcint4){#fig-mcint4 width="45%" fig-alt="Axes labeled P of zeta and zeta. A thick horizontal line at height 1 runs from zeta equals 0 to zeta equals 1, with a shaded square beneath it."}
+
+2.  Get a random value in the range $(x_1,x_2)$ by computing
+    $\xi = x_1 + \zeta (x_2 - x_1)$.
+
+3.  Calculate $f(\xi)$.
+
+4.  Accumulate the sum $S = \sum_i f(\xi_i)$.
+
+5.  After $N_\text{trials}$ such attempts, compute $I \approx (x_2 - x_1) S / N_\text{trials}$,
+    which is @eq-mci1. Notice that our estimate of $I$ gets better as $N_\text{trials}$
+    increases.
+
+This approach can be used to estimate $\pi$ by considering the equation
+for a quarter circle in the first quadrant $$f(x) = (1 - x^2)^{1/2}$$ with $x$
+between $x_1 = 0$ and $x_2 = 1$. The area under this curve is $\pi/4$, so
+$\pi = 4I$. If one uses the procedure outlined above, the estimate of $\pi$ after $10^7$ trials is roughly 3.14169,
+which is pretty good, but it took a lot of trials.
+
+For low-dimensional integrals (one or two dimensions), Monte Carlo
+integration cannot compete with straightforward methods such as
+Simpson's rule. For example, Simpson's rule obtains $\pi = 3.141593$
+after only $10^4$ function evaluations. However, for the
+*multi-dimensional integrals* encountered in statistical mechanical
+applications, the sample mean method (with a suitable choice of
+$\rho(x)$) is far superior to standard techniques. Why is this? Consider
+the evaluation of the configurational integral for a system containing
+10 particles, such as the one shown in
+@fig-mcint5.
+$$Z = \int d \vect{r}^N \exp [-\beta \mathcal{V}(\vect{r}^N)]$$ {#eq-config-integral}
+
+![A single configuration of 10 particles in a box. This system has 30 configurational degrees of freedom.](figures/mcint5){#fig-mcint5 width="50%" fig-alt="A cube drawn in perspective with each edge labeled L, hidden edges dashed. Ten shaded spheres sit at scattered positions inside, and a label N equals 10 points to one of them."}
+
+Here we can think of
+$$f(\vect{r}^N) \equiv f(\vect{r}_1, \cdots, \vect{r}_N) = \exp[-\beta \mathcal{V}(\vect{r}^N)]$$ where $\beta = 1/(k_\text{B} T)$, $k_\text{B}$ is Boltzmann's
+constant, and $\mathcal{V}(\vect{r}^N)$ is the potential energy of the
+configuration $\vect{r}^N$. For $N$ molecules in volume $V = L^3$ at temperature
+$T$, we have a $3N$-dimensional integral. For $N = \mathcal{O}(10)$, we
+estimate $Z$ using MC integration as $$
+Z \approx \frac{V^N}{N_\text{trials}} \sum_{i=1}^{N_\text{trials}} \exp [-\beta \mathcal{V}(\vect{r}_1^{(i)}, \cdots, \vect{r}_N^{(i)})]
+$$ {#eq-mci2} where $(\vect{r}_1^{(i)}, \cdots, \vect{r}_N^{(i)})$ is a
+randomly selected point in the $3N$-dimensional configuration space.
+That is, it is $N$ triplets of random numbers on $(0,L)$.
+
+A Simpson technique would require evaluating $f(\vect{r}^N)$ at all nodes
+of a regular grid throughout the configuration space. If 10 points
+(nodes) per coordinate are used, this would entail $10^{3N}$ function
+evaluations, clearly an unreasonable number even for this
+small system. With Monte Carlo integration, on the other
+hand, one can obtain a reasonable estimate with $N_\text{trials}$ much less
+than this. Of course, our estimate gets better as $N_\text{trials}$ gets
+larger. The statistical error decreases only as $1/\sqrt{N_\text{trials}}$,
+which is slow, but this rate *does not depend on the dimension of the
+integral*. A grid method, in contrast, needs exponentially more points as
+the dimension grows. This is why Monte Carlo wins for the
+high-dimensional integrals of statistical mechanics.
+
+For higher-dimensional systems, e.g., $N = \mathcal{O}(100)$, even standard
+Monte Carlo integration of the type described here becomes infeasible.
+To see why, consider using MC integration to evaluate
+@eq-mci2 for a
+hard-sphere fluid. The procedure would go something like this:
+
+1.  Pick 300 random numbers on $(0,L)$. Taken in triplets, these numbers
+    specify the coordinates of all 100 hard spheres.
+
+2.  Calculate the potential energy, and thus the Boltzmann factor, for
+    this configuration. For hard spheres, the Boltzmann factor will only
+    be 1 if *no two hard spheres overlap*. If two of our randomly chosen
+    molecules overlap, the potential energy will be infinite and the
+    Boltzmann factor for that trial will be zero.
+
+As the density increases, the likelihood that we get overlap increases,
+until almost every random configuration we generate contributes nothing
+to the integral.
+
+This problem is also seen if we try to get ensemble averages from MC
+integration. For example, if we try to estimate $\avg[NVT]{\mathcal{A}}$ from
+$$\avg[NVT]{\mathcal{A}} = \frac{ \int d\vect{r}^N \mathcal{A} \exp [-\beta \mathcal{V}]}
+{\int d \vect{r}^N \exp [-\beta \mathcal{V}]}$$
+$$\approx \frac{ \sum_{i = 1}^{N_\text{trials}} \mathcal{A}_i \exp [-\beta \mathcal{V}_i]}{\sum_{i = 1}^{N_\text{trials}} \exp [-\beta \mathcal{V}_i]}$$ by
+estimating the numerator and denominator separately using the uniform
+sample mean method, we still run into difficulties at high densities.
+
+The obvious solution is to choose our random coordinates from a
+nonuniform distribution in hopes of increasing our odds of a
+successful function evaluation. This is referred to as "importance
+sampling".
+
+## Importance Sampling
+
+The basic idea here is that instead of drawing random numbers
+uniformly over the range of the integral, we draw them from a
+nonuniform probability density $\rho(x)$ which allows the function
+evaluations to be concentrated in the region of space that makes the biggest contribution
+to the integral. This is most desirable for calculating ensemble
+averages. We have seen that thermodynamic properties can be obtained
+from ensemble averages of the form $$
+\avg[\text{ens}]{f} = \frac{ \int d \vect{r}^N f(\vect{r}^N) \rho^\text{ens}(\vect{r}^N)}
+{\int d \vect{r}^N \rho^\text{ens}(\vect{r}^N)}
+$$ {#eq-ens-avg-gen}
+
+For example, with
+$\rho^\text{ens}(\vect{r}^N) = \rho^{NVT}(\vect{r}^N) = \exp[-\beta
+\mathcal{V}(\vect{r}^N)]$, we showed that
+
+- For $f = \mathcal{V}$, we get $\avg[NVT]{f} = U^\text{ex}$, the excess internal
+  energy.
+
+- For $f = \frac{1}{3} \sum_i \vect{r}_i \cdot \vect{F}_i^\text{int}$, we get
+  $\avg[NVT]{f} = PV - Nk_\text{B} T$ (the virial theorem).
+
+- For $f = \exp [-\beta \mathcal{V}_\text{test}]$, we get
+  $-k_\text{B} T \ln \avg[NVT]{f} = \mu^\text{ex}$, the excess chemical potential via the Widom
+  insertion method.
+
+As mentioned, if we try to sample configurations at random, very few of
+our choices make a contribution to the integral. Instead, we should
+sample our configuration space *nonuniformly*, so that the more probable
+states (i.e., low-energy configurations) are sampled more frequently than
+the less probable (i.e., high-energy) states. It turns out that it is
+most advantageous to sample states so that the frequency of sampling a
+state is proportional to $\rho^\text{ens}$ of that state. If we can sample
+states according to $\rho^\text{ens}$, then calculating the ensemble average
+$\avg{f}$ amounts to taking a simple *arithmetic average* over the sampled
+microstates,
+$$\avg[\text{ens}]{f} \approx \frac{1}{N_\text{trials}} \sum_{i=1}^{N_\text{trials}} f(i), \qquad i \sim \rho^\text{ens}$$ {#eq-importance-avg}
+where $i \sim \rho^\text{ens}$ means that each configuration $i$ is sampled with
+probability proportional to $\rho^\text{ens}$.
+
+An ingenious algorithm for sampling a multi-dimensional space according
+to a nonuniform probability distribution, and for calculating averages
+with respect to that distribution, was introduced by Metropolis and
+co-workers [@metropolis1953]. To understand the method, we must digress and talk
+about Markov chains.
+
+### Markov Chains
+
+A Markov chain is a sequence of trials (stochastic processes) that
+satisfies two conditions:
+
+1.  The outcome of each trial belongs to a finite set of outcomes,
+    called the *state space*. We describe the state space by $\{ \vect{\Gamma}_1, \vect{\Gamma}_2, \cdots, \vect{\Gamma}_m, \vect{\Gamma}_n,
+        \cdots \}$.
+
+2.  The outcome of each trial depends only on the outcome of the
+    *immediately preceding trial*. That is, the memory of the system
+    only goes one step back.
+
+A central concept is the *transition probability*, which links two states
+$\vect{\Gamma}_m$ and $\vect{\Gamma}_n$. We define $\Pi_{mn}$ as the
+*probability that a trial produces state $n$, given that the previous
+trial resulted in state $m$*. $\Pi_{mn}$ depends on the values of $m$
+and $n$, but is independent of *where* within the sequence the
+considered trial lies. That is, $\Pi_{mn}$ is independent of "time" or
+the number of trials.
+
+By collecting values of $\Pi_{mn}$ for all possible $m$ and $n$, we can
+form a *transition probability matrix*. This matrix contains all
+information on the "dynamics" governing the evolution of the Markov
+chain. The concepts are best illustrated by an example (after Allen and
+Tildesley [@allentildesley1987]).
+
+Let us assume that the reliability of your computer follows a certain
+pattern.
+
+- If it is up and running one day, there is a 60% chance that it will be
+  up the next day.
+
+- If it is down one day, there is a 70% chance it will be down the next
+  day.
+
+In this example, our state space has only two components, "up" (U) and
+"down" (D). The transition probability matrix is
+$$\tens{\Pi} = \begin{pmatrix} 0.6 & 0.4 \\ 0.3 & 0.7 \end{pmatrix}$$ The individual elements of the above
+matrix are $$\Pi_{uu} = 0.6; \; \Pi_{ud} = 0.4$$
+$$\Pi_{du} = 0.3; \; \Pi_{dd} = 0.7$$ Note that $\sum_{n} \Pi_{mn} = 1$.
+The rows of the transition probability matrix sum to 1 because the system must
+be in some state at the end of a trial. This property makes $\tens{\Pi}$
+a *stochastic matrix*.
+
+Now let's assume that on day 1, the computer is equally likely to be up
+or down. That is, $$
+{\vect{\rho}}^{(1)} = (\rho_U, \; \rho_D) = (0.5, \; 0.5)
+$$ What are the probabilities the computer will be up/down
+the next day? Applying our probability matrix, we see that
+$$
+{\vect{\rho}}^{(2)} = {\vect{\rho}}^{(1)} \tens{\Pi} = (0.45, \; 0.55)
+$$ Thus, there is a 45% chance your computer will be up on
+day 2, but a 55% chance it will be down.
+
+Repeating the process, we can compute the probabilities for day 3:
+$$
+{\vect{\rho}}^{(3)} = {\vect{\rho}}^{(2)} \tens{\Pi} = {\vect{\rho}}^{(1)} \tens{\Pi}
+\tens{\Pi} = (0.435, \; 0.565)
+$$ We now only have a 43.5% chance of getting any work
+done. We can carry this out for many more days to get our chances in the
+long run. We find $${\vect{\rho}}^{(5)} = (0.42915, \; 0.57085)$$
+$${\vect{\rho}}^{(6)} = (0.4287, \; 0.5713)$$
+$$\vect{\rho}^{(20)} = (0.4286, \; 0.5714)$$ Clearly, there is a limiting
+distribution that we approach, given by the formula $$
+\vect{\rho} = \lim_{\tau \rightarrow \infty} {\vect{\rho}}^{(1)} \tens{\Pi}^\tau
+$$ {#eq-markov1} We see from @eq-markov1 that the limiting distribution, $\vect{\rho}$, must
+satisfy the eigenvalue equation $$\vect{\rho} \tens{\Pi} = {\vect{\rho}}$$
+$$\sum_m \rho_m \Pi_{mn} = \rho_n$$ Thus, ${\vect{\rho}}$ is an eigenvector
+of the stochastic matrix $\tens{\Pi}$ corresponding to an eigenvalue of
+1.
+
+Notice that ${\vect{\rho}}$ is *completely determined* by $\tens{\Pi}$, and
+is not at all influenced by the initial condition (${\vect{\rho}}^{(1)}$). To
+see this, suppose instead that on day 1 there is an 80% chance the
+computer is up, ${\vect{\rho}}^{(1)} = (0.8, \; 0.2)$. Then
+$${\vect{\rho}}^{(2)} = (0.54, \; 0.46), \quad {\vect{\rho}}^{(3)} = (0.462, \; 0.538), \quad {\vect{\rho}}^{(5)} = (0.4316, \; 0.5684)$$
+$${\vect{\rho}}^{(20)} = (0.4286, \; 0.5714)$$
+The chain ends up in exactly the same limiting distribution as before.
+Whether we start from 0.5 or 0.8 makes no difference. In both cases the
+distance from the limit shrinks by a factor of 0.3 each day, where 0.3 is
+the second eigenvalue of $\tens{\Pi}$. For this simple two-state chain the
+limit can be found exactly, $\rho_U = \Pi_{du}/(\Pi_{ud} + \Pi_{du}) = 0.3/0.7 = 3/7 \approx 0.4286$.
+
+All memory of the initial state has been lost. This is an important
+feature that we will rely on when performing Monte Carlo simulations. As
+long as the chain is run long enough, the averages we compute do not
+depend on the configuration we started from. Markov
+chains in which one can ultimately go from any state to any other state
+are called *ergodic* or *irreducible*. Such chains *always* have a
+limiting probability distribution.[^aperiodic]
+
+If the transition probability matrix is full, the chain is ergodic,
+while if the transition probability matrix is block diagonal, the chain
+is nonergodic. In the case of statistical mechanical systems, we will
+have a much larger transition matrix. It must be stochastic and ergodic.
+In this case, we do *not* know the elements of the matrix. We do know,
+however, the limiting distribution we want. It is the ensemble
+probability distribution.
+
+::: {.callout-important}
+## Key idea
+In Markov chain Monte Carlo, we work backwards. We know the limiting
+distribution we want (the ensemble probability distribution), so we
+construct a transition matrix whose limiting distribution is exactly
+that one. Running the chain then generates states with the correct
+ensemble probabilities, without our ever having to compute the partition
+function.
+:::
+
+### The Metropolis Monte Carlo Algorithm
+
+The problem facing us is that we know the probability distribution in
+our multi-dimensional space, but we don't know what the elements of the
+transition matrix are. For example, in the NVT ensemble, the limiting
+distribution of our Markov chain is the vector with elements
+$\rho_m = \rho_{NVT}(\vect{\Gamma}_m)$ for each point $\vect{\Gamma}_m$ in
+phase space. Note that the multi-dimensional space may be discrete
+($\rho_m$ is a probability in this case) or it may be continuous
+($\rho_m = \rho(\vect{\Gamma}_m) d \vect{\Gamma}$, where
+$\rho(\vect{\Gamma}_m)$ is a probability density and $d \vect{\Gamma}$ is
+an elementary volume in the multi-dimensional space centered at
+$\vect{\Gamma}_m$).
+
+Our goal is to develop an efficient numerical procedure for sampling the
+multi-dimensional space, according to the probability distribution
+$\left \{\rho_m \right \}$. What do we mean by "sampling"? This just
+means that we wish to pick a finite set of points (states)
+$$m_1, m_2, \cdots, m_t, \cdots, m_{N_\text{trials}}$$ such that the
+probability of finding each state $m_t$ in the sequence is practically
+equal to $\rho_{m_t}$. Note that a given state may appear more than once
+in our sequence. If we can sample states in this fashion, we can
+calculate the average of any function $f$ defined on the state space as
+$$\avg{f} \approx \frac{1}{N_\text{trials}} \sum_{t=1}^{N_\text{trials}} f(m_t)$$ {#eq-markov-avg}
+This is the same simple average as @eq-importance-avg, and it has the
+same structure as our estimate of an integral in @eq-mci1. The
+difference is that the states are now generated by a Markov chain rather
+than independently.
+
+The solution to the problem of how to do this is known as Metropolis Monte Carlo [@metropolis1953]. It is one example of a broader
+class of *Markov chain Monte Carlo* (MCMC) methods, the name most often
+used in statistics. The idea goes as follows. Generate the
+representative set of points as a sequence, each from the previous one,
+according to certain stochastic rules. We will create a Markov chain of
+states,
+$$m_1 \rightarrow m_2 \rightarrow \cdots \rightarrow m_t \rightarrow \cdots
+\rightarrow m_{N_\text{trials}}$$ We select the transition matrix of the
+Markov chain (for moving from $m$ *to* $n$) as: $$
+\Pi_{mn} = \begin{cases}
+c_{mn}, & \text{if } c_{nm}\rho_n \geq c_{mn}\rho_m,\ n \neq m \\
+c_{nm}
+\frac{\rho_n}{\rho_m}, & \text{if } c_{nm}\rho_n < c_{mn}\rho_m,\ n \neq m
+\end{cases}
+$$ {#eq-markov2} It is also possible to stay in the same state
+$$
+\Pi_{mm} = 1 - \sum_{n \neq m} \Pi_{mn}
+$$ Here $\tens{c}$ is a stochastic ($\sum_{n} c_{mn} = 1$) matrix, and
+$c_{mn}$ is the probability of *attempting a move* from state $m$ to
+state $n$. In most of the methods in this book, $\tens{c}$ is also
+*symmetric* ($c_{mn} = c_{nm}$), meaning that the probability of
+attempting a move from $m$ to $n$ is the same as the probability of
+attempting the reverse move from $n$ to $m$. The attempt probabilities
+then cancel from the conditions in @eq-markov2.
+
+Usually, moves are attempted only between nearby states in the
+multi-dimensional space. That is, most of the elements of $\tens{c}$ are
+zero; only a few which correspond to pairs of closely lying states are
+non-zero. Typically, $c_{mn}$ is uniform in a small region of the space
+around state $m$, meaning that an attempted move to any of the
+*nearby* states $n$ is done with equal probability.
+
+The probability of *accepting* a move from $m$ to $n$, the so-called
+"Metropolis selection criterion," is $$
+P^\text{acc}_{m \rightarrow n} = \min \left(1,\frac{c_{nm}\,\rho_n}{c_{mn}\,\rho_m}\right)
+$$ {#eq-metropolis-acc-general} where "min" refers to the function which
+selects the minimum of the two values. The transition probability is the
+product of the two steps, $\Pi_{mn} = c_{mn} P^\text{acc}_{m \rightarrow n}$
+for $n \neq m$. When $\tens{c}$ is symmetric, the attempt probabilities
+cancel and the criterion takes its familiar form[^5] $$
+P^\text{acc}_{m \rightarrow n} = \min \left(1,\frac{\rho_n}{\rho_m}\right)
+$$ {#eq-metropolis-acc} In words, for a symmetric $\tens{c}$ the selection
+criterion states that
+
+- If the new state $n$ is more probable than the state $m$ from which we
+  started, then accept the new state $n$ as the next state in the Markov
+  chain.
+
+- If the new state $n$ is less probable than the old state $m$, accept
+  the new state $n$ with probability $\frac{\rho_n}{\rho_m} < 1$.
+
+- If the new state $n$ is *not* accepted, state $m$ is retained as the
+  next state in the chain and its characteristics are entered again in
+  the averaging procedure.
+
+Here are the properties of the transition matrix, $\tens{\Pi}$:
+
+- $\tens{\Pi}$ is stochastic: $\sum_n \Pi_{mn} = 1$
+
+- $\tens{\Pi}$ satisfies the condition of *microscopic reversibility*,
+  more often called *detailed balance*.
+  $$\rho_m \Pi_{mn} = \rho_n \Pi_{nm}$$ {#eq-detailed-balance} Writing
+  out the attempt and acceptance steps, this is
+  $$\rho_m c_{mn} P^\text{acc}_{m \rightarrow n} = \rho_n c_{nm} P^\text{acc}_{n \rightarrow m}$$
+  That is, the probability of
+  occurrence of the move $m \rightarrow n$ is equal to the probability
+  of the occurrence of the move $n \rightarrow
+      m$. Detailed balance is a sufficient condition for $\vect{\rho}$ to be
+  the limiting distribution, but not a necessary one. Some modern
+  algorithms deliberately violate it while still sampling the correct
+  distribution.
+
+- $\vect{\rho}$ is the limiting distribution corresponding to the
+  transition matrix $\tens{\Pi}$. This can easily be proved by showing
+  that, as asserted earlier, $\vect{\rho}$ is an eigenvector of the stochastic
+  matrix $\tens{\Pi}$ with corresponding eigenvalue of 1. That is,
+  $$
+\vect{\rho} \tens{\Pi} = \vect{\rho}
+$$ {#eq-markov3}
+
+The Metropolis algorithm ensures that all of the above criteria are
+satisfied. @eq-markov3 guarantees that, regardless of the starting
+point of the Markov chain, a chain long enough will asymptotically
+sample the probability distribution of interest, defined by
+$\vect{\rho}$.
+
+As the transition matrix $\tens{\Pi}$ is defined in @eq-markov2, we see that we only need to know
+$\vect{\rho}$ up to a multiplicative constant; only
+probability *ratios* appear in the Metropolis scheme. This makes the
+method very useful in statistical mechanical applications.
+
+We should mention that there are other algorithms that satisfy the
+transition matrix criteria listed above. For a symmetric $\tens{c}$, so-called Barker sampling
+yields $$
+\Pi_{mn} = c_{mn} \rho_n / (\rho_n + \rho_m), \; m \neq n
+$$ {#eq-markov4} $$
+\Pi_{mm} = 1 - \sum_{n \neq m} \Pi_{mn}
+$$ {#eq-markov5} @eq-markov4 and
+@eq-markov5 also satisfy microscopic reversibility, but in
+general are not as efficient as the Metropolis algorithm. For the same
+attempt matrix, Metropolis accepts every move at least as often as Barker
+sampling does, and Peskun [@peskun1973] showed that this guarantees averages whose
+statistical errors are no larger.
+
+We should re-emphasize that the Metropolis technique depends on the
+ergodicity of the Markov chain. That is, there must be a nonzero
+multi-step transition probability of moving between any two allowed
+states of the system. If allowed states are not connected, an MC
+simulation will converge to a result that may be a poor estimate of an
+average over the underlying probability distribution.
+
+When the path between two allowed regions of phase space is difficult to
+find, we say that there is a bottleneck in the system. We always worry
+about bottlenecks when performing MC simulations. Bottlenecks are
+particularly troublesome when simulating two-phase coexistence, phase
+transitions, and dense systems. They are also a problem when simulating
+systems like polymers that have many degrees of freedom. For example,
+@fig-glass-polymer shows a schematic of the degrees of
+freedom of a glassy polymer.
+
+![Schematic of the energy of various conformations of a polymer. The very many degrees of freedom of the system are shown “projected” onto the x-axis. In reality, the potential energy hypersurface would have very many dimensions. We see that a system with high barriers between states may not be ergodic, or may be difficult to sample.](figures/glass_polymer){#fig-glass-polymer width="65%" fig-alt="A wavy potential energy curve plotted against degrees of freedom, arbitrarily projected. A ball sits in a shallow well at the left, with two small arrows showing trial moves. Labels point to several local minima, including one past a tall barrier, and to a much deeper global minimum on the right."}
+
+Note that in a polymeric system, the state space is really
+multi-dimensional, but it is shown here projected onto the x-axis for
+clarity.
+
+If the thermal energy $k_\text{B} T$ is much lower than the energy barriers and a move consists of
+small local perturbations such that a Markov chain connecting local
+minima must pass over high-energy states, the simulation will only
+explore the local region of the state space near its initial
+configuration. The average obtained from such a simulation would be
+dependent on the starting configuration, and would clearly not be an
+ensemble average. Special techniques for attacking these problems must
+be developed. We won't go into these methods in great detail.
+
+Next, let's consider the basic procedure one follows in conducting
+Metropolis Monte Carlo. The steps are outlined in
+@fig-mc-flowsheet and are described in the next section.
+
+![Basic flowsheet for the Metropolis method.](figures/mc_flowsheet){#fig-mc-flowsheet width="95%" fig-alt="Flowchart. Initial state m leads to Attempt an elementary move to a neighboring state n, chosen with probability c_mn, then to Compare probabilities rho_n and rho_m. If rho_n is greater than or equal to rho_m, the move is accepted (blue box). Otherwise a random number zeta is drawn uniformly on zero to one: if zeta is at most rho_n over rho_m the move is accepted (blue box, probability rho_n over rho_m), and if not it is rejected and m stays the current state and is counted again (orange box, probability one minus rho_n over rho_m). All three paths join at Add the current state to the running averages, then Enough states sampled? A no loops back to the move step; yes leads to finished."}
+
+### Flow of Calculations in Metropolis Monte Carlo
+
+@fig-mc-flowsheet shows the general calculation scheme used
+in a Metropolis Monte Carlo simulation. An algorithm would go as
+follows.
+
+1.  Start from an initial state $m$.
+
+2.  Attempt an elementary move to a neighboring state $n$.
+
+3.  Compare the probabilities of states $m$ and $n$.
+
+4.  Using the Metropolis selection criterion:
+
+    - If state $n$ is more probable, the move is immediately accepted.
+
+    - If state $n$ is less probable, a random number $\zeta$ on $(0,1)$
+      is generated. If $\rho_n / \rho_m \geq \zeta$, accept the move and
+      the new state is $n$. If $\rho_n / \rho_m < \zeta$, reject the
+      move.
+
+    - The "new" state ($n$ for accepted moves, $m$ for rejected moves)
+      is taken as the current state, and used in computing averages.
+
+5.  We iterate many times (ca. $10^6$) and compute averages. Stop when
+    convergence is reached.
+
+### Example: Canonical Ensemble MC of a Simple Liquid
+
+Let's give an example of a simple application of the Metropolis method.
+Assume we have a system composed of a simple liquid (e.g., Ar) whose
+atoms interact through pairwise Lennard-Jones potentials. Our objective is to generate a
+sequence of configurations of $N$ molecules in volume $V$ that asymptotically samples the
+probability density of the canonical $(NVT)$ ensemble.
+
+Our multi-dimensional configuration space is given by
+$(\vect{r}_1, \cdots, \vect{r}_N)$. Individual "states" are simply
+different configurations or atomic arrangements. The probability
+distribution is the canonical ensemble, namely $$
+\rho_m = \rho^{NVT}(\vect{r}_1^{(m)}, \cdots, \vect{r}_N^{(m)}) d \vect{r}^N
+$$ where $d\vect{r}^N$ is an elementary volume element in
+configuration space. The ratio of two probabilities is
+$$
+\rho_n/\rho_m = \frac{\rho^{NVT}(\vect{r}_1^{(n)},
+\cdots, \vect{r}_N^{(n)})}{\rho^{NVT}(\vect{r}_1^{(m)}, \cdots, \vect{r}_N^{(m)})} = \frac{\rho^{NVT}_n}{\rho^{NVT}_m}
+$$ where we note that
+$$\rho^{NVT}(\vect{r}_1^{(m)}, \cdots, \vect{r}_N^{(m)}) \equiv \rho^{NVT}_m
+= \frac{ \exp[-\beta \mathcal{V}(\vect{r}_1^{(m)}, \cdots, \vect{r}_N^{(m)})]}{Z(NVT)} \equiv
+\frac{\exp[-\beta \mathcal{V}_m]}{Z}$$
+
+Thus, $$
+\frac{\rho^{NVT}_n}{\rho^{NVT}_m} = \frac{ \exp[-\beta \mathcal{V}_n]}{\exp[-\beta \mathcal{V}_m]} =
+\exp[-\beta (\mathcal{V}_n - \mathcal{V}_m)]
+= \exp[-\beta \Delta \mathcal{V}_{m \rightarrow n}]
+$$ Given this, we write the Metropolis acceptance
+probability as $$
+P^\text{acc}_{m \rightarrow n} = \min \left( 1,\frac{\rho^{NVT}_n}{\rho^{NVT}_m} \right ) =
+\begin{cases}
+1, & \text{if } \mathcal{V}_n \leq \mathcal{V}_m \\
+\exp[-\beta \Delta \mathcal{V}_{m
+\rightarrow n}], & \text{if } \mathcal{V}_n > \mathcal{V}_m
+\end{cases}
+$$ {#eq-markov6} Notice that the Metropolis selection criterion *only
+involves potential energy differences*; we do not need to know the configurational
+integral. Using @eq-markov6, we could carry out a Metropolis Monte Carlo
+simulation of our atomic liquid. To see exactly how, we need to go into
+a few more details.
+
+### Metropolis Method: Implementation Specifics
+
+![An example of a move in Metropolis Monte Carlo. The underlying stochastic matrix $\tens{c}$ allows particles to move to neighboring positions, defined here as residing inside the shaded box.](figures/metrop_move){#fig-metrop-move width="45%" fig-alt="A square box containing six circular atoms. Atom i, near the middle, sits at the center of a shaded square region labeled script R with a dashed border. A vertical arrow from the center of i to the bottom of the region is labeled delta r max, the half-width of the region. A dashed orange circle up and to the right of i, still inside the region, shows one possible trial position."}
+
+The first detail to decide upon is the form of $\tens{c}$, the underlying
+stochastic matrix. In the typical implementation, we attempt to take the
+system from state $m$ to neighboring state $n$ with equal probability,
+so that $c_{mn} = c_{nm}$.
+@fig-metrop-move shows a system with six atoms arranged
+inside a box. Such a configuration represents state $m$. To move to
+another state, $n$, we perform the following steps:
+
+1.  Choose an atom at random. Here, we pick atom $i$ at position
+    $\vect{r}_i^{(m)}$.
+
+2.  Define a "local" or "neighboring" environment by a square (cube or
+    sphere in three dimensions) centered on $i$. The half-width (or
+    radius) of the local region is $\delta r_\text{max}$. We give the local
+    cube the symbol $\mathcal{R}$. Note that if we use a cube (as done
+    below), the sides are $2 \delta r_\text{max}$ long.
+
+3.  On the computer, there is a large but finite set of new
+    configurations, $N_{\mathcal{R}}$, within the cube $\mathcal{R}$. If each
+    one is of equal probability, we have
+    $$c_{mn} = 1/N_{\mathcal{R}}; \; \vect{r}_i^{(n)} \in \mathcal{R}$$
+    $$c_{mn} = 0; \; \vect{r}_i^{(n)} \notin \mathcal{R}$$
+
+Such a scheme is easily implemented. An atom is chosen at random and
+given a uniform, random displacement along each of the Cartesian axes.
+An adjustable parameter, $\delta r_\text{max}$, controls the "boldness" of
+the attempted move: small displacements result in high acceptance rates
+but slow evolution; large displacements yield large configurational
+changes, but get rejected more often. $\delta r_\text{max}$ is typically
+adjusted so that about 50% of the attempted moves are successful. This is
+a rule of thumb rather than a rule. What matters is how quickly the
+simulation decorrelates per unit of computer time, and that is often best
+at acceptance rates below 50% [@frenkel-smit2023].
+
+In Python, using NumPy, the displacement takes one line:
+
+```python
+# Move atom i by a uniform random amount in [-drmax, drmax]
+# along x, y, and z.
+r_new = r[i] + rng.uniform(-drmax, drmax, size=3)
+```
+
+After a displacement is made, the energy of the new state is compared to
+the energy of the old state. The Metropolis selection rule is used to
+decide whether or not this new state is accepted. To see that the
+Metropolis method does indeed work, we refer to
+@fig-metrop-selection.
+
+![The Metropolis selection criterion does indeed sample from the proper distribution, shown here as a curve. See text for an explanation.](figures/metrop_selection){#fig-metrop-selection width="70%" fig-alt="Plot of the curve exp of minus beta delta V against delta V. The curve passes through 1 at delta V equals 0 and decays to the right. The region left of zero is shaded blue and labeled always accept. To the right, the area under the curve is blue and labeled accept, and the area between the curve and a dashed line at 1 is orange and labeled reject. A vertical line at one value, delta V from m to n, carries two crosses: zeta_1 below the curve and zeta_2 above it."}
+
+If a move from $m$ to $n$ is downhill, $\Delta \mathcal{V}_{m \rightarrow n} \leq 0$ and
+the move is always accepted. That is, the transition probability for
+this move is $\Pi_{mn} = c_{mn}$. For "uphill" moves, a random number
+$\zeta$ is generated uniformly on (0,1). If
+$\zeta < \exp[-\beta \Delta \mathcal{V}_{m \rightarrow n}]$ ($\zeta_1$ in the figure), the
+move is accepted. Otherwise ($\zeta_2$), the move is rejected. Over the
+course of the simulation, the net result is that energy changes such as
+$\Delta \mathcal{V}_{m \rightarrow n}$ are accepted with probability
+$\exp[-\beta \Delta \mathcal{V}_{m \rightarrow n}]$.
+
+### Other Technical Considerations {#sec-mc-technical}
+
+For molecular systems, the elementary moves must change all the
+configurational degrees of freedom. That is, it isn't enough to simply
+translate molecules. Instead, we must perform rigid translations *as
+well as* rigid rotations, and conformational moves (i.e., rotations about
+bonds). One way is to randomly change one particular generalized
+coordinate and accept or reject this "move" with the standard Metropolis
+weighting. This is formally correct, but can you see any potential
+problems with this? How might you do this in a more efficient way?
+
+The development of new and more efficient Monte Carlo moves is still the
+subject of active research. Some advances use "configurational bias"
+methods and various other tricks to efficiently sample these internal
+degrees of freedom.
+
+Every simulation also needs a starting configuration. The usual
+choices, a lattice, random insertion followed by minimization, a
+packing program, or the end of an earlier run, are described in
+@sec-initial-config.
+
+The next question is: once an initial configuration is generated, how do
+you equilibrate the system? Initially, we are in a particular state. The
+Markov chain will asymptotically sample the ensemble of interest. The
+initial period of the simulation is an equilibration period, and must be
+discarded when calculating ensemble averages. At the end of the
+equilibration period, *all memory of the starting configuration should
+be lost*.
+
+To check whether the system has in fact reached equilibrium, we do the
+following. We monitor the potential energy and pressure. Run the
+equilibration until there is no systematic drift in either quantity,
+only fluctuations about a mean. If you started from a lattice, make sure
+all indications of initial order have vanished. (Translational and
+orientational order parameters should show no order in a fluid.) Finally, for
+fluid simulations, the mean-square displacement should grow linearly
+with the number of MC cycles, indicating diffusive behavior. (In MC,
+"time" has no physical meaning, but the random walk of each particle
+still gives linear growth once the fluid has melted.) A traditional rule
+of thumb is that low-molecular-weight systems require $500N$–$1000N$ steps to
+equilibrate, where $N$ is the number of molecules. ($N$ steps are
+frequently called a "cycle" in the Monte Carlo community.) In practice,
+equilibration should always be checked directly, and we will return to
+methods for detecting it when we discuss how to compute averages and
+their uncertainties.
+
+## Application of Metropolis Monte Carlo: Ising Lattice
+
+It is common to study phase transformations with a simplified lattice
+model. An *Ising lattice* is such a model. Consider a system of $N$
+spins on a lattice. In the presence of an external magnetic field, $H$,
+the energy of a particular state $\nu$ is $$
+E_\nu = - \sum_{i=1}^N H \mu s_i  - J \sum_{\langle ij \rangle} s_i s_j
+$$ {#eq-ising-energy} The first term is the energy due to the individual
+spins coupling with the external field, and the second term is the
+energy due to interactions *between* spins. We assume that only nearest
+neighbors interact, so the second sum is over nearest-neighbor pairs, denoted $\langle ij \rangle$. A spin
+system with this interaction energy is called an Ising model. $J$ is
+called a coupling constant, and describes the interaction energy between
+pairs. When $J > 0$, it is energetically favorable for neighboring pairs
+to be aligned. (Recall that we already examined a system with
+noninteracting spins in the presence of an external field when we
+discussed polymeric systems).
+
+If $J$ is large enough (or temperature low enough), the tendency for
+neighboring spins to align will cause a cooperative phenomenon called
+*spontaneous magnetization*. Physically, this is caused by interactions
+among nearest neighbors propagating throughout the system; a given
+magnetic moment can influence the alignment of spins that are separated
+from one another by a large distance. Such long-range correlations
+between spins are associated with a long-range order in which the
+lattice can have a net magnetization *even in the absence of an external
+magnetic field*. The magnetization is defined as
+$$M = \sum_{i=1}^N \mu s_i$$ {#eq-magnetization} A nonzero $\avg{M}$ when $H=0$ is called
+*spontaneous magnetization*.
+
+The temperature at which a system exhibits spontaneous magnetization is
+called the *Curie temperature* (or critical temperature), $T_c$. $T_c$
+is therefore the highest temperature for which there can be a nonzero
+magnetization in the absence of an external magnetic field.
+
+An Ising model with $T_c > 0$ undergoes an *order-disorder
+transition*. This phenomenon is similar to a phase transition in a fluid
+system. Since lattice order-disorder transitions are simpler than fluid
+phase transitions, we study these to try to understand the basic
+physical processes involved in fluid phase transitions.
+
+Ising lattices do not show an order-disorder transition in one
+dimension, but they do in two and higher dimensions. (To understand why,
+think about the energetics involved in creating an "interface"
+separating two regions with different spin states).
+
+The partition function for a one-dimensional lattice is easily
+evaluated. In two dimensions, the problem is more difficult; Lars
+Onsager showed in the 1940s that for $H = 0$, the partition function for
+a two-dimensional Ising Lattice is $$
+Q(N,\beta,0) = [2 \cosh (\beta J) e^I]^N
+$$ {#eq-onsager} where
+$$I = (2 \pi)^{-1} \int_0^\pi d \phi \ln (\frac{1}{2} [1 + (1 - \kappa^2
+\sin^2 \phi)^{1/2}])$$ with
+$$\kappa = 2 \sinh (2 \beta J)/\cosh^2(2 \beta J)$$ This result was one
+of the major achievements of modern statistical mechanics.[^6]
+
+It can be shown that $T_c = 2.269 J/k_\text{B}$. Furthermore, for $T < T_c$,
+the magnetization scales as
+$$\frac{M}{N} \sim \alpha (T_c - T)^\lambda$$ {#eq-mag-scaling}
+where $\lambda = 1/8$ for the two-dimensional Ising model.
+
+The three-dimensional Ising model has yet to be solved analytically;
+numerical simulations have shown that the critical temperature in three
+dimensions is roughly twice the value for two dimensions.
+
+Physically, the Ising lattice shows many of the same characteristics as
+a fluid phase. In particular, the magnetic susceptibility, defined as
+$$\chi = (\avg{M^2} - \avg{M}^2) / k_\text{B} T$$ {#eq-susceptibility} should diverge at the critical point.
+That is, local magnetization fluctuations become very large near the
+critical point, just as density fluctuations become large near the
+critical point of a fluid. Near the critical point, even small changes in
+$k_\text{B} T / J$ produce large changes in the magnetization.
+
+We also see in Ising lattices that the *correlation length*, the
+distance over which local fluctuations are correlated, must become
+unbounded at the transition. Physically, such a transition can be shown
+schematically as in
+@fig-ising-composite.
+
+![Snapshots of a 24 × 24 two-dimensional Ising lattice from Metropolis Monte Carlo simulations at three temperatures above $T_c$ (black squares are up spins). The critical temperature is being approached as we move from left to right. As this occurs, the size of regions of like spins (black or white squares) increases. At $T_{c}$, we get an order-disorder transition, analogous to condensation.](figures/ising_composite){#fig-ising-composite width="100%" fig-alt="Three square 24 by 24 grids of black and white cells, labeled k_B T over J equals 4.0, 2.7, and 2.4 from left to right. At 4.0 the black and white cells form small, scattered patches. At 2.7 the patches are larger, and at 2.4 one color forms large connected regions. An arrow underneath reads as T approaches T_c, the correlation length increases."}
+
+The correlation length can be thought of as the "size" of the liquid
+droplets that form as a gas condenses; when the droplets get large
+enough, gravitational forces cause them to separate from the vapor and a
+liquid forms.
+
+In this chapter, we developed the Metropolis method for the canonical
+ensemble. The central idea, a Markov chain whose limiting distribution is
+the ensemble distribution of interest, carries over directly to other
+ensembles. In the next chapter, we construct Monte Carlo methods in which
+the volume or the number of particles fluctuates, which lets us simulate
+open systems and phase equilibria directly.
+
+[^5]: There are times when we deliberately choose an asymmetric attempt
+    matrix, so that moves to likely states are proposed more often.
+    Such methods are referred to as *biased Monte Carlo*, and they must
+    use the general form, @eq-metropolis-acc-general. That general form
+    is known as the Metropolis-Hastings algorithm [@hastings1970].
+
+[^aperiodic]: Strictly, the chain must also be *aperiodic*, meaning it
+    does not cycle through states with a fixed period. A chain that
+    alternates deterministically between U and D is irreducible and has a
+    unique stationary distribution, (1/2, 1/2), but its probabilities never
+    settle down to it; they oscillate forever. Chains used in Monte Carlo
+    are aperiodic in practice, because a rejected move leaves the system in
+    the same state, so $\Pi_{mm} > 0$.
+
+[^6]: Onsager was trained as a chemical engineer and is regarded as one of
+    the greatest statistical mechanicians of all time.

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="67.68pt" height="61.666586pt" viewBox="0 0 67.68 61.666586" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T17:10:19.690801</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 61.666586 
+L 67.68 61.666586 
+L 67.68 -0 
+L 0 -0 
+L 0 61.666586 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 30.130346 16.373377 
+L 30.124221 24.028774 
+" clip-path="url(#p9179a787ea)" style="fill: none; stroke: #222222; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 36.014069 27.435199 
+L 42.646992 23.611929 
+" clip-path="url(#p9179a787ea)" style="fill: none; stroke: #222222; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 36.009172 34.239869 
+L 42.634877 38.071694 
+" clip-path="url(#p9179a787ea)" style="fill: none; stroke: #222222; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 30.113334 37.637812 
+L 30.107209 45.293209 
+" clip-path="url(#p9179a787ea)" style="fill: none; stroke: #222222; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 24.223485 34.231387 
+L 17.590563 38.054658 
+" clip-path="url(#p9179a787ea)" style="fill: none; stroke: #222222; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 24.228382 27.426717 
+L 17.602678 23.594892 
+" clip-path="url(#p9179a787ea)" style="fill: none; stroke: #222222; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <!-- F -->
+    <g style="fill: #222222" transform="translate(27.387274 12.17921) scale(0.09 -0.09)">
+     <defs>
+      <path id="Helvetica-29" d="M 547 4591 
+L 3731 4591 
+L 3731 4028 
+L 1169 4028 
+L 1169 2634 
+L 3422 2634 
+L 3422 2088 
+L 1169 2088 
+L 1169 0 
+L 547 0 
+L 547 4591 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Helvetica-29"/>
+    </g>
+   </g>
+   <g id="text_2">
+    <!-- P -->
+    <g style="fill: #222222" transform="translate(27.117137 33.443645) scale(0.09 -0.09)">
+     <defs>
+      <path id="Helvetica-33" d="M 547 4591 
+L 2613 4591 
+Q 3225 4591 3600 4245 
+Q 3975 3900 3975 3275 
+Q 3975 2738 3640 2339 
+Q 3306 1941 2613 1941 
+L 1169 1941 
+L 1169 0 
+L 547 0 
+L 547 4591 
+z
+M 3347 3272 
+Q 3347 3778 2972 3959 
+Q 2766 4056 2406 4056 
+L 1169 4056 
+L 1169 2466 
+L 2406 2466 
+Q 2825 2466 3086 2644 
+Q 3347 2822 3347 3272 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Helvetica-33"/>
+    </g>
+   </g>
+   <g id="text_3">
+    <!-- F -->
+    <g style="fill: #222222" transform="translate(45.793768 22.824186) scale(0.09 -0.09)">
+     <use xlink:href="#Helvetica-29"/>
+    </g>
+   </g>
+   <g id="text_4">
+    <!-- F -->
+    <g style="fill: #222222" transform="translate(45.776757 44.088621) scale(0.09 -0.09)">
+     <use xlink:href="#Helvetica-29"/>
+    </g>
+   </g>
+   <g id="text_5">
+    <!-- F -->
+    <g style="fill: #222222" transform="translate(27.35325 54.70808) scale(0.09 -0.09)">
+     <use xlink:href="#Helvetica-29"/>
+    </g>
+   </g>
+   <g id="text_6">
+    <!-- F -->
+    <g style="fill: #222222" transform="translate(8.946755 44.063103) scale(0.09 -0.09)">
+     <use xlink:href="#Helvetica-29"/>
+    </g>
+   </g>
+   <g id="text_7">
+    <!-- F -->
+    <g style="fill: #222222" transform="translate(8.963767 22.798668) scale(0.09 -0.09)">
+     <use xlink:href="#Helvetica-29"/>
+    </g>
+   </g>
+   <g id="text_8">
+    <!-- − -->
+    <g style="fill: #222222" transform="translate(59.735686 8.98959) scale(0.09 -0.09)">
+     <defs>
+      <path id="Helvetica-ef" d="M 3547 1894 
+L 3547 1369 
+L 288 1369 
+L 288 1894 
+L 3547 1894 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Helvetica-ef"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p9179a787ea">
+   <rect x="0" y="-0" width="67.68" height="61.666586"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,19 @@
+% Figure 2.6 (fig-mcint4): the random number zeta is uniform on (0,1).
+% Redrawn in TikZ from the 1997 xfig figure.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[x=4cm]
+  \def\h{1.8}
+  \fill[micro] (0,0) rectangle (1,\h);
+  \draw[guide] (1,0) -- (1,\h);
+  \draw[curve, line width=2pt] (0,\h) -- (1,\h);
+  \draw[axis] (0,0) -- (1.25,0) node[below] {$\zeta$};
+  \draw[axis] (0,0) -- (0,3.0);
+  \node[left] at (0,\h) {$1$};
+  \node[left] at (0,2.6) {$P(\zeta)$};
+  \node[below] at (0,0) {$0$};
+  \node[below] at (1,0) {$1$};
+\end{tikzpicture}
+\end{document}

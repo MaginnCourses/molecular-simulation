@@ -1,0 +1,120 @@
+/* Book-wide style additions for the HTML version. */
+
+/* Answers to in-text questions (decision 5l) are collapsed callouts with
+   the class .answer. While one is closed, its title gets a hint saying
+   it can be opened. The hint is HTML only, because the PDF prints the
+   answer in full and its title just says "Answer". */
+.callout.answer .callout-header {
+  cursor: pointer;
+}
+.callout.answer .callout-header.collapsed .callout-title-container::after {
+  content: ": try it first, then click to show";
+  font-weight: normal;
+  font-style: italic;
+}
+
+/* Captions for interactive demo plots. The plots are not numbered
+   figures, because they exist only in the HTML, and numbering them would
+   make the figure numbers in the HTML and the PDF disagree. Their
+   captions are plain paragraphs styled to look like figure captions. */
+.demo-caption {
+  font-size: 0.9em;
+  color: var(--bs-secondary-color, #6c757d);
+  margin-top: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+/* Panel labels, (a), (b), ..., in multi-panel demos (DECISIONS.md,
+   decision 5r). Bold, like the labels in the book's static figures. */
+.demo-panel-label {
+  font-weight: bold;
+  font-size: 0.9em;
+  margin-bottom: 0.15rem;
+}
+
+/* Buttons in the interactive (OJS) demos all look the same (DECISIONS.md,
+   decision 5n). Without this, the book theme's dark button style shows
+   through, and the label is unreadable except on hover. The rule targets
+   the <button> itself, since Inputs.button() wraps it in a <form>, and uses
+   !important to override the Observable Inputs stylesheet. */
+[id^="ojs-cell-"] button {
+  color: #000 !important;
+  background-color: #f8f9fa !important;
+  border: 1px solid #adb5bd !important;
+  border-radius: 0.25rem;
+  padding: 0.375rem 0.75rem;
+  margin-right: 0.5rem;
+  cursor: pointer;
+}
+[id^="ojs-cell-"] button:hover {
+  background-color: #e9ecef !important;
+}
+
+/* Tables of results in the interactive (OJS) demos. The first column
+   (a name) is left-aligned; the other columns are numbers, so they and
+   their headings are right-aligned, with digits of equal width so that
+   the columns line up (Ed, 2026-12-21). */
+table.demo-table {
+  font-size: 0.9em;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+}
+table.demo-table th,
+table.demo-table td {
+  padding: 0.15rem 0.6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+table.demo-table th {
+  border-bottom: 1px solid #adb5bd;
+  font-weight: 600;
+}
+table.demo-table th:first-child,
+table.demo-table td:first-child {
+  text-align: left;
+}
+
+/* Images in table cells (the structures in the SMILES table) line up
+   with the top of the text in their row, as in the PDF (_quarto.yml). */
+td img {
+  vertical-align: top;
+}
+
+/* Long live-code cells are collapsed in a <details class="code-reveal">
+   element, with a short description and the results shown above it
+   (Ed, 2026-12-18). The <summary> is styled as a button so it is hard to
+   miss; its arrow turns when the code is open. */
+details.code-reveal {
+  margin: 1rem 0;
+}
+details.code-reveal > summary {
+  display: inline-block;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  color: #084298;
+  background-color: #e7f1ff;
+  border: 1px solid #0d6efd;
+  border-radius: 0.375rem;
+  padding: 0.5rem 1rem;
+}
+details.code-reveal > summary::-webkit-details-marker {
+  display: none;
+}
+details.code-reveal > summary::before {
+  content: "\25B6";        /* right-pointing triangle */
+  display: inline-block;
+  margin-right: 0.5rem;
+  transition: transform 0.15s;
+}
+details.code-reveal[open] > summary::before {
+  transform: rotate(90deg);
+}
+details.code-reveal > summary:hover {
+  background-color: #cfe2ff;
+}
+details.code-reveal[open] > summary {
+  margin-bottom: 0.75rem;
+}

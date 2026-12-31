@@ -1,0 +1,83 @@
+% Figure 5.x (fig-multipoles): the simplest charge arrangements whose first
+% nonzero multipole moment is (a) the charge, (b) the dipole, and (c) the
+% quadrupole, with the moments from eq-total-charge, eq-dipole, and
+% eq-quadrupole. The dipole points from the negative to the positive
+% charge. For (c), Theta_zz = (1/2) sum q_a (3 z_a^2 - z_a^2)
+% = sum q_a z_a^2 = -2 q d^2, negative as for CO2. The bottom row gives
+% how the electrostatic potential of each arrangement falls off far away.
+% Own figure (2026-12-15).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\usepackage{bm}
+\newcommand{\vect}[1]{\bm{#1}}  % bold (\mathbf has no bold Greek here)
+\begin{document}
+\begin{tikzpicture}[
+  poscharge/.style={circle, minimum size=0.62cm, inner sep=0pt, line width=1pt,
+    draw=macroedge, fill=macro, font=\bfseries\large, text=macroedge},
+  negcharge/.style={circle, minimum size=0.62cm, inner sep=0pt, line width=1pt,
+    draw=microedge, fill=micro, font=\bfseries\large, text=microedge},
+  qlab/.style={font=\small, above=3pt},
+  title/.style={font=\small\bfseries, anchor=base},
+  sub/.style={font=\footnotesize, anchor=base, black!65},
+  info/.style={font=\small, align=center, anchor=north},
+  far/.style={font=\small\itshape, black!60, anchor=base},
+  dim/.style={{Bar[width=5pt]Stealth[length=4pt,width=3.5pt]}-%
+    {Stealth[length=4pt,width=3.5pt]Bar[width=5pt]}, line width=0.6pt,
+    black!60},
+  mu/.style={-{Stealth[length=7pt,width=6pt]}, line width=1.4pt, black!85}]
+  % Rows: titles at y = 1.55, charges at y = 0, moments below, far field
+  % at the bottom.
+  \def\ytitle{1.55}
+  \def\yinfo{-1.75}
+  \def\yfar{-2.85}
+  % (a) A single charge
+  \begin{scope}[xshift=0cm]
+    \node[title] at (0,\ytitle) {(a) Charge};
+    \node[sub] at (0,\ytitle-0.4) {(an ion)};
+    \node[poscharge] (a1) at (0,0) {$+$};
+    \node[qlab] at (a1.north) {$+q$};
+    \node[info] at (0,\yinfo) {$\sum_a q_a = q$};
+    \node[far] at (0,\yfar-0.45) {potential $\propto 1/r$};
+  \end{scope}
+  % (b) A dipole: -q and +q a distance d apart
+  \begin{scope}[xshift=4.2cm]
+    \node[title] at (0,\ytitle) {(b) Dipole};
+    \node[sub] at (0,\ytitle-0.4) {(e.g. HCl)};
+    \node[negcharge] (b1) at (-1,0) {$-$};
+    \node[poscharge] (b2) at (1,0) {$+$};
+    \draw[line width=0.8pt, black!40] (b1) -- (b2);
+    \node[qlab] at (b1.north) {$-q$};
+    \node[qlab] at (b2.north) {$+q$};
+    \draw[dim] (-1,-0.5) -- node[below=-1pt, font=\small, text=black] {$d$}
+      (1,-0.5);
+    \draw[mu] (-0.75,-1.15) -- (0.75,-1.15)
+      node[right=2pt, font=\small, text=black] {$\vect{\mu}$};
+    \node[info] at (0,\yinfo) {$\sum_a q_a = 0$\\[2pt]
+      $\vect{\mu} = q d$, pointing from $-$ to $+$};
+    \node[far] at (0,\yfar-0.45) {potential $\propto 1/r^2$};
+  \end{scope}
+  % (c) A linear quadrupole: -q, +2q, -q, spacing d, along z
+  \begin{scope}[xshift=10cm]
+    \node[title] at (0,\ytitle) {(c) Quadrupole};
+    \node[sub] at (0,\ytitle-0.4) {(e.g. CO$_2$)};
+    \node[negcharge] (c1) at (-1.6,0) {$-$};
+    \node[poscharge] (c2) at (0,0) {$+$};
+    \node[negcharge] (c3) at (1.6,0) {$-$};
+    \draw[line width=0.8pt, black!40] (c1) -- (c2) -- (c3);
+    \node[qlab] at (c1.north) {$-q$};
+    \node[qlab] at (c2.north) {$+2q$};
+    \node[qlab] at (c3.north) {$-q$};
+    \draw[dim] (-1.6,-0.5) -- node[below=-1pt, font=\small, text=black]
+      {$d$} (0,-0.5);
+    \draw[dim] (0,-0.5) -- node[below=-1pt, font=\small, text=black]
+      {$d$} (1.6,-0.5);
+    % z axis along the molecule
+    \draw[axis, line width=0.6pt] (2.15,0) -- (2.85,0)
+      node[right=1pt, font=\small] {$z$};
+    \node[info] at (0,\yinfo) {$\sum_a q_a = 0$, \ $\vect{\mu} = 0$\\[2pt]
+      $\Theta_{zz} = -2 q d^2$};
+    \node[far] at (0,\yfar-0.45) {potential $\propto 1/r^3$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

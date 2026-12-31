@@ -1,0 +1,231 @@
+"""Write butane_models.tex: all-atom and united-atom n-butane.
+
+The figure for @fig-butane-models. Panel (a) is all-atom n-butane with
+its 14 atoms numbered as in the text (C1 with H2-H4, C5 with H6-H7, C8
+with H9-H10, C11 with H12-H14). Panel (b) is the united-atom model,
+four sites numbered 1-4. Both are all-trans, staggered, built from
+standard bond lengths and tetrahedral angles, rotated so the hydrogens
+on each CH2 group do not overlap, and projected onto the page.
+
+The script also counts the bonds, bond angles, and proper torsions
+implied by the all-atom connectivity, the numbers used in the
+question in section 5.6.1, and checks them against 3N - 6.
+
+Run from this folder: python butane_models.py
+Then build: bash scripts/build_figures.sh (from the repository root)
+"""
+
+from itertools import combinations
+
+import numpy as np
+
+# Geometry, in angstroms and degrees
+L_CC = 1.53
+L_CH = 1.09
+ANGLE_CCC = 112.0
+ANGLE_TET = 109.47
+
+# Drawing: cm per angstrom, sphere radii in cm, view rotation
+SCALE = 1.25
+R_C, R_H, R_UA = 0.25, 0.12, 0.40
+# Numbers on spheres sit toward the dark lower right, away from the
+# highlight, so they stay readable
+NUM_SHIFT = 0.12  # fraction of the sphere radius
+TILT_X = -55.0  # rotation about the long (x) axis, degrees
+TILT_Y = 12.0   # then about the vertical (y) axis, degrees
+
+
+def unit(v):
+    return v / np.linalg.norm(v)
+
+
+def carbon_backbone():
+    """Four carbons of all-trans butane in the xy plane."""
+    half = np.radians(ANGLE_CCC / 2)
+    dx, dy = L_CC * np.sin(half), L_CC * np.cos(half)
+    return [np.array([i * dx, (i % 2) * dy, 0.0]) for i in range(4)]
+
+
+def methylene_h(c, a, b):
+    """Two H on carbon c, bonded to carbons a and b (tetrahedral)."""
+    u = -unit(unit(a - c) + unit(b - c))  # bisector, away from a and b
+    n = unit(np.cross(a - c, b - c))      # normal to the C-C-C plane
+    h = np.radians(ANGLE_TET / 2)
+    return [c + L_CH * (np.cos(h) * u + s * np.sin(h) * n)
+            for s in (1, -1)]
+
+
+def methyl_h(c, c_next, c_far):
+    """Three staggered H on terminal carbon c; one anti to c_far."""
+    d = unit(c - c_next)
+    # In-plane direction perpendicular to d, pointing away from c_far
+    e1 = unit((c_far - c_next) - np.dot(c_far - c_next, d) * d)
+    e1 = -e1
+    e2 = np.cross(d, e1)
+    t = np.radians(180.0 - ANGLE_TET)
+    out = []
+    for k in range(3):
+        a = np.radians(120.0 * k)
+        perp = np.cos(a) * e1 + np.sin(a) * e2
+        out.append(c + L_CH * (np.cos(t) * d + np.sin(t) * perp))
+    return out
+
+
+def all_atom():
+    """Positions (dict number -> xyz), elements, and bonds."""
+    c1, c5, c8, c11 = carbon_backbone()
+    pos = {1: c1, 5: c5, 8: c8, 11: c11}
+    for n, h in zip((2, 3, 4), methyl_h(c1, c5, c8)):
+        pos[n] = h
+    for n, h in zip((6, 7), methylene_h(c5, c1, c8)):
+        pos[n] = h
+    for n, h in zip((9, 10), methylene_h(c8, c5, c11)):
+        pos[n] = h
+    for n, h in zip((12, 13, 14), methyl_h(c11, c8, c5)):
+        pos[n] = h
+    elem = {n: ("C" if n in (1, 5, 8, 11) else "H") for n in pos}
+    bonds = [(1, 5), (5, 8), (8, 11), (1, 2), (1, 3), (1, 4), (5, 6),
+             (5, 7), (8, 9), (8, 10), (11, 12), (11, 13), (11, 14)]
+    return pos, elem, bonds
+
+
+def count_terms(n_atoms, bonds):
+    """Bonds, bond angles, and proper torsions implied by bonds."""
+    nbr = {i: set() for i in range(1, n_atoms + 1)}
+    for i, j in bonds:
+        nbr[i].add(j)
+        nbr[j].add(i)
+    angles = sum(len(list(combinations(nbr[j], 2))) for j in nbr)
+    torsions = sum((len(nbr[j]) - 1) * (len(nbr[k]) - 1)
+                   for j, k in bonds)
+    return len(bonds), angles, torsions
+
+
+def rotation():
+    ax, ay = np.radians(TILT_X), np.radians(TILT_Y)
+    rx = np.array([[1, 0, 0],
+                   [0, np.cos(ax), -np.sin(ax)],
+                   [0, np.sin(ax), np.cos(ax)]])
+    ry = np.array([[np.cos(ay), 0, np.sin(ay)],
+                   [0, 1, 0],
+                   [-np.sin(ay), 0, np.cos(ay)]])
+    return ry @ rx
+
+
+def project(pos, shift):
+    """Rotate, then keep (x, y) in cm and z as depth (larger = nearer)."""
+    rot = rotation()
+    center = np.mean(list(pos.values()), axis=0)
+    out = {}
+    for n, r in pos.items():
+        x, y, z = rot @ (r - center)
+        out[n] = (SCALE * x + shift, SCALE * y, z)
+    return out
+
+
+def tikz_ball(kind, xy, r):
+    """A shaded sphere, as in dichloroethane.tex (decision 5j colors)."""
+    shades = {
+        "C": ["black!85", "black!70", "black!55", "black!40", "black!25"],
+        "UA": ["microedge!55!black", "microedge!90!black",
+               "microedge!88!white", "microedge!64!white",
+               "microedge!40!white"],
+    }[kind]
+    lines = []
+    for k, col in zip((0, 2, 4, 6, 8), shades):
+        x = xy[0] - 0.042 * k * r
+        y = xy[1] + 0.048 * k * r
+        lines.append(f"  \\fill[{col}] ({x:.3f},{y:.3f}) "
+                     f"circle[radius={r * (1 - 0.085 * k):.3f}];")
+    return "\n".join(lines)
+
+
+def panel_all_atom(shift):
+    pos, elem, bonds = all_atom()
+    p = project(pos, shift)
+    out = ["  % (a) All-atom n-butane"]
+    for i, j in bonds:
+        out.append(f"  \\draw[bondline] ({p[i][0]:.3f},{p[i][1]:.3f}) -- "
+                   f"({p[j][0]:.3f},{p[j][1]:.3f});")
+    carbon_of = {}
+    for i, j in bonds:
+        if elem[i] == "C" and elem[j] == "H":
+            carbon_of[j] = i
+    for n in sorted(p, key=lambda m: p[m][2]):  # back to front
+        x, y, _ = p[n]
+        if elem[n] == "C":
+            out.append(tikz_ball("C", (x, y), R_C))
+            nx, ny = x + NUM_SHIFT * R_C, y - NUM_SHIFT * R_C
+            out.append(f"  \\node[num, text=white] at ({nx:.3f},{ny:.3f}) "
+                       f"{{{n}}};")
+        else:
+            out.append(f"  \\fill[white] ({x:.3f},{y:.3f}) "
+                       f"circle[radius={R_H}];")
+            out.append(f"  \\draw[hline] ({x:.3f},{y:.3f}) "
+                       f"circle[radius={R_H}];")
+            # Number placed outward, along the projected C-H direction
+            cx, cy, _ = p[carbon_of[n]]
+            d = np.array([x - cx, y - cy])
+            d = d / np.linalg.norm(d)
+            lx, ly = x + 0.30 * d[0], y + 0.30 * d[1]
+            out.append(f"  \\node[num] at ({lx:.3f},{ly:.3f}) {{{n}}};")
+    ys = [v[1] for v in p.values()]
+    xs = [v[0] for v in p.values()]
+    out.append(f"  \\node[lab] at ({np.mean(xs):.3f},{min(ys) - 0.85:.3f})"
+               " {(a) all-atom};")
+    return out, min(ys) - 0.85
+
+
+def panel_united_atom(shift, label_y):
+    c = carbon_backbone()
+    pos = {i + 1: r for i, r in enumerate(c)}
+    p = project(pos, shift)
+    out = ["  % (b) United-atom n-butane"]
+    for i in (1, 2, 3):
+        out.append(f"  \\draw[bondline] ({p[i][0]:.3f},{p[i][1]:.3f}) -- "
+                   f"({p[i + 1][0]:.3f},{p[i + 1][1]:.3f});")
+    for n in sorted(p, key=lambda m: p[m][2]):
+        x, y, _ = p[n]
+        out.append(tikz_ball("UA", (x, y), R_UA))
+        nx, ny = x + NUM_SHIFT * R_UA, y - NUM_SHIFT * R_UA
+        out.append(f"  \\node[num, text=white] at ({nx:.3f},{ny:.3f}) "
+                   f"{{{n}}};")
+    xs = [v[0] for v in p.values()]
+    out.append(f"  \\node[lab] at ({np.mean(xs):.3f},{label_y:.3f})"
+               " {(b) united-atom};")
+    return out
+
+
+def main():
+    pos, _, bonds = all_atom()
+    n_bonds, n_angles, n_torsions = count_terms(len(pos), bonds)
+    print(f"all-atom: {len(pos)} atoms, {n_bonds} bonds, "
+          f"{n_angles} angles, {n_torsions} torsions; "
+          f"3N - 6 = {3 * len(pos) - 6}")
+    assert (len(pos), n_bonds, n_angles, n_torsions) == (14, 13, 24, 27)
+
+    a_lines, label_y = panel_all_atom(shift=0.0)
+    b_lines = panel_united_atom(shift=7.4, label_y=label_y)
+    header = r"""% Figure 5.x (fig-butane-models): all-atom and united-atom n-butane.
+% (a) All-atom: 14 atoms numbered as in section 5.6.1 (C1 with H2-H4,
+% C5 with H6-H7, C8 with H9-H10, C11 with H12-H14). (b) United-atom:
+% four sites, CH3-CH2-CH2-CH3, numbered 1-4. Both all-trans.
+% Replaces the 2022 placeholders explicit_lj.jpeg and unitedatom_lj.jpeg.
+% GENERATED by butane_models.py; edit that script, not this file.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  bondline/.style={line width=2pt, black!65},
+  hline/.style={line width=0.5pt, black!60},
+  num/.style={font=\scriptsize\bfseries},
+  lab/.style={font=\small}]"""
+    body = "\n".join(a_lines + b_lines)
+    with open("butane_models.tex", "w") as f:
+        f.write(header + "\n" + body + "\n\\end{tikzpicture}\n"
+                "\\end{document}\n")
+
+
+if __name__ == "__main__":
+    main()

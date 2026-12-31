@@ -1,0 +1,57 @@
+% Figure (fig-widom): Widom test-particle insertion. A configuration of N
+% molecules in volume V at temperature T, with a ghost (test) molecule
+% inserted at random points. One trial lands in a cavity, where
+% exp(-beta V_test) is large; one overlaps a molecule, where it is
+% essentially zero. Redrawn in TikZ from the 2022 xfig figure
+% (widom.jpeg), in the style of fig-virial. Cavalier projection: x to the
+% right, y into the page, z up.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[x={(1cm,0cm)}, y={(0.5cm,0.42cm)}, z={(0cm,1cm)},
+  lab/.style={font=\small, align=center},
+  edge/.style={line width=1.1pt, black!85},
+  hidden/.style={line width=0.8pt, black!60, dashed},
+  ghost/.style={draw=macroedge, dashed, line width=0.9pt, fill=macro,
+    fill opacity=0.85},
+  insert/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.7pt,
+    macroedge}]
+  \newcommand{\ball}[3]{% #1 = coordinate, #2 = radius in cm, #3 = color
+    \foreach \k/\c in {0/#3!55!black, 2/#3!90!black, 4/#3!88!white,
+        6/#3!64!white, 8/#3!40!white}
+      \fill[\c] ([xshift={(-0.042*\k*#2)*1cm}, yshift={(0.048*\k*#2)*1cm}]#1)
+        circle[radius={(#2*(1-0.085*\k))*1cm}];}
+  \def\L{4.2}
+  % Hidden edges
+  \draw[hidden] (0,\L,0) -- (\L,\L,0);
+  \draw[hidden] (0,\L,0) -- (0,\L,\L);
+  \draw[hidden] (0,0,0) -- (0,\L,0);
+  % The N molecules of the fluid
+  \foreach \px/\py/\pz in {0.5/0.6/3.5, 1.4/0.5/3.6, 2.6/0.8/3.5,
+      3.6/0.4/3.4, 0.6/2.8/3.3, 2.0/3.0/3.1, 3.4/3.2/3.0,
+      0.4/0.8/2.5, 1.3/1.2/2.4, 3.5/1.0/2.4, 0.9/3.0/2.0,
+      0.5/0.5/1.4, 2.6/0.6/1.5, 3.6/0.7/1.6, 1.1/2.6/1.0, 3.0/2.8/1.1,
+      1.0/0.4/0.4, 2.0/0.9/0.5, 3.3/0.5/0.4, 1.8/3.3/0.4}
+    \ball{\px,\py,\pz}{0.22}{microedge}
+  % Trial insertion 1: into a cavity (exp(-beta V_test) large)
+  \coordinate (g1) at (2.1,0.6,2.45);
+  \filldraw[ghost] (g1) circle[radius=0.22cm];
+  % Trial insertion 2: overlapping a molecule (exp(-beta V_test) ~ 0)
+  \coordinate (g2) at (2.75,0.6,1.6);
+  \filldraw[ghost] (g2) circle[radius=0.22cm];
+  % Visible edges
+  \draw[edge] (0,0,0) -- (\L,0,0) -- (\L,0,\L) -- (0,0,\L) -- cycle;
+  \draw[edge] (\L,0,0) -- (\L,\L,0) -- (\L,\L,\L) -- (\L,0,\L);
+  \draw[edge] (0,0,\L) -- (0,\L,\L) -- (\L,\L,\L);
+  % Labels and insertion arrows
+  \node[lab, text=macroedge] (t1) at (8.6,0,4.9)
+    {ghost molecule in a cavity:\\ $e^{-\beta \mathcal{V}_\text{test}}$ large};
+  \draw[insert, shorten >=0.3cm] (t1.west) to[out=180, in=60] (g1);
+  \node[lab, text=macroedge] (t2) at (8.6,0,1.0)
+    {ghost molecule overlapping:\\ $e^{-\beta \mathcal{V}_\text{test}} \approx 0$};
+  \draw[insert, shorten >=0.3cm] (t2.west) to[out=180, in=-20] (g2);
+  \node[lab] at (\L/2,0,-0.5)
+    {$N$ molecules, volume $V$, temperature $T$};
+\end{tikzpicture}
+\end{document}

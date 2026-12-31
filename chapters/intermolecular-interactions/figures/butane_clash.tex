@@ -1,0 +1,60 @@
+% Sketch (in the answer to the torsion-explorer question, Section 5.5.3):
+% the 1-4 "clash" between the two CH3 groups of united-atom n-butane.
+% Each panel shows sites 1-4 projected onto the plane of sites 1, 2, 3,
+% with the CH3 sites (1 and 4) drawn with a translucent disk of diameter
+% sigma = 3.75 A (TraPPE CH3). Geometry is TraPPE: bonds 1.54 A, angles
+% 114 degrees. Gauche is drawn at phi = 63.5 degrees, the TraPPE minimum;
+% site 4 then sits 1.26 A in front of the page, so the projection makes
+% the 1-4 distance look slightly shorter than its true 3.16 A.
+% 1-4 distances: trans 3.96 A, gauche 3.16 A, cis 2.79 A.
+% Scale: 1 A = 0.5 cm. The overlap of the two disks is shaded darker. No
+% key; the text above the sketch explains the disks and the shading.
+% Own figure (2026-12-16).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  site/.style={circle, minimum size=0.42cm, inner sep=0pt, line width=0.8pt,
+    draw=microedge, fill=micro, font=\scriptsize\bfseries,
+    text=microedge},
+  bond/.style={line width=2pt, black!65},
+  halo/.style={fill=macro, fill opacity=0.6, draw=macroedge,
+    line width=0.6pt, dashed},
+  overlap/.style={fill=macroedge, fill opacity=0.55},
+  lab/.style={font=\large}]
+  \def\s{0.5}        % cm per angstrom
+  \def\b{1.54}        % bond length (A)
+  \def\th{114}        % bond angle (degrees)
+  \def\hs{1.875}      % sigma/2 for CH3 (A)
+  % One panel: #1 = x offset (cm), #2 = phi (degrees), #3 = title,
+  % #4 = 1-4 distance label
+  \newcommand{\panel}[4]{
+    \begin{scope}[xshift=#1cm, x=\s cm, y=\s cm]
+      \coordinate (p1) at ({\b*cos(\th)}, {\b*sin(\th)});
+      \coordinate (p2) at (0, 0);
+      \coordinate (p3) at (\b, 0);
+      \coordinate (p4) at ({\b - \b*cos(\th)}, {\b*sin(\th)*cos(#2)});
+      \fill[halo] (p1) circle[radius=\hs];
+      \fill[halo] (p4) circle[radius=\hs];
+      % Overlap of the two disks, where r14 < sigma
+      \begin{scope}
+        \clip (p1) circle[radius=\hs];
+        \fill[overlap] (p4) circle[radius=\hs];
+      \end{scope}
+      \draw[halo, fill opacity=0] (p1) circle[radius=\hs];
+      \draw[halo, fill opacity=0] (p4) circle[radius=\hs];
+      \draw[bond] (p1) -- (p2) -- (p3) -- (p4);
+      \node[site] at (p1) {1};
+      \node[site] at (p2) {2};
+      \node[site] at (p3) {3};
+      \node[site] at (p4) {4};
+      \node[lab, font=\large\bfseries] at (0.77, 4.4) {#3};
+      \node[lab, text=macroedge] at (0.77, -4.0) {#4};
+    \end{scope}
+  }
+  \panel{0}{180}{trans}{$r_{14} = 3.96$ Å}
+  \panel{4.2}{63.5}{gauche}{$r_{14} = 3.16$ Å}
+  \panel{8.4}{0}{cis}{$r_{14} = 2.79$ Å}
+\end{tikzpicture}
+\end{document}

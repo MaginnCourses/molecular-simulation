@@ -1,0 +1,73 @@
+[workspace]
+authors = ["Edward Maginn <ejmaginn@users.noreply.github.com>"]
+channels = ["conda-forge"]
+name = "molecular-simulation"
+description = "Molecular Modeling and Simulation: course and book"
+# WSL2 users get Linux conda packages (linux-64), so no separate win-64
+# target is needed (see DECISIONS.md, decision 2d).
+platforms = ["osx-arm64", "osx-64", "linux-64"]
+version = "0.1.0"
+
+[tasks]
+render = "quarto render"
+# HTML only, no PDF/LaTeX (see DECISIONS.md, decision 2f). Used by CI, where
+# TinyTeX isn't installed; also handy for fast local iteration.
+render-html = "quarto render --to html"
+preview = "quarto preview"
+test = "pytest tests/"
+
+# course environment: everything needed to write and run chapters, layer-2
+# and layer-3 demos, and the package tests (see DECISIONS.md, decision 2b).
+[dependencies]
+python = ">=3.11,<3.13"
+numpy = "*"
+scipy = "*"
+numba = "*"
+matplotlib = "*"
+jupyter = "*"
+mdanalysis = "*"
+pymbar = "*"
+rdkit = "*"
+openmm = "*"
+mbuild = "*"
+foyer = "*"
+gmso = "*"
+quarto = "*"
+pytest = "*"
+
+[pypi-dependencies]
+molsim = { path = ".", editable = true }
+
+# engines environment: research codes, kept separate from course because
+# they are heavy, compiled, and (for Cassandra) not available on every
+# platform (see DECISIONS.md, decision 2b, and STATUS.md open questions).
+[feature.engines]
+# cassandra has no osx-arm64 or win-64 conda-forge build (checked 2026-09-22).
+# Apple Silicon users cannot install this environment locally; see STATUS.md.
+platforms = ["osx-64", "linux-64"]
+
+[feature.engines.dependencies]
+lammps = "*"
+gromacs = "*"
+cassandra = "*"
+ambertools = "*"
+
+[feature.engines.tasks]
+# Placeholder for the weekly smoke-test job (DECISIONS.md, decision 3d).
+smoke = "echo 'engine smoke tests: not yet written'"
+
+# amber environment: AmberTools (antechamber, parmchk2, sqm for AM1-BCC
+# charges, tleap, and the GAFF and GAFF2 parameter files). Kept out of the
+# course environment because adding it there forced older NumPy, RDKit,
+# SciPy, and matplotlib and broke foyer's import (decision 2g). Unlike the
+# engines environment, it installs on Apple Silicon.
+[feature.amber.dependencies]
+ambertools = "*"
+
+[environments]
+# `pixi install` (no -e flag) resolves to this. Also reachable as `course`,
+# matching the naming in CLAUDE.md's planned layout; both share one solve.
+default = { solve-group = "course" }
+course = { solve-group = "course" }
+engines = { features = ["engines"], no-default-feature = true, solve-group = "engines" }
+amber = { features = ["amber"], no-default-feature = true, solve-group = "amber" }

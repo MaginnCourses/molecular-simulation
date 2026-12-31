@@ -1,0 +1,39 @@
+% Shared preamble for the book's TikZ figures: colors and line styles, so a
+% change happens in one place (DECISIONS.md, decision 5j). Load it from a
+% figure's .tex file, after \documentclass[tikz]{standalone}, with a path
+% relative to that file, e.g. \input{../../../_tikz-common.tex}.
+%
+% Build any figure from its own folder with
+%   lualatex name.tex && dvisvgm --pdf --font-format=woff2 name.pdf -o name.svg
+% or build them all with `bash scripts/build_figures.sh`.
+
+\usepackage{fontspec}
+% No ligatures (ff, fi, fl). dvisvgm maps a ligature glyph and the plain
+% letter to the same character in the SVG's embedded font, so browsers drew
+% "final" as "flnal" and every "f" in a figure with "different" as "ff".
+\setmainfont{Latin Modern Roman}[Ligatures={NoCommon}]
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.misc,decorations.pathreplacing}
+
+% Palette (decision 5j). Blue = microscopic, purple = molecular level,
+% orange = macroscopic. Figures with no notion of scale use blue as the
+% main accent and orange as the contrast color.
+\definecolor{micro}{HTML}{DCE9F5}
+\definecolor{microedge}{HTML}{2C6AA8}
+\definecolor{meso}{HTML}{ECE4F3}
+\definecolor{mesoedge}{HTML}{6A4C93}
+\definecolor{macro}{HTML}{FBE5D0}
+\definecolor{macroedge}{HTML}{C0661A}
+
+\tikzset{
+  % Plot axes with an arrowhead, and the line drawn on them
+  axis/.style={-{Stealth[length=6pt,width=5pt]}, line width=0.8pt, black!85},
+  curve/.style={line width=1.3pt, microedge},
+  guide/.style={dashed, line width=0.6pt, black!55},
+  % Arrows that point at things (labels, callouts)
+  pointer/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.6pt, black!70},
+  % Flowchart pieces, matching Fig 1.3
+  stage/.style={rounded corners=4pt, line width=0.9pt, align=center,
+                inner sep=6pt, fill=micro, draw=microedge},
+  flow/.style={-{Stealth[length=7pt,width=6pt]}, line width=1.2pt, black!70},
+}

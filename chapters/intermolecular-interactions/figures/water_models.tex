@@ -1,0 +1,92 @@
+% Figure 5.x (fig-water-models): site geometry of rigid water models.
+% (a) Three-site models (SPC, SPC/E, TIP3P): charges on O and both H, one
+% Lennard-Jones site on O. (b) Four-site models (TIP4P, TIP4P/2005, OPC):
+% the negative charge moves to a massless site M on the H-O-H bisector,
+% 0.15-0.16 A from O; O keeps the Lennard-Jones site but no charge.
+% (c) Five-site model (TIP5P): two negative charges on lone-pair sites L,
+% 0.70 A from O, above and below the molecular plane (drawn in a slight
+% perspective, the far one dashed); O carries only the Lennard-Jones site.
+% Distances are schematic: about 1.6 cm per angstrom for O-H, with the O-M
+% and O-L distances exaggerated so the sites show outside the O circle.
+% Own figure (2026-12-18), replaces the legacy tips.jpeg.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}[
+  ljsite/.style={circle, minimum size=1.15cm, inner sep=0pt, line width=1pt,
+    draw=black!55, fill=black!12},
+  ljcharged/.style={ljsite, draw=microedge, fill=micro, font=\bfseries\large,
+    text=microedge},
+  hsite/.style={circle, minimum size=0.55cm, inner sep=0pt, line width=1pt,
+    draw=macroedge, fill=macro, font=\bfseries, text=macroedge},
+  negsite/.style={circle, minimum size=0.32cm, inner sep=0pt, line width=1pt,
+    draw=microedge, fill=micro},
+  negback/.style={negsite, dashed},
+  bond/.style={line width=2pt, black!55},
+  virt/.style={line width=0.8pt, black!55, dashed},
+  title/.style={font=\small\bfseries, anchor=base},
+  sub/.style={font=\footnotesize, anchor=base, black!65},
+  lab/.style={font=\small}]
+  % H positions: r_OH about 0.96 A at 1.6 cm/A, half angle 52 degrees
+  \def\hx{1.22}
+  \def\hy{-0.95}
+  % (a) Three-site
+  \begin{scope}[xshift=0cm]
+    \node[title] at (0,2.05) {(a) Three sites};
+    \node[sub] at (0,1.65) {SPC, SPC/E, TIP3P};
+    \draw[bond] (0,0) -- (\hx,\hy);
+    \draw[bond] (0,0) -- (-\hx,\hy);
+    \node[ljcharged] (o) at (0,0) {$-$};
+    \node[hsite] at (\hx,\hy) {$+$};
+    \node[hsite] at (-\hx,\hy) {$+$};
+    \node[lab, right=2pt] at (o.east) {O};
+    \node[lab, below=3pt] at (\hx,\hy-0.2) {H};
+    \node[lab, below=3pt] at (-\hx,\hy-0.2) {H};
+  \end{scope}
+  % (b) Four-site: negative charge on M, on the bisector below O
+  \begin{scope}[xshift=4.4cm]
+    \node[title] at (0,2.05) {(b) Four sites};
+    \node[sub] at (0,1.65) {TIP4P, TIP4P/2005, OPC};
+    \draw[bond] (0,0) -- (\hx,\hy);
+    \draw[bond] (0,0) -- (-\hx,\hy);
+    \node[ljsite] (o) at (0,0) {};
+    \node[hsite] at (\hx,\hy) {$+$};
+    \node[hsite] at (-\hx,\hy) {$+$};
+    \node[negsite] (m) at (0,-0.72) {};
+    \node[lab, right=2pt] at (o.east) {O};
+    \node[lab, below=1pt] at (m.south) {M};
+    \node[lab, below=3pt] at (\hx,\hy-0.2) {H};
+    \node[lab, below=3pt] at (-\hx,\hy-0.2) {H};
+  \end{scope}
+  % (c) Five-site: two lone-pair sites L opposite the hydrogens
+  \begin{scope}[xshift=8.8cm]
+    \node[title] at (0,2.05) {(c) Five sites};
+    \node[sub] at (0,1.65) {TIP5P};
+    \draw[virt] (0,0) -- (-0.6,1.1);
+    \node[negback] (l2) at (-0.6,1.1) {};
+    \draw[bond] (0,0) -- (\hx,\hy);
+    \draw[bond] (0,0) -- (-\hx,\hy);
+    \node[ljsite] (o) at (0,0) {};
+    \draw[virt] (o) -- (0.6,1.1);
+    \node[negsite] (l1) at (0.6,1.1) {};
+    \node[hsite] at (\hx,\hy) {$+$};
+    \node[hsite] at (-\hx,\hy) {$+$};
+    \node[lab, right=2pt] at (o.east) {O};
+    \node[lab, right=2pt] at (l1.east) {L};
+    \node[lab, left=2pt] at (l2.west) {L};
+    \node[lab, below=3pt] at (\hx,\hy-0.2) {H};
+    \node[lab, below=3pt] at (-\hx,\hy-0.2) {H};
+  \end{scope}
+  % Key
+  \begin{scope}[yshift=-2.55cm, xshift=0.6cm]
+    \node[ljsite, minimum size=0.45cm] at (0,0) {};
+    \node[lab, anchor=west] at (0.35,0) {Lennard-Jones site};
+    \node[hsite, minimum size=0.4cm, font=\footnotesize\bfseries] at (3.6,0)
+      {$+$};
+    \node[lab, anchor=west] at (3.9,0) {positive charge};
+    \node[negsite] at (6.9,0) {};
+    \node[lab, anchor=west] at (7.15,0) {negative charge (massless)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

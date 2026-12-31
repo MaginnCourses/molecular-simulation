@@ -1,0 +1,19 @@
+# References {.unnumbered}
+
+::: {.content-visible unless-format="pdf"}
+This page lists every reference in the book, alphabetically. In the online
+version, citation numbers restart in each chapter. Hover over a number to see
+the full reference, or click it to jump to the entry on this page. The PDF
+version numbers citations through the whole book and collects them all here.
+
+```{=html}
+<style>
+  /* Numbers here would not match the per-chapter numbering online (decisions 4o and 4p). */
+  #refs .csl-left-margin { display: none; }
+  #refs .csl-right-inline { margin-left: 0; }
+</style>
+```
+:::
+
+::: {#refs}
+:::

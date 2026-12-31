@@ -1,0 +1,456 @@
+# Monte Carlo in Other Ensembles
+
+It is often convenient to conduct Monte Carlo simulations in ensembles
+other than the canonical ensemble. To do this, one must construct a
+Markov chain with a limiting distribution equal to that of the
+probability distribution of the chosen ensemble. This chapter describes
+three such techniques: isothermal--isobaric (NPT) Monte Carlo, grand
+canonical Monte Carlo (GCMC), and Gibbs ensemble Monte Carlo.
+
+## Isothermal--Isobaric (NPT) Monte Carlo {#sec-npt-mc}
+
+::: {.callout-note}
+## Section in preparation
+This section will develop Monte Carlo in the isothermal--isobaric
+ensemble, in which the number of particles, pressure, and temperature
+are fixed and the volume fluctuates. It will derive the acceptance rule
+for volume moves, which the Gibbs ensemble method later in this chapter
+builds on.
+:::
+
+## Grand Canonical Monte Carlo Simulations {#sec-gcmc}
+
+In the grand canonical ensemble, the chemical potential, $\mu$, volume,
+$V$, and temperature, $T$, are held constant. The probability density
+corresponding to the grand canonical ensemble is $$
+\rho(\vect{r}^N; N) = \frac{1}{N!} \frac{\exp(N \beta \mu)}{\Lambda^{3N}}
+\exp[-\beta \mathcal{V}(\vect{r}_1,\cdots,\vect{r}_N)] \frac{1}{\Xi}
+$$ {#eq-gcmc1}
+
+For convenience, we usually work with *scaled* coordinates:
+$$(\vect{s}_1, \cdots, \vect{s}_N)$$ where
+$$s_{\alpha,i} = V^{-1/3} r_{\alpha,i}, \; 0 \leq s_{\alpha,i} \leq 1$$
+
+Thus we write
+$$\rho(\vect{r}^N;N) d \vect{r}^N = \rho(\vect{s}^N;N) d \vect{s}^N$$ where
+$$\rho(\vect{s}^N;N) = V^N \rho(\vect{r}^N;N)$$
+
+Now we can write
+$$\rho(\vect{s}^N;N) = \frac{ \exp[-\beta (\mathcal{V}(\vect{s}^N) - N \mu) - \ln N! - 3N
+\ln \Lambda + N \ln V]}{\Xi}$$
+
+We see the advantage of this; the dimensions of $\rho(\vect{r}^N;N)$
+depend on $N$, whereas $\rho(\vect{s}^N;N)$ is dimensionless.
+
+Now, let's consider two states $m$ and $n$. If we take the ratio of the
+two $\rho(\vect{s}^N;N)$ associated with each state, we get
+$$
+\begin{aligned}
+\frac{\rho_n}{\rho_m} &=
+\frac{\exp[-\beta (\mathcal{V}_n - N_n \mu) - \ln N_n! - 3N_n \ln \Lambda + N_n
+\ln V]}
+{\exp[-\beta (\mathcal{V}_m - N_m \mu) - \ln N_m! - 3N_m \ln \Lambda + N_m \ln
+V]} \\
+&= \exp\Big[-\beta (\mathcal{V}_n - \mathcal{V}_m) + \beta \mu (N_n- N_m) -
+\ln \frac{N_n!}{N_m!} \\
+&\qquad - 3(N_n - N_m) \ln \Lambda + (N_n - N_m) \ln V\Big]
+\end{aligned}
+$$
+
+Now, let's imagine we create a particle in our system; this corresponds
+to moving from state $m$ with $N_m$ particles to state $n$ with $N_n$
+particles, where $N_n - N_m = 1$. In this case,
+$$
+\begin{aligned}
+\frac{\rho_n}{\rho_m} &= \exp[-\beta (\mathcal{V}_n - \mathcal{V}_m) + \beta \mu -
+\ln (N_m + 1) - 3 \ln \Lambda + \ln V] \\
+&= \exp \left [-\beta (\mathcal{V}_n - \mathcal{V}_m) + \ln \left ( \frac{z V}{N_m
++ 1} \right ) \right ]
+\end{aligned}
+$$ {#eq-gcmc2} where $z = \exp[\beta \mu]/\Lambda^3$ is a constant of
+the simulation.
+
+For the destruction of a molecule, we have $N_n - N_m = -1$, and
+$$
+\begin{aligned}
+\frac{\rho_n}{\rho_m} &= \exp[-\beta (\mathcal{V}_n - \mathcal{V}_m) - \beta \mu +
+\ln N_m + 3 \ln \Lambda - \ln V] \\
+&= \exp \left [-\beta (\mathcal{V}_n - \mathcal{V}_m) + \ln \left ( \frac{N_m}{z V}
+\right ) \right ]
+\end{aligned}
+$$ {#eq-gcmc3}
+
+We can sample from the proper distribution by conducting three
+elementary moves [@normanfilinov1969].
+
+1.  A molecule is displaced.
+
+2.  A molecule is destroyed, and no record of its position is kept.
+
+3.  A molecule is created at a random position in the system.
+
+Pictorially, we can think of this process as depicted in
+@fig-gcmc-moves.
+
+![Schematic of the types of moves in GCMC: displacement, creation, and destruction.](figures/gcmc_moves.jpeg){#fig-gcmc-moves height="4in"}
+
+The acceptance probabilities for the three moves, given a symmetric
+attempt matrix, are
+
+1.  Translation: $\min(1,\exp(-\beta \Delta \mathcal{V}))$
+
+2.  Creation:
+    $\min \left( 1,\exp \left (-\beta \Delta \mathcal{V} + \ln \left
+    ( \frac{z V}{N+1} \right ) \right ) \right )$
+
+3.  Destruction: $\min \left( 1,\exp \left (-\beta \Delta \mathcal{V} + \ln
+    \left ( \frac{N}{z V} \right ) \right ) \right )$
+
+The idea then is to pick a chemical potential, temperature, and volume
+and conduct a simulation following the above acceptance rules. The
+system will naturally evolve to the proper density consistent with those
+thermodynamic constraints.
+
+The major advantage of GCMC simulations is that the free energy can be
+calculated directly once the average pressure and number of particles
+are collected. That is, $$
+A / \avg[\mu V T]{N} = \mu - \frac{ \avg[\mu V T]{P} V } {\avg[\mu V T]{N} }
+$$ {#eq-gcmc4} From @eq-gcmc4, all the thermodynamic properties may be computed.
+The drawback of this approach is that random insertions and
+conformational changes are often accepted with very low probabilities in
+high density systems. This can cause difficulties in convergence for
+standard GCMC methods. As a rough guide, convergence becomes hard to
+establish when insertions and deletions are accepted less than about
+0.5% of the time. There are a number of variations on the basic scheme. In
+particular, we just mention Adams' method [@adams1975] which is very useful for
+computing sorption equilibria for surfaces and pores.
+
+## Gibbs Ensemble Monte Carlo {#sec-gibbs-mc}
+
+A particularly powerful technique for studying phase equilibria was
+developed by Panagiotopoulos in 1987 [@panagiotopoulos1987]. To demonstrate how it works,
+we will follow a slightly different derivation than the one used in the
+original paper.
+
+Consider a large region, represented by the box in
+@fig-gibbs-box. The box is at constant $N$, $V$, $T$. There
+are two "subregions" labeled $I$ and $II$ that have volumes $V^I$ and
+$V^{II}$, particle numbers $N^I$ and $N^{II}$, and energies $E^I$ and
+$E^{II}$. The *total* volume is $V = V^I + V^{II}$, and the total number of
+particles is $N =
+N^I + N^{II}$.
+
+![Schematic showing the system considered in the Gibbs ensemble.](figures/gibbs_box.jpeg){#fig-gibbs-box height="3in"}
+
+We think of the individual regions as large macroscopic volumes of
+coexisting phases; the "surface" separating the two regions is devoid of
+any physical significance and does *not* represent an actual interface.
+We want to avoid interfaces in this method. Thus, the particles located
+inside the subregions are considered to be located deep inside the
+phases represented by the conditions of subsystems $I$ and $II$. The
+two subsystem boxes taken together form a system which is
+representative of the canonical ensemble at constant $NVT$. We now
+describe the three moves used in the technique.
+
+1.  Particle Displacements:
+
+    Each subsystem box is independent in this step. Since the
+    arguments for particle movement apply to both subsystems, we will
+    only consider the movement of particles in box $I$.
+
+    The box is represented by the canonical $N^IV^IT$ ensemble. States
+    in this ensemble occur with a probability proportional to
+    $\exp [-\beta \mathcal{V}^I]$, where $\mathcal{V}^I$ is the
+    configurational energy of the system in phase $I$. These states are
+    generated using the standard Metropolis algorithm.
+
+    1.  A particle in box $I$ is chosen at random.
+
+    2.  The particle is given a random displacement to a new trial
+        position in box $I$.
+
+    3.  The trial move is accepted with probability $\min(1,\mathcal{P}^I_\text{move})$, where $\mathcal{P}^I_\text{move}$ is the ratio of the
+        probabilities of the new and old states. That is,
+        $$\mathcal{P}^I_\text{move} = \frac{ \exp(-\beta \mathcal{V}^I_\text{new})}{\exp(-\beta \mathcal{V}^I_\text{old})}$$ or
+        $$
+\mathcal{P}^I_\text{move} = \exp (-\beta \Delta \mathcal{V}^I)
+$$ {#eq-gibbs9} where $\Delta \mathcal{V}^I$ is the energy change
+        for the trial move. If a move is rejected, the old state is
+        recounted in the Markov chain of states. As mentioned, an
+        identical procedure is applied to box $II$. These moves
+        thermally equilibrate the particles in the two boxes.
+
+2.  Volume Changes:
+
+    We begin this step by considering box $I$ as part of the
+    isothermal--isobaric ensemble (constant $N^IPT$). Since we will see
+    that the move for box $I$ is perfectly correlated with the move for
+    box $II$, we also note that box $II$ is considered part of the
+    constant $(N^{II}PT)$ ensemble.
+
+    A trial move consists of
+
+    1.  Choosing a random volume change $\Delta V$ for box $I$.
+
+    2.  For box $I$, the ratio of the probabilities of the new and old
+        states is
+
+        $$
+\begin{aligned}
+\mathcal{P}^I_\text{vol} &= \frac{\exp[-\beta P(V^I + \Delta V) - \beta
+            \mathcal{V}^I_\text{new} + N^I \ln (V^I + \Delta V)]}{\exp [-\beta P V^I -
+            \beta \mathcal{V}^I_\text{old} + N^I \ln(V^I)]} \\
+&= \exp[-\beta P \Delta V - \beta \Delta \mathcal{V}^I +
+            N^I \ln(V^I + \Delta V) - N^I \ln (V^I)]
+\end{aligned}
+$$ {#eq-gibbs10}
+
+    3.  Note that since the total volume of the two boxes is conserved,
+        a volume change for box $I$ means that a simultaneous volume
+        change of $-\Delta V$ must be performed for box $II$. Such a
+        move generates states from the isothermal--isobaric $(N^{II}PT)$
+        ensemble.
+
+    4.  We assume that the pressures in phases $I$ and $II$ are
+        equal, both $P$; this is one of the criteria for coexistence of the two
+        phases.
+
+    5.  The probability of the volume change for box $II$ is, by the
+        same argument, $$
+\mathcal{P}^{II}_\text{vol} = \exp[\beta P \Delta V - \beta \Delta \mathcal{V}^{II} + N^{II} \ln(V^{II} - \Delta V) - N^{II} \ln (V^{II})]
+$$ {#eq-gibbs11}
+
+    6.  The *overall* ratio of the probabilities for the combined volume
+        changes is
+
+        $$\mathcal{P}_\text{vol} = \mathcal{P}^I_\text{vol} \times \mathcal{P}^{II}_\text{vol}$$
+
+        $$
+\mathcal{P}_\text{vol} = \exp \left ( -\beta \left [ \Delta \mathcal{V}^I + 
+            \Delta \mathcal{V}^{II} - N^I k_\text{B} T \ln \frac{V^I + \Delta V}{V^I} - 
+            N^{II} k_\text{B} T \ln \frac{ V^{II} - \Delta V}{V^{II}} \right ] \right )
+$$ {#eq-gibbs12}
+
+    7.  The volume change move is accepted with probability $\min(1,\mathcal{P}_\text{vol})$
+
+    8.  If the trial move is rejected, the old state is recounted in the
+        Markov chain. Multiplying the two probabilities in @eq-gibbs12 treats the
+        two boxes as if their Markov chains were independent, even though
+        their volume changes are perfectly correlated. This is not an
+        approximation. The same acceptance rule follows rigorously from
+        the partition function of the combined two-box system, as shown
+        by Smit, de Smedt, and Frenkel [@smit1989].
+
+3.  Particle Interchanges:
+
+    We again consider box $I$, which represents the $(\mu V^I T)$
+    ensemble. We attempt to create a particle in box $I$.
+
+    1.  A position in box $I$ is chosen at random.
+
+    2.  We attempt to place a particle in the randomly chosen spot.
+
+    3.  Such a move creates a "new" configuration for box $I$. Taking the
+        ratio of the grand canonical probabilities (@eq-gcmc1, in scaled
+        coordinates) of the new and old states, most terms cancel, leaving
+
+        $$
+\begin{aligned}
+\mathcal{P}^I_\text{ex} &= \exp[-\beta \Delta \mathcal{V}^I + \beta \mu - \ln(N^I + 1)
+            - 3 \ln \Lambda + \ln V^I] \\
+&= \exp \left[-\beta \Delta \mathcal{V}^I + \ln \left ( \frac{z
+            V^I}{N^I + 1} \right ) \right]
+\end{aligned}
+$$ {#eq-gibbs13} where the activity, $z$, is defined
+        as $$z = \exp(\beta \mu)/\Lambda^3$$ $\Lambda$ is the thermal de Broglie
+        wavelength of the particles and $\mu$ is the chemical potential.
+
+    4.  Because the total number of particles must be conserved,
+        creation of a particle in box $I$ must be accompanied by the
+        simultaneous destruction of a particle in box $II$. Box $II$ is
+        a representative sample of the grand canonical ensemble at
+        constant $\mu V^{II}T$. $\mu$ must be the same in each box,
+        since the two systems are in coexistence. To complete the
+        exchange move, an atom in box $II$ is chosen at random and
+        destroyed.
+
+    5.  By the same argument, the ratio of the probabilities of the new and
+        old states for box $II$ is
+
+        $$
+\begin{aligned}
+\mathcal{P}^{II}_\text{ex} &= \exp[-\beta \Delta \mathcal{V}^{II} - \beta \mu + \ln N^{II} + 3 \ln
+            \Lambda - \ln V^{II}] \\
+&= \exp [-\beta \Delta \mathcal{V}^{II} + \ln
+            (N^{II}/zV^{II})]
+\end{aligned}
+$$ {#eq-gibbs14}
+
+    6.  The probability of the overall step is thus
+        $$\mathcal{P}_\text{ex} = \mathcal{P}^{I}_\text{ex} \times \mathcal{P}^{II}_\text{ex}$$
+        $$
+\mathcal{P}_\text{ex} = \exp \left ( -\beta \left [ \Delta \mathcal{V}^I + \Delta
+            \mathcal{V}^{II} + k_\text{B} T \ln \frac{V^{II}(N^I + 1)}{V^I N^{II}} \right ]
+            \right )
+$$ {#eq-gibbs15}
+
+    7.  A trial exchange is then accepted with a probability of
+        $\min(1,\mathcal{P}_\text{ex})$. Rejected moves are recounted in the
+        Markov chain.
+
+    8.  To satisfy microscopic reversibility, creations and destructions
+        in the two boxes must be attempted with equal probability. This
+        is easily achieved by choosing box $I$ or $II$ for the creation
+        attempt with equal probability during a simulation.
+
+    9.  If box $II$ is chosen for the creation, superscripts $I$ and
+        $II$ are exchanged in @eq-gibbs15.
+
+Nothing in the theoretical development dictates the relative number of
+the three moves; one chooses the ratio of moves to most rapidly
+equilibrate the system. Typically, one performs several $NVT$ moves, a
+single attempted volume change, and several exchange moves per cycle.
+One must include long-range corrections in the evaluation of the
+energies in the volume change and exchange steps, since both moves
+involve a change in density of the system.
+
+Since neither the pressure nor the chemical potential is specified before
+the start of the simulation, these must be calculated using the virial
+theorem and free energy methods such as Widom insertions. Since both
+boxes should have the same pressure and chemical potential, this is a
+useful check of the simulation.
+
+### Generalization of the Gibbs Technique
+
+The Gibbs method can be used for atomic or molecular systems. The above
+derivation focused on atomic systems. For molecular systems, $NVT$-type
+moves will also include orientational and conformational changes.
+$\mu V T$-type moves will also involve giving the inserted molecules
+random orientations. If the molecules are large compared to the void
+spaces, special biasing techniques will have to be used to efficiently
+insert the molecules (as they are in GCMC simulations). Likewise, in
+a dense medium, simple displacement/reptation moves may not be adequate
+to properly thermally equilibrate the systems. Special techniques like
+configurational bias and concerted rotation moves may be required.
+
+We can also easily extend the Gibbs method to mixtures. All the moves
+are the same as in the single-component case, except the particle
+interchange. In @eq-gibbs15, $N^I$ and $N^{II}$ are now the number of
+molecules *of the species being exchanged*. For example, with a mixture
+of $A$ and $B$ we would have $N_A^I$, $N_A^{II}$, $N_B^I$, $N_B^{II}$
+with $N = N_A^I + N_A^{II} + N_B^I + N_B^{II}$. To ensure microscopic
+reversibility, the following steps must be taken in the exchange moves.
+
+1.  Choose either box $I$ or $II$ for the trial creation with equal
+    probability.
+
+2.  Select with a fixed but otherwise arbitrary probability which
+    species is to be exchanged. That is, we could select $A$ 20% of the
+    time and $B$ 80% of the time. Alternatively, we could select each
+    half the time. We *cannot* simply choose a particle at random from
+    one of the boxes for interchange, since microscopic reversibility
+    must apply to the creation and destruction of each *species*
+    separately.
+
+3.  Once a species is chosen, we randomly pick a location for creation
+    and randomly pick a molecule of that species in the other box for destruction.
+
+Note that it is possible to "empty" one box of a species completely.
+This would happen frequently in a multicomponent simulation in which
+one of the species was present in small amounts (low concentrations). When a box is emptied of a species, the simulation simply continues as
+normal. This can be justified by considering the
+limiting case of an infinite dilution distribution coefficient
+calculation. In this limit, a single particle could be used for that
+species in the total system.
+
+The method can be generalized to include a constant pressure ensemble
+for mixtures. This would be useful for specifying the coexistence
+pressure in advance of the simulation. In such a simulation, the total
+system volume would no longer be constant, and volume changes of the two
+boxes would occur independently of one another. The acceptance rules are
+the same as for an $NPT$ simulation of two independent regions. Note
+that a constant pressure Gibbs ensemble only has meaning in the case of
+mixtures, since for pure components the number of *intensive* variables
+that can be independently specified, in addition to the condition of
+two-phase equilibrium, is one—the temperature. (Recall that the
+Gibbs phase rule is $F = C - p + 2$, where $p$ is the number of phases.
+Thus, for a pure system, $F = 1 - 2 + 2 = 1$. A two-component, two-phase mixture, however,
+would allow $T$ and $P$ to be specified.)
+
+A membrane system could also be simulated using an extension of the
+Gibbs technique. For a semipermeable membrane, only the chemical
+potentials of the membrane-permeable species would be equal in the two
+coexisting phases. The other species would have no constraint on
+chemical potentials. Both regions can be maintained at constant volume.
+Particle exchanges would take place for the membrane-permeating species
+only. The pressure of the two phases is therefore not constrained, and a
+pressure difference consistent with the equality of chemical potentials
+of the permeating components exists. The osmotic pressure could
+therefore be computed.
+
+One could also *impose* a pressure difference across the membrane (i.e.,
+set the osmotic pressure). In this case, only the permeable species gets
+exchanged. In addition, the volume rearrangement step should take into
+account the osmotic pressure $\Pi = P^I - P^{II}$. Volume rearrangements
+are accepted with a probability given by $\min(1,\mathcal{P}_\text{vol})$, where
+$$
+\mathcal{P}_\text{vol} = \exp \left ( -\beta \left [ \Delta \mathcal{V}^I + \Delta \mathcal{V}^{II} - N^I
+k_\text{B} T \ln \frac{V^I + \Delta V}{V^I} - N^{II} k_\text{B} T \ln \frac{V^{II} - \Delta
+V}{V^{II}} + \Pi \Delta V \right ] \right )
+$$ {#eq-gibbs16}
+
+### Computational Details for Gibbs Ensemble Simulations
+
+As mentioned before, a simple way of starting the simulation is to start
+with a face-centered cubic lattice configuration, with the desired number of
+particles for each region placed randomly on the lattice.
+
+Simulation cycles consist of sequential displacements (i.e., $NVT$ moves)
+of all particles, a single volume fluctuation, and a number of
+exchanges. Displacements are selected randomly from a uniform
+distribution. The maximum displacement is adjusted in both regions to
+give a desired average acceptance ratio (often set to 50%). After all
+the particles have had displacements attempted, a single trial volume
+change is performed. The attempted volume change is again selected at
+random from a uniform distribution, and the maximum volume change is
+adjusted to give the desired acceptance ratio. Note that energy and
+pressure calculations must be performed after a volume change. Long-range
+corrections to the potential need to be used. This is done by
+integrating the potential from the cutoff distance $r_c$ (often half the
+box edge length) to infinity with $g(r) = 1$. Finally, a
+number of exchange attempts are made. To do this, it is decided at
+random and with equal probability which box will receive a particle (and
+consequently, which box will donate a particle). A point is then chosen
+at random in the recipient box, and a particle is chosen for destruction
+at random in the donor box. For multicomponent exchanges, the
+donor/recipient boxes are again chosen at random and with equal
+probability, then the *identity* of the exchange particle is determined
+at random, using a fixed probability for each species. The probability
+is best set so that approximately the same number of successful
+exchanges takes place for all species.
+
+The chemical potential can be easily and efficiently computed during the
+course of the simulation and used to provide internal consistency checks
+on the simulation. The interaction energies calculated
+during the particle exchange steps are equivalent to the "ghost"
+particle energies of the Widom insertion method. That is, the potential
+energy of a trial insertion of particle $i$, $\mathcal{V}_{i,\text{ex}}$,
+can be used in the following formula $$
+\beta \mu_i^\text{ex} = -\ln \avg{\exp (-\beta \mathcal{V}_{i,\text{ex}})}
+$$ {#eq-gibbs17} where $\mu_i^\text{ex}$ is the excess chemical potential of
+species $i$, and $\mathcal{V}_{i,\text{ex}}$ is the interaction energy of species
+$i$ with the rest of the fluid in the recipient box, *including long
+range corrections*. The chemical potential can therefore be evaluated in
+both regions with no additional computational cost. This can serve as a
+check for equilibration. Note that @eq-gibbs17 is strictly only valid in the $NVT$ ensemble; it
+needs to be modified for application in the $NPT$ ensemble. However,
+since the volume fluctuations in the Gibbs method are small away from
+the critical point, @eq-gibbs17 gives essentially identical results to the other
+expressions. Thus, one can use @eq-gibbs17 as an approximate means of checking for internal
+consistency.
+
+For mixtures, constant-pressure calculations appear to be better
+suited than constant-total-volume calculations. Constant pressure simulations give
+lower uncertainties for the compositions of the coexisting phases and
+no uncertainty for the coexistence pressure, which is specified. However, constant pressure
+simulations give somewhat higher uncertainties for densities.

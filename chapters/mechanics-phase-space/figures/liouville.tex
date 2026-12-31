@@ -1,0 +1,58 @@
+% Figure 3.4 (fig-liouville): state points flowing through a fixed region V
+% of phase space, bounded by the surface S, used to derive the continuity
+% (Liouville) equation. Streamlines show the phase-space velocity; at one
+% point on S, the outward normal n and the velocity are drawn. Two of the
+% 6N axes are shown, q_1 across and p_1 up, as in the phase-plane demos.
+% Redrawn in TikZ from the 2022 xfig figure (liouville.jpeg).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\usetikzlibrary{intersections}
+\newcommand{\vect}[1]{\mathbf{#1}}  % bold upright, as in the book
+\begin{document}
+\begin{tikzpicture}[
+  lab/.style={font=\small},
+  stream/.style={-{Stealth[length=6pt,width=5pt]}, line width=0.7pt,
+                 black!60},
+  pt/.style={circle, fill=macroedge, inner sep=0pt, minimum size=5pt}]
+
+  % Axes
+  \draw[axis] (0,0) -- (6.6,0) node[below left=2pt and 0pt] {$q_1$};
+  \draw[axis] (0,0) -- (0,4.6) node[below left=0pt and 2pt] {$p_1$};
+
+  % The region V: filled first, so the streamlines show on top of it
+  \def\region{plot[smooth cycle, tension=0.75] coordinates
+    {(1.75,3.2) (2.9,3.75) (4.1,3.6) (4.45,2.6) (4.25,1.35)
+     (3.3,0.8) (2.15,1.05) (1.6,2.0)}}
+  \fill[micro] \region;
+
+  % Streamlines of the flow, left to right, bending gently through V
+  \foreach \y/\b in {3.9/0.10, 3.35/0.15, 2.8/0.2, 2.25/0.2, 1.7/0.25,
+                     1.15/0.2, 0.6/0.1} {
+    \draw[stream] (0.35,\y) .. controls (2.2,\y+\b) and (3.6,\y-\b)
+      .. (6.1,\y+0.5*\b);
+  }
+  % An invisible copy of the second streamline, to find where it meets S
+  \path[name path=line] (0.35,3.35) .. controls (2.2,3.5) and (3.6,3.2)
+    .. (6.1,3.425);
+
+  % The surface S, drawn over the streamlines
+  \draw[curve, name path=surf] \region;
+
+  % At the point B where that streamline leaves V: the velocity runs along
+  % the streamline, and the outward normal points away from V. They
+  % differ, so only part of the flow crosses S there.
+  \path[name intersections={of=line and surf, sort by=line}]
+    coordinate (B) at (intersection-2);
+  \draw[-{Stealth[length=7pt,width=6pt]}, line width=1.2pt, macroedge]
+    (B) -- ++(50:0.95) node[above right=-2pt and -3pt, lab] {$\vect{n}$};
+  \draw[-{Stealth[length=7pt,width=6pt]}, line width=1.2pt, microedge]
+    (B) -- ++(3:1.0) node[below right=-1pt and -2pt, lab]
+    {$\dot{\vect{x}}^N$};
+  \node[pt] at (B) {};
+
+  % Labels
+  \draw[pointer] (2.35,4.55) node[lab, above] {volume $V$} -- (2.75,3.05);
+  \draw[pointer] (4.6,0.45) node[lab, right] {surface $S$} -- (3.75,1.0);
+\end{tikzpicture}
+\end{document}

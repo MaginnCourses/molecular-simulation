@@ -1,0 +1,109 @@
+project:
+  type: book
+  # Render list is limited to book content on purpose (see CLAUDE.md).
+  # Notebooks, the teaching package, and engine inputs are not part of the render.
+  render:
+    - index.qmd
+    - chapters/introduction/introduction.qmd
+    - chapters/math-probability/math-probability.qmd
+    - chapters/mechanics-phase-space/mechanics-phase-space.qmd
+    - chapters/equilibrium-ensembles/equilibrium-ensembles.qmd
+    - chapters/intermolecular-interactions/intermolecular-interactions.qmd
+    - chapters/molecular-simulation-intro/molecular-simulation-intro.qmd
+    - chapters/long-range-interactions/long-range-interactions.qmd
+    - chapters/molecular-dynamics/molecular-dynamics.qmd
+    - chapters/monte-carlo-fundamentals/monte-carlo-fundamentals.qmd
+    - chapters/monte-carlo-ensembles/monte-carlo-ensembles.qmd
+    - chapters/distribution-functions/distribution-functions.qmd
+    - chapters/mean-field-models/mean-field-models.qmd
+    - notation.qmd
+    - schedule.qmd
+    - references.qmd
+
+book:
+  # Working title, subject to change.
+  title: "Molecular Modeling and Simulation"
+  subtitle: "Fundamentals and Applications"
+  author: "Edward J. Maginn"
+  date: today
+  page-footer:
+    left: "© Edward J. Maginn. Text and figures: CC BY-NC-ND 4.0. Code: MIT."
+  chapters:
+    - index.qmd
+    - chapters/introduction/introduction.qmd
+    - chapters/math-probability/math-probability.qmd
+    - chapters/mechanics-phase-space/mechanics-phase-space.qmd
+    - chapters/equilibrium-ensembles/equilibrium-ensembles.qmd
+    - chapters/intermolecular-interactions/intermolecular-interactions.qmd
+    - chapters/molecular-simulation-intro/molecular-simulation-intro.qmd
+    - chapters/long-range-interactions/long-range-interactions.qmd
+    - chapters/molecular-dynamics/molecular-dynamics.qmd
+    - chapters/monte-carlo-fundamentals/monte-carlo-fundamentals.qmd
+    - chapters/monte-carlo-ensembles/monte-carlo-ensembles.qmd
+    - chapters/distribution-functions/distribution-functions.qmd
+    - chapters/mean-field-models/mean-field-models.qmd
+    - notation.qmd
+    - schedule.qmd
+    - references.qmd
+    # Every chapter of the 2022 notes is now converted (decision 4t). The
+    # order follows COURSE_PLAN.md: molecular dynamics before Monte Carlo,
+    # with the likely supplemental chapters (distribution functions, mean
+    # field) at the end.
+    # A chapter's number comes from its place in this list, so moving a
+    # chapter renumbers it everywhere.
+
+bibliography: references.bib
+csl: acs.csl
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    include-in-header:
+      - _mathjax-macros.html
+    number-depth: 3
+    # Figures referenced without an extension use the SVG online and the
+    # PDF in print; both are committed next to the TikZ source (decision 5b).
+    default-image-extension: svg
+  pdf:
+    documentclass: scrbook
+    # Figures may float to the top of a page or the next page, so a figure that
+    # doesn't fit no longer leaves half a page blank, but placeins (below) stops
+    # any figure from leaving its section (decision 5k, replacing 5i's fig-pos H).
+    fig-pos: htbp
+    default-image-extension: pdf
+    include-in-header:
+      - _macros.tex
+      # scrbook stretches paragraph spacing to fill each page (\flushbottom). With
+      # fig-pos H that opened large gaps between paragraphs when a figure moved
+      # to the next page (Ed, round 5). \raggedbottom leaves normal spacing and
+      # puts any spare space at the bottom of the page instead.
+      - text: "\\raggedbottom"
+      # A float may not cross a section heading (decision 5k).
+      - text: "\\usepackage[section]{placeins}"
+      # Keep a short table and its caption on one page: a raw \Needspace
+      # before the table moves it to the next page if it would not fit.
+      - text: "\\usepackage{needspace}"
+      # Let figures share pages with text more readily, so fewer pages hold a
+      # single figure and nothing else (LaTeX defaults are .7, .2 and .5).
+      - text: "\\renewcommand{\\topfraction}{.85}\\renewcommand{\\textfraction}{.1}\\renewcommand{\\floatpagefraction}{.75}"
+      # Images in table cells (the structures in Table 5.1) line up with the
+      # top of the text in their row. LaTeX would otherwise put the bottom of
+      # each image on the text baseline, so the image rises above its row.
+      # Pandoc wraps every image in \pandocbounded; inside tables only, that
+      # wrapper is itself wrapped in a top-aligned adjustbox.
+      - text: |
+          \usepackage{etoolbox}
+          \usepackage{adjustbox}
+          \AtBeginEnvironment{longtable}{\let\origpandocbounded\pandocbounded\renewcommand{\pandocbounded}[1]{\adjustbox{valign=t}{\origpandocbounded{#1}}}}
+
+# quarto-live (layer 2, Pyodide; decision 3j) is turned on per chapter, not
+# here, so pages without live cells skip its runtime. A chapter with
+# ```{pyodide}``` cells puts this at the top of its .qmd:
+#   engine: markdown      # no Jupyter kernel at render time
+#   filters:
+#     - live
+#   pyodide:
+#     packages:
+#       - numpy
+# The extension itself is vendored in _extensions/r-wasm/live (v0.2.0).

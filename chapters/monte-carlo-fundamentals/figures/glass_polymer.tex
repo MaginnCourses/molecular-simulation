@@ -1,0 +1,32 @@
+% Figure 2.8 (fig-glass-polymer): a rugged potential energy landscape, with
+% the many degrees of freedom projected onto one axis. A system started in a
+% local minimum (the ball) must cross high barriers to reach the global
+% minimum. Redrawn in TikZ from the 1997 xfig figure.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}
+  % Landscape, hand-placed through local minima and barriers
+  \draw[curve] plot[smooth, tension=0.6] coordinates {
+    (0.3,4.6) (0.55,2.4) (0.85,1.75) (1.15,1.95) (1.55,2.75) (1.9,2.55)
+    (2.25,1.95) (2.55,2.15) (3.05,4.0) (3.45,4.3) (3.85,3.6) (4.3,1.4)
+    (4.6,0.55) (5.0,0.45) (5.45,0.75) (5.75,1.25) (5.95,1.0) (6.3,1.05)
+    (6.75,2.9) (7.05,3.5) (7.4,3.1)};
+  % The system, sitting in a local minimum, and its small trial moves
+  \shade[ball color=macroedge!70!white] (0.86,1.98) circle (0.18);
+  \draw[pointer, macroedge] (0.72,2.2) -- (0.5,2.75);
+  \draw[pointer, macroedge] (1.0,2.2) -- (1.25,2.7);
+  % Labels
+  \node[align=center, font=\small] (loc) at (2.1,0.65) {local\\ minima};
+  \draw[pointer] (loc.north west) -- (0.95,1.6);
+  \draw[pointer] (loc.north) -- (2.25,1.8);
+  \draw[pointer] (loc.east) -- (5.95,0.85);
+  \node[font=\small, anchor=west] (glob) at (5.75,0.3) {global minimum};
+  \draw[pointer] (glob.west) -- (5.1,0.38);
+  \draw[axis] (0,0) -- (7.7,0);
+  \draw[axis] (0,0) -- (0,5.0);
+  \node[left] at (0,3.6) {$\mathcal{V}$};
+  \node[below=12pt, font=\small] at (3.85,0) {degrees of freedom, arbitrarily projected};
+\end{tikzpicture}
+\end{document}

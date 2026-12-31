@@ -1,0 +1,90 @@
+% Figure 4.8 (fig-dce): generalized coordinates for a flexible, nonlinear
+% molecule, 1,2-dichloroethane (anti conformation), using the same
+% conventions as Fig 3.1 (fig-gen-coords). Atom 1, a chlorine, is placed by
+% its Cartesian position r_1. Psi_1 (rotation about a fixed vertical axis
+% through atom 1) and Psi_2 (tilt of the Cl-C bond from that axis) orient
+% the first bond, and Psi_3 is a rotation about it. The dihedral angle phi
+% is a rotation about the C-C bond. The remaining degrees of freedom are
+% bond lengths and bond angles; one of each is labeled.
+% Redrawn in TikZ from the 2022 figure (dichloroethane.jpeg).
+% Atom positions and annotation paths come from dichloroethane_coords.py
+% (default arguments), shown in an oblique projection with the x axis
+% toward the reader.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\newcommand{\vect}[1]{\mathbf{#1}}  % bold upright, as in the book
+\begin{document}
+\begin{tikzpicture}[x={(-0.55cm,-0.5cm)}, y={(1cm,0cm)}, z={(0cm,1cm)},
+  lab/.style={font=\small},
+  rot/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.8pt,
+    macroedge, dashed},
+  ang/.style={line width=0.8pt, macroedge}]
+  % Shaded spheres: \ball (chlorine, blue) and \cball (carbon, gray)
+  \newcommand{\ball}[2]{%
+    \foreach \k/\c in {0/microedge!55!black, 2/microedge!90!black,
+        4/microedge!88!white, 6/microedge!64!white, 8/microedge!40!white}
+      \fill[\c] ([xshift={(-0.042*\k*#2)*1cm}, yshift={(0.048*\k*#2)*1cm}]#1)
+        circle[radius={(#2*(1-0.085*\k))*1cm}];}
+  \newcommand{\cball}[2]{%
+    \foreach \k/\c in {0/black!85, 2/black!70, 4/black!55, 6/black!40,
+        8/black!25}
+      \fill[\c] ([xshift={(-0.042*\k*#2)*1cm}, yshift={(0.048*\k*#2)*1cm}]#1)
+        circle[radius={(#2*(1-0.085*\k))*1cm}];}
+  % Axes
+  \coordinate (O) at (0,0,0);
+  \draw[axis] (O) -- (3.4,0,0);
+  \draw[axis] (O) -- (0,7.2,0);
+  \draw[axis] (O) -- (0,0,5.0);
+  % Molecule (generated)
+  \coordinate (a0) at (0.600,1.600,2.400);
+  \coordinate (a1) at (0.211,3.193,3.469);
+  \coordinate (a2) at (0.541,4.572,2.562);
+  \coordinate (a3) at (0.152,6.166,3.631);
+  \coordinate (a4) at (-0.946,3.190,3.785);
+  \coordinate (a5) at (0.894,3.190,4.455);
+  \coordinate (a6) at (1.698,4.575,2.246);
+  \coordinate (a7) at (-0.142,4.575,1.577);
+  \draw[pointer, line width=0.8pt, black!80] (O) -- (a0);
+  \draw[guide] (a0) -- ++(0,0,2.0);
+  \draw[rot] (0.737,1.224,3.950) -- (0.800,1.254,3.950) -- (0.857,1.294,3.950) -- (0.906,1.343,3.950) -- (0.946,1.400,3.950) -- (0.976,1.463,3.950) -- (0.994,1.531,3.950) -- (1.000,1.600,3.950) -- (0.994,1.669,3.950) -- (0.976,1.737,3.950) -- (0.946,1.800,3.950) -- (0.906,1.857,3.950) -- (0.857,1.906,3.950) -- (0.800,1.946,3.950) -- (0.737,1.976,3.950) -- (0.669,1.994,3.950) -- (0.600,2.000,3.950) -- (0.531,1.994,3.950) -- (0.463,1.976,3.950) -- (0.400,1.946,3.950) -- (0.343,1.906,3.950) -- (0.294,1.857,3.950) -- (0.254,1.800,3.950) -- (0.224,1.737,3.950) -- (0.206,1.669,3.950) -- (0.200,1.600,3.950) -- (0.206,1.531,3.950) -- (0.224,1.463,3.950) -- (0.254,1.400,3.950) -- (0.294,1.343,3.950) -- (0.343,1.294,3.950) -- (0.400,1.254,3.950) -- (0.463,1.224,3.950) -- (0.531,1.206,3.950);
+  \coordinate (psi1) at (0.600,1.200,3.950);
+  \draw[ang, -{Stealth[length=4pt,width=3.5pt]}] (0.600,1.600,3.000) -- (0.590,1.642,2.998) -- (0.579,1.684,2.994) -- (0.569,1.726,2.986) -- (0.559,1.766,2.975) -- (0.550,1.806,2.961) -- (0.540,1.845,2.944) -- (0.531,1.883,2.925) -- (0.522,1.919,2.902) -- (0.514,1.953,2.877) -- (0.506,1.986,2.850) -- (0.498,2.017,2.820) -- (0.491,2.045,2.788) -- (0.485,2.071,2.754);
+  \coordinate (psi2) at (0.501,2.007,3.174);
+  \draw[rot] (2.554cm,2.585cm) -- (2.524cm,2.597cm) -- (2.491cm,2.617cm) -- (2.454cm,2.646cm) -- (2.416cm,2.681cm) -- (2.376cm,2.723cm) -- (2.338cm,2.770cm) -- (2.300cm,2.821cm) -- (2.266cm,2.873cm) -- (2.235cm,2.925cm) -- (2.209cm,2.976cm) -- (2.189cm,3.025cm) -- (2.175cm,3.069cm) -- (2.167cm,3.108cm) -- (2.166cm,3.139cm) -- (2.172cm,3.163cm) -- (2.184cm,3.179cm) -- (2.203cm,3.185cm) -- (2.228cm,3.182cm) -- (2.257cm,3.171cm) -- (2.291cm,3.150cm) -- (2.327cm,3.121cm) -- (2.366cm,3.086cm) -- (2.405cm,3.044cm) -- (2.444cm,2.997cm) -- (2.481cm,2.947cm) -- (2.515cm,2.894cm) -- (2.546cm,2.842cm) -- (2.572cm,2.791cm) -- (2.592cm,2.742cm) -- (2.607cm,2.698cm) -- (2.614cm,2.660cm) -- (2.615cm,2.628cm) -- (2.609cm,2.604cm);
+  \coordinate (psi3) at (2.391cm,2.884cm);
+  \draw[rot] (3.397cm,2.573cm) -- (3.404cm,2.606cm) -- (3.419cm,2.647cm) -- (3.442cm,2.692cm) -- (3.472cm,2.742cm) -- (3.508cm,2.795cm) -- (3.549cm,2.848cm) -- (3.594cm,2.901cm) -- (3.642cm,2.952cm) -- (3.690cm,2.999cm) -- (3.738cm,3.040cm) -- (3.785cm,3.075cm) -- (3.828cm,3.103cm) -- (3.866cm,3.122cm) -- (3.899cm,3.133cm) -- (3.925cm,3.134cm) -- (3.943cm,3.126cm) -- (3.953cm,3.108cm) -- (3.955cm,3.083cm) -- (3.948cm,3.049cm) -- (3.933cm,3.009cm) -- (3.910cm,2.963cm) -- (3.880cm,2.913cm) -- (3.844cm,2.861cm) -- (3.803cm,2.807cm) -- (3.758cm,2.754cm) -- (3.710cm,2.704cm) -- (3.662cm,2.657cm) -- (3.614cm,2.615cm) -- (3.567cm,2.580cm) -- (3.524cm,2.552cm) -- (3.486cm,2.533cm) -- (3.453cm,2.523cm) -- (3.427cm,2.522cm);
+  \coordinate (phi) at (3.676cm,2.828cm);
+  \draw[line width=2pt, black!65] (a0) -- (a1);
+  \draw[line width=2pt, black!65] (a1) -- (a2);
+  \draw[line width=2pt, black!65] (a2) -- (a3);
+  \draw[line width=2pt, black!65] (a1) -- (a4);
+  \draw[line width=2pt, black!65] (a1) -- (a5);
+  \draw[line width=2pt, black!65] (a2) -- (a6);
+  \draw[line width=2pt, black!65] (a2) -- (a7);
+  \fill[white] (a4) circle[radius=0.10cm]; \draw[line width=0.5pt, black!60] (a4) circle[radius=0.10cm];
+  \fill[white] (a7) circle[radius=0.10cm]; \draw[line width=0.5pt, black!60] (a7) circle[radius=0.10cm];
+  \ball{a3}{0.27}
+  \cball{a1}{0.17}
+  \cball{a2}{0.17}
+  \ball{a0}{0.27}
+  \fill[white] (a5) circle[radius=0.10cm]; \draw[line width=0.5pt, black!60] (a5) circle[radius=0.10cm];
+  \fill[white] (a6) circle[radius=0.10cm]; \draw[line width=0.5pt, black!60] (a6) circle[radius=0.10cm];
+  \draw[ang] (0.459,4.228,2.788) -- (0.440,4.275,2.841) -- (0.423,4.331,2.885) -- (0.411,4.394,2.919) -- (0.402,4.462,2.943) -- (0.398,4.534,2.955) -- (0.398,4.607,2.955) -- (0.402,4.678,2.944) -- (0.410,4.747,2.921) -- (0.423,4.810,2.887) -- (0.439,4.867,2.844) -- (0.458,4.914,2.791);
+  \coordinate (thArc) at (0.398,4.607,2.955);
+  \coordinate (clBond) at (0.307,5.528,3.204);
+  % Labels
+  \node[font=\scriptsize\bfseries, text=white] at (a0) {1};
+  \node[lab, left=1pt] at ($(O)!0.5!(a0)$) {$\vect{r}_1$};
+  \node[lab, text=macroedge, left=2pt] at (psi1) {$\Psi_1$};
+  \node[lab, text=macroedge] at (psi2) {$\Psi_2$};
+  \node[lab, text=macroedge] at ([xshift=0.25cm, yshift=-0.45cm]psi3) {$\Psi_3$};
+  \draw[pointer] ([xshift=-0.55cm, yshift=-1.75cm]phi) node[lab, below, align=center]
+    {dihedral angle, $\phi$\\(rotation about C--C)} to[bend right=10]
+    ([yshift=-0.3cm]phi);
+  \draw[pointer] ([xshift=1.5cm, yshift=0.15cm]clBond) node[lab, right]
+    {bond length} to[bend right=15] (clBond);
+  \draw[pointer] ([xshift=1.3cm, yshift=-0.3cm]thArc) node[lab, right]
+    {bond angle} to[bend left=10] (thArc);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,94 @@
+% Figure 3.1 (fig-gen-coords): generalized coordinates for a four-bead chain
+% (a crude n-butane). Bead 1 is placed by its Cartesian position r_1. The
+% orientation of bond 1-2 is set by two Eulerian angles, Psi_1 (rotation
+% about a fixed vertical axis) and Psi_2 (tilt from that axis), and Psi_3
+% is the rotation about the bond 1-2 axis. Bond lengths l_1 to l_3, bond
+% angles theta_1 and theta_2, and the torsion phi_1 about bond 2-3 place the
+% rest. Redrawn in TikZ from the 2022 xfig figure (generalized.jpeg).
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\newcommand{\vect}[1]{\mathbf{#1}}  % bold upright, as in the book
+\begin{document}
+\begin{tikzpicture}[
+  bond/.style={line width=2.2pt, black!65},
+  rot/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.8pt,
+              macroedge, dashed},
+  ang/.style={line width=0.8pt, macroedge},
+  lab/.style={font=\small}]
+
+  % Bead centers (a planar zigzag), bead radius, and the bond direction
+  \coordinate (A1) at (0,0);
+  \coordinate (A2) at (1.9,1.15);
+  \coordinate (A3) at (3.8,0);
+  \coordinate (A4) at (5.7,1.15);
+  \def\r{0.34}
+  \pgfmathsetmacro{\tilt}{atan(1.15/1.9)}  % bond angle above horizontal
+
+  % A shaded sphere centered at #1, drawn as a stack of flat circles that
+  % shrink and lighten toward a highlight at the upper left (as in Fig 2.2;
+  % TikZ's "ball color" shading is lost in the SVG conversion).
+  \newcommand{\ball}[1]{%
+    \foreach \k/\c in {0/microedge!55!black, 1/microedge!75!black,
+        2/microedge!90!black, 3/microedge, 4/microedge!88!white,
+        5/microedge!76!white, 6/microedge!64!white, 7/microedge!52!white,
+        8/microedge!40!white, 9/microedge!28!white, 10/microedge!15!white}
+      \fill[\c] ($(#1)+(-0.042*\k*\r,0.048*\k*\r)$)
+        circle ({\r*(1-0.085*\k)});}
+
+  % Position vector of bead 1 from the origin
+  \coordinate (O) at (-1.7,-1.0);
+  \fill[black!75] (O) circle (1.5pt);
+  \node[lab, below left=-1pt] at (O) {$O$};
+  \draw[pointer, line width=0.9pt, shorten >=\r cm]
+    (O) -- node[lab, below right=-2pt] {$\vect{r}_1$} (A1);
+
+  % Fixed vertical reference axis through bead 1
+  \draw[guide] (A1) -- ++(0,2.25);
+
+  % Psi_1: rotation about the vertical axis
+  \draw[rot] ($(A1)+(-0.42,1.8)$)
+    arc[start angle=180, end angle=520, x radius=0.42, y radius=0.12];
+  \node[lab, left] at ($(A1)+(-0.45,1.85)$) {$\Psi_1$};
+
+  % Psi_2: tilt of bond 1-2 away from the vertical axis
+  \draw[ang, -{Stealth[length=4pt,width=3.5pt]}]
+    ($(A1)+(90:0.85)$) arc[start angle=90, end angle=\tilt+4, radius=0.85];
+  \node[lab] at ($(A1)+(76:1.17)$) {$\Psi_2$};
+
+  % Bonds
+  \draw[bond] (A1) -- (A2) -- (A3) -- (A4);
+
+  % Bond lengths, labeled at the bond midpoints
+  \node[lab] at ($(A1)!0.25!(A2)+(0.14,-0.38)$) {$\ell_1$};
+  \node[lab] at ($(A2)!0.72!(A3)+(-0.3,-0.36)$) {$\ell_2$};
+  \node[lab] at ($(A3)!0.5!(A4)+(0.2,-0.4)$) {$\ell_3$};
+
+  % Psi_3: rotation about the bond 1-2 axis
+  \begin{scope}[shift={($(A1)!0.5!(A2)$)}, rotate=\tilt]
+    \draw[rot] (0,-0.38)
+      arc[start angle=-90, end angle=250, x radius=0.12, y radius=0.38];
+  \end{scope}
+  \node[lab] at ($(A1)!0.5!(A2)+(0.46,-0.5)$) {$\Psi_3$};
+
+  % Bond angles theta_1 (at bead 2, below) and theta_2 (at bead 3, above)
+  \draw[ang] ($(A2)+(180+\tilt:0.5)$)
+    arc[start angle=180+\tilt, end angle=360-\tilt, radius=0.5];
+  \node[lab] at ($(A2)+(0,-0.75)$) {$\theta_1$};
+  \draw[ang] ($(A3)+(\tilt:0.5)$)
+    arc[start angle=\tilt, end angle=180-\tilt, radius=0.5];
+  \node[lab] at ($(A3)+(0,0.75)$) {$\theta_2$};
+
+  % phi_1: torsion, a rotation about the bond 2-3 axis
+  \begin{scope}[shift={($(A2)!0.42!(A3)$)}, rotate=-\tilt]
+    \draw[rot] (0,-0.42)
+      arc[start angle=-90, end angle=250, x radius=0.13, y radius=0.42];
+  \end{scope}
+  \node[lab] at ($(A2)!0.42!(A3)+(0.42,0.42)$) {$\phi_1$};
+
+  % Beads, drawn last so they sit on top of the bonds
+  \foreach \a in {A1,A2,A3,A4} {\ball{\a}}
+  \foreach \a/\n in {A1/1,A2/2,A3/3,A4/4}
+    {\node[font=\scriptsize\bfseries, text=white] at (\a) {\n};}
+\end{tikzpicture}
+\end{document}

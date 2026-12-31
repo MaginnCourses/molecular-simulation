@@ -1,0 +1,22 @@
+% Figure 2.5 (fig-mcint3): uniform probability density on the limits of the
+% integral. Redrawn in TikZ from the 1997 xfig figure.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}
+  \def\xa{1.4} \def\xb{3.7} \def\h{1.8}
+  \fill[micro] (\xa,0) rectangle (\xb,\h);
+  \draw[guide] (0,\h) -- (5.0,\h);
+  \draw[guide] (\xa,0) -- (\xa,\h);
+  \draw[guide] (\xb,0) -- (\xb,\h);
+  \draw[curve, line width=2pt] (\xa,\h) -- (\xb,\h);
+  \draw[axis] (0,0) -- (5.4,0) node[below] {$x$};
+  \draw[axis] (0,0) -- (0,3.4);
+  \node[left] at (0,\h) {$\rho(x)$};
+  \node[below] at (\xa,0) {$x_1$};
+  \node[below] at (\xb,0) {$x_2$};
+  \node (lab) at (4.3,3.0) {$1/(x_2 - x_1)$};
+  \draw[pointer] (lab.south west) -- (3.1,\h+0.06);
+\end{tikzpicture}
+\end{document}

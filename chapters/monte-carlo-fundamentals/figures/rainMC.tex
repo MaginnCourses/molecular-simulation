@@ -1,0 +1,23 @@
+% Figure 2.2 (fig-rainMC): hit-or-miss estimate of pi from raindrops falling
+% on a circular pan inscribed in a square pan. Redrawn in TikZ from the 1997
+% xfig figure. Drop positions come from a fixed seed, so every build is the
+% same. Drops inside the circle are blue, the rest orange.
+% Build: bash scripts/build_figures.sh (from the repository root)
+\documentclass[tikz,border=4pt]{standalone}
+\input{../../../_tikz-common.tex}
+\begin{document}
+\begin{tikzpicture}
+  \def\R{2}
+  \fill[micro!60] (0,0) circle (\R);
+  \pgfmathsetseed{1777}
+  \foreach \i in {1,...,160} {
+    \pgfmathsetmacro{\x}{0.96*\R*rand}
+    \pgfmathsetmacro{\y}{0.96*\R*rand}
+    \pgfmathtruncatemacro{\inside}{(\x*\x+\y*\y < \R*\R) ? 1 : 0}
+    \ifnum\inside=1 \fill[microedge] (\x,\y) circle (1.5pt);
+    \else \fill[macroedge] (\x,\y) circle (1.5pt); \fi
+  }
+  \draw[line width=1pt, black!80] (-\R,-\R) rectangle (\R,\R);
+  \draw[line width=1pt, black!80] (0,0) circle (\R);
+\end{tikzpicture}
+\end{document}
