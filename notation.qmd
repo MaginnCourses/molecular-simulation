@@ -1,11 +1,11 @@
 # Notation {.unnumbered}
 
-*This page is a placeholder. It should stay in sync with the book's math
-macros, authored in `_macros.tex` (LaTeX, for the PDF) and mirrored by
-hand in `_mathjax-macros.html` (MathJax's JS config syntax, for the HTML
-build) - see `DECISIONS.md`, decision 4d, including its 2026-09-25
-correction. As symbols are added, update both files and add a matching
-row here.*
+<!-- Keep this page in sync with the book's math macros, authored in
+_macros.tex (LaTeX, for the PDF) and mirrored by hand in
+_mathjax-macros.html (MathJax, for the HTML). As symbols are added,
+update both files and add a matching row here. -->
+
+*This page is still being written.*
 
 | Symbol | Macro | Meaning |
 |---|---|---|

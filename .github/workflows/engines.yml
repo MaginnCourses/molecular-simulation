@@ -1,0 +1,42 @@
+name: Engines
+
+# Builds Cassandra and runs the engine smoke tests (LAMMPS, GROMACS,
+# Cassandra) on the three platforms students use: Linux (also WSL2 on
+# Windows), Apple Silicon Macs, and Intel Macs. Runs only when the
+# engine setup changes, and on demand from the Actions tab (decision 3k).
+# Mac minutes count ten times against the free Actions allowance, so
+# there is no scheduled run.
+on:
+  push:
+    paths:
+      - pixi.toml
+      - pixi.lock
+      - engines/**
+      - scripts/build_cassandra.sh
+      - .github/workflows/engines.yml
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: prefix-dev/setup-pixi@v0.10.2
+        with:
+          environments: engines
+          cache: true
+
+      - name: Build Cassandra
+        run: pixi run -e engines build-cassandra
+
+      - name: Smoke tests
+        run: pixi run -e engines smoke
+
+      - name: Show the Cassandra build log
+        if: failure()
+        run: cat .cassandra/build.log || true

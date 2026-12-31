@@ -15,6 +15,8 @@ render = "quarto render"
 render-html = "quarto render --to html"
 preview = "quarto preview"
 test = "pytest tests/"
+# student laptop check of the course environment (see setup.qmd)
+check = "python scripts/check_course_env.py"
 
 # course environment: everything needed to write and run chapters, layer-2
 # and layer-3 demos, and the package tests (see DECISIONS.md, decision 2b).
@@ -39,22 +41,38 @@ pytest = "*"
 molsim = { path = ".", editable = true }
 
 # engines environment: research codes, kept separate from course because
-# they are heavy, compiled, and (for Cassandra) not available on every
-# platform (see DECISIONS.md, decision 2b, and STATUS.md open questions).
+# they are heavy and compiled (see DECISIONS.md, decision 2b). LAMMPS,
+# GROMACS, and PLUMED have native conda-forge builds on every platform.
+# Cassandra is not a conda package here: `pixi run -e engines
+# build-cassandra` compiles Ed's modernized Cassandra from a tagged commit
+# with the compilers below (decision 2h).
 [feature.engines]
-# cassandra has no osx-arm64 or win-64 conda-forge build (checked 2026-09-22).
-# Apple Silicon users cannot install this environment locally; see STATUS.md.
-platforms = ["osx-64", "linux-64"]
+platforms = ["osx-arm64", "osx-64", "linux-64"]
 
 [feature.engines.dependencies]
-lammps = "*"
-gromacs = "*"
-cassandra = "*"
-ambertools = "*"
+python = ">=3.11,<3.13"
+numpy = "*"
+# serial (no-MPI) builds on every platform, so a laptop run needs no
+# mpirun; GROMACS still uses all cores through thread-MPI and OpenMP
+lammps = { version = "*", build = "*nompi*" }
+gromacs = { version = "*", build = "nompi*" }
+plumed = { version = "*", build = "nompi*" }
+# compilers and build tools for Cassandra (Fortran code, plus the bundled
+# C libraries that read and write .xtc trajectories)
+fortran-compiler = "*"
+c-compiler = "*"
+cmake = "*"
+make = "*"
+git = "*"
+
+[feature.engines.activation.env]
+# where build-cassandra puts the Cassandra source, so the helper scripts in
+# $CASSANDRA_DIR/Scripts can be found
+CASSANDRA_DIR = "$PIXI_PROJECT_ROOT/.cassandra/Cassandra"
 
 [feature.engines.tasks]
-# Placeholder for the weekly smoke-test job (DECISIONS.md, decision 3d).
-smoke = "echo 'engine smoke tests: not yet written'"
+build-cassandra = "bash scripts/build_cassandra.sh"
+smoke = "bash engines/smoke/run_smoke.sh"
 
 # amber environment: AmberTools (antechamber, parmchk2, sqm for AM1-BCC
 # charges, tleap, and the GAFF and GAFF2 parameter files). Kept out of the
