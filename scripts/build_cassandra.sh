@@ -40,8 +40,13 @@ rm -rf "$SRC"
 mkdir -p "$SRC"
 git -C "$SRC" init -q
 git -C "$SRC" remote add origin "$REPO"
+# Leave out Cassandra's regression-test suite: it holds a second copy of
+# the examples (about 400 MB on disk) and students don't run it. The
+# fetch brings the commit without file contents (--filter=blob:none);
+# the checkout then downloads only the files the sparse pattern keeps.
+git -C "$SRC" sparse-checkout set --no-cone '/*' '!/Scripts/testSuite/'
 # Fetching a single commit works for tags, branches, and commit hashes.
-git -C "$SRC" fetch -q --depth 1 origin "$REF"
+git -C "$SRC" fetch -q --depth 1 --filter=blob:none origin "$REF"
 git -C "$SRC" -c advice.detachedHead=false checkout -q FETCH_HEAD
 COMMIT="$(git -C "$SRC" rev-parse HEAD)"
 
