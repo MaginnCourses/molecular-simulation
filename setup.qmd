@@ -1,0 +1,204 @@
+# Setting Up Your Computer {.unnumbered #sec-computer-setup}
+
+Much of this book needs nothing but a web browser. The sliders and the
+editable Python in the online version run on the page itself. The
+Jupyter notebooks and the research codes (LAMMPS, GROMACS, and
+Cassandra) run on your own computer, and this page explains how to
+install them. Plan on about 30 minutes, most of it waiting for
+downloads, and about 10 GB of free disk space. Nothing here changes
+the rest of your computer, and everything can be removed cleanly when
+you no longer need it ([see the end of this page](#sec-computer-setup-remove)).
+
+Everything is installed with [pixi](https://pixi.sh), a package
+manager that installs the exact versions of every program and library
+listed in the book's repository. Everyone who follows these steps gets
+the same software, whatever computer they use, which is what lets us
+compare results across the class.
+
+The steps below work on macOS (Apple Silicon or Intel), on Linux, and
+on Windows through the Windows Subsystem for Linux (WSL2). If you use
+Windows, do the Windows section first. Every command on this page is
+typed in a terminal: the Terminal app on macOS, or the Ubuntu terminal
+on Windows.
+
+## Windows Only: Install WSL2
+
+WSL2 runs a real Linux system inside Windows, and the course software
+runs there.
+
+1. Open PowerShell as an administrator (right-click it in the Start
+   menu and choose "Run as administrator") and type
+
+   ```bash
+   wsl --install
+   ```
+
+2. Restart your computer when asked. Ubuntu then opens and asks you to
+   choose a Linux user name and password. Remember the password, since
+   Linux asks for it when you install system software.
+
+3. From now on, open "Ubuntu" from the Start menu whenever this page
+   says to type a command. Keep the course files in your Linux home
+   folder (the folder Ubuntu starts in), not under `/mnt/c`. Programs
+   run much more slowly on files stored on the Windows side.
+
+## macOS Only: Install Apple's Command Line Tools
+
+Cassandra is compiled on your computer, and on a Mac the compiler
+needs Apple's Command Line Tools. Type
+
+```bash
+xcode-select --install
+```
+
+and follow the dialog that appears. If it says the tools are already
+installed, you can go on.
+
+## Install pixi and git
+
+Install pixi by typing
+
+```bash
+curl -fsSL https://pixi.sh/install.sh | bash
+```
+
+Then close the terminal and open a new one, so that it finds the
+`pixi` command. Use pixi to install git, which downloads the course
+files and keeps them up to date:
+
+```bash
+pixi global install git
+```
+
+## Download the Course Files
+
+```bash
+git clone https://github.com/MaginnCourses/molecular-simulation.git
+cd molecular-simulation
+```
+
+This makes a folder called `molecular-simulation` in your home folder.
+Every command from here on is typed from inside that folder.
+
+## Install the Course Environment
+
+The course environment holds Python and the packages used in the
+notebooks: NumPy, SciPy, matplotlib, Numba, MDAnalysis, the MoSDeF
+tools for building systems, and the course's own package, `molsim`.
+
+```bash
+pixi install
+pixi run check
+```
+
+The first command downloads and installs everything, which takes a
+while the first time. The second checks the installation. Every line it
+prints should end in `OK`, and the last line should read "Everything
+works."
+
+To open the notebooks, type
+
+```bash
+pixi run jupyter lab
+```
+
+and a browser window opens with JupyterLab.
+
+## Install the Simulation Engines
+
+LAMMPS, GROMACS, and Cassandra live in a second environment called
+`engines`. Cassandra is compiled on your computer from its source code,
+which takes about a minute.
+
+```bash
+pixi install -e engines
+pixi run -e engines build-cassandra
+pixi run -e engines smoke
+```
+
+The last command runs a short simulation with each program. It takes
+less than a minute and should end with "All engines work." To run a
+program yourself, put `pixi run -e engines` in front of it, for example
+`pixi run -e engines lmp -in in.lj` for LAMMPS or
+`pixi run -e engines gmx mdrun` for GROMACS.
+
+## Install OVITO
+
+To look at your simulations, install OVITO Basic, which is free, from
+[ovito.org](https://www.ovito.org). It is a regular application, not
+part of pixi. On Windows, install the Windows version of OVITO. It can
+open files in your Linux home folder, which appears in File Explorer
+under "Linux".
+
+## Keeping Up to Date
+
+When the course files change during the term, update them from inside
+the `molecular-simulation` folder with
+
+```bash
+git pull
+pixi install
+pixi install -e engines
+```
+
+If you are told that Cassandra has been updated, also run
+`pixi run -e engines build-cassandra` again.
+
+## Removing Everything After the Course {#sec-computer-setup-remove}
+
+Everything on this page can be removed. Copy anything you want to keep
+(your own scripts and results) somewhere else first.
+
+On **Windows**, one command in PowerShell deletes the Linux system and
+every file inside it, including all of the course software:
+
+```bash
+wsl --unregister Ubuntu
+```
+
+Then uninstall the Ubuntu app from Windows Settings, and uninstall
+OVITO. If you don't use WSL for anything else, `wsl --uninstall`
+removes WSL itself.
+
+On **macOS and Linux**, type
+
+```bash
+pixi clean cache
+rm -rf ~/molecular-simulation ~/.pixi
+```
+
+The first command deletes pixi's downloads, and the second deletes the
+course files (with the environments and Cassandra inside them), pixi
+itself, and the git it installed. The pixi installer also added a
+line containing `.pixi/bin` to your shell's startup file
+(`~/.zshrc` on macOS, `~/.bashrc` on Linux), which you can delete.
+Uninstall OVITO like any other application. Apple's Command Line Tools
+can stay, since other software often uses them.
+
+## If Something Goes Wrong
+
+- **`pixi: command not found`.** Close the terminal and open a new
+  one. The installer adds pixi to your path, but only new terminals
+  see the change.
+- **A check or smoke test fails.** The message names a log file. Send
+  that file, along with the output of `pixi info`, when you ask for
+  help.
+- **A download fails partway through.** Run the same command again.
+  Pixi picks up where it stopped.
+- **The disk is filling up.** Pixi keeps copies of what it downloads.
+  `pixi clean cache` deletes them; nothing you have installed is
+  affected.
+
+::: {.callout-note title="Notre Dame students"}
+If you run into problems, email Prof. Maginn at ed@nd.edu.
+
+<!-- TODO (Ed, 2026-12-31): help session before the first class (date,
+time, room, who will be there), once it is set up. -->
+
+<!-- TODO (Ed, 2026-12-31): CRC instructions, after Ed's test on the
+CRC. Install pixi environments in project or scratch space, not home
+(decision 2c); short runs (under 10 minutes) on the front-end nodes; no
+queue instructions until the class queue exists. -->
+Instructions for running the course software on the Center for
+Research Computing (CRC) clusters will be added here.
+:::

@@ -1,0 +1,22 @@
+; Smoke test: a short NVT run of liquid argon (512 atoms, about 100 K).
+; Checks that GROMACS runs; the numbers are not a benchmark.
+integrator      = md
+dt              = 0.002      ; ps
+nsteps          = 500
+nstenergy       = 100
+nstlog          = 100
+cutoff-scheme   = Verlet
+vdwtype         = cut-off
+vdw-modifier    = potential-shift
+rvdw            = 1.0        ; nm
+coulombtype     = cut-off    ; no charges in this system
+rcoulomb        = 1.0
+DispCorr        = EnerPres
+tcoupl          = v-rescale
+tc-grps         = System
+tau-t           = 0.5
+ref-t           = 100
+gen-vel         = yes
+gen-temp        = 100
+gen-seed        = 2027
+pbc             = xyz

@@ -4,6 +4,7 @@ project:
   # Notebooks, the teaching package, and engine inputs are not part of the render.
   render:
     - index.qmd
+    - setup.qmd
     - chapters/introduction/introduction.qmd
     - chapters/math-probability/math-probability.qmd
     - chapters/mechanics-phase-space/mechanics-phase-space.qmd
@@ -26,10 +27,16 @@ book:
   subtitle: "Fundamentals and Applications"
   author: "Edward J. Maginn"
   date: today
+  # Published on GitHub Pages from main (decisions 3g and 1f).
+  site-url: https://maginncourses.github.io/molecular-simulation/
+  repo-url: https://github.com/MaginnCourses/molecular-simulation
+  # "Report an issue" link on every page, for corrections.
+  repo-actions: [issue]
   page-footer:
     left: "© Edward J. Maginn. Text and figures: CC BY-NC-ND 4.0. Code: MIT."
   chapters:
     - index.qmd
+    - setup.qmd
     - chapters/introduction/introduction.qmd
     - chapters/math-probability/math-probability.qmd
     - chapters/mechanics-phase-space/mechanics-phase-space.qmd
